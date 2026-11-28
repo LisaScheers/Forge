@@ -113,7 +113,7 @@ Leader is **Space**; press it and wait for Which-key help.
 - Shared nixd settings for all editors: `modules/development/nixd.nix`;
   see [nixd](nixd.md) for the common Nixpkgs search path and option providers.
 - Keep Nixvim's own tested Nixpkgs pin; it is independent of Forge's system pin.
-  Update with `nix flake update nixvim`, then run the targeted check below.
+  Update with `just update nixvim`, then run the targeted check below.
 - The pinned debugpy package's Darwin LLDB test expects an unpatched command.
   A local override corrects that expectation while retaining the test suite;
   remove the override when the upstream package fixes it.

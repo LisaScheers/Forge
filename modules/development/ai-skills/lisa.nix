@@ -3,7 +3,7 @@
   inputs,
   ...
 }: {
-  # A flake input, so the daily flake.lock pull request also updates it.
+  # An input, so the daily lock-update pull request also updates it.
   flake-file.inputs = {
     anatomy = {
       url = "github:wheresryan22/anatomy";

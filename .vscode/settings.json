@@ -22,7 +22,8 @@
     "**/result-*": true
   },
   "search.exclude": {
-    "**/flake.lock": true,
+    "**/.tack/pins.lock.json": true,
+    "**/.tack/default.nix": true,
     "**/result": true,
     "**/result-*": true
   }

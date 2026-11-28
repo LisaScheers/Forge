@@ -136,7 +136,7 @@ lists every skill with its clients and what it does, generated the same way.
 | pstack | vendored, provenance in `ai-skills/pstack/IMPORT.md` | yes, manual only | yes, manual only | no |
 | REA's `reverse-engineer-anything` | REA package | no | yes | no |
 
-The two flake inputs move with `flake.lock`, so the daily lock-update pull
+The two inputs move with `.tack/pins.lock.json`, so the daily lock-update pull
 request, which CI builds and Lisa merges, also brings their new revisions.
 pstack is vendored and updated by hand, as `IMPORT.md` describes.
 

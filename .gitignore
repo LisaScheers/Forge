@@ -18,7 +18,6 @@ result-*
 *.swo
 *~
 
-# flake.lock is intentionally tracked for reproducible input pins.
 .decrypted*
 *.decrypted
 *.decrypted.*

@@ -19,7 +19,7 @@ jobs:
       contents: write
       pull-requests: write
     outputs:
-      revision: ${{ steps.revision.outputs.sha }}
+      revision: ${{ steps.update.outputs.sha }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -31,31 +31,44 @@ jobs:
           extra_nix_config: |
             accept-flake-config = true
 
-      - name: Update flake.lock and open a pull request
+      - name: Update the tack lock and open a pull request
         id: update
-        uses: DeterminateSystems/update-flake-lock@da03c0f078bc4b2c37ee4f7e072d34bf8f188bb3 # v29
-        with:
-          branch: update_flake_lock_action
-          pr-title: "Automated action - Update flake.lock"
-          pr-labels: |
-            dependencies
-            automated
-          pr-body: |
-            Automated daily flake input update.
-
-            Configuration builds run in the [update workflow](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}).
-
-            {{ env.GIT_COMMIT_MESSAGE }}
-
-      - name: Resolve the update commit
-        id: revision
-        if: steps.update.outputs.pull-request-number != '' && steps.update.outputs.pull-request-operation != 'closed'
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ steps.update.outputs.pull-request-number }}
+          # tack reuses the access token the installer wrote to nix.conf.
+          TACK_NIX_CONF_TOKENS: "1"
+          BRANCH: update_flake_lock_action
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          revision=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
-          echo "sha=$revision" >> "$GITHUB_OUTPUT"
+          # Add held inputs here, for example `--exclude nixpkgs-nook-apps`.
+          nix run .#write-tack 2>&1 | tee update.log
+          if git diff --quiet -- .tack; then
+            echo "No input changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git commit --quiet --message "chore: update tack pins" -- .tack
+          git push --force origin "$BRANCH"
+          {
+            echo "Automated daily input update."
+            echo
+            echo "Configuration builds run in the [update workflow]($RUN_URL)."
+            echo
+            echo '```'
+            grep -v ': unchanged$' update.log || true
+            echo '```'
+          } > body.md
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body-file body.md
+          else
+            gh pr create --base main --head "$BRANCH" --body-file body.md \
+              --title "Automated action - Update tack pins" \
+              --label dependencies --label automated
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   # GITHUB_TOKEN-created PRs do not trigger pull_request workflows.
   build:

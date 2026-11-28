@@ -24,9 +24,9 @@ class DirenvWrapperTest(unittest.TestCase):
                 sudo.chmod(0o755)
             checkout = root / "checkout with spaces"
             checkout.mkdir()
-            for name in ("modules", "packages"):
+            for name in ("modules", "packages", ".tack"):
                 (checkout / name).mkdir()
-            for name in ("flake.nix", "flake.lock"):
+            for name in ("flake.nix", ".tack/pins.lock.json"):
                 (checkout / name).touch()
             (checkout / ".envrc").write_text('''
 nix_direnv_version() { return 0; }

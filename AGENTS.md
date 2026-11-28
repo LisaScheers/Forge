@@ -22,7 +22,9 @@ explains how the agents themselves are configured.
   `dendritic` check). A feature binds itself to a profile such as `nixos.nook` or
   `home.lisa`; do not add host conditionals inside a shared module.
 - Inputs are declared next to the feature with `flake-file.inputs`; run
-  `just write-flake` after changing one. Never edit `flake.nix` by hand.
+  `just update NAME` after adding or changing one so only that input relocks.
+  Never edit `.tack/pins.toml`, `.tack/pins.lock.json` or `.tack/default.nix`
+  by hand; `write-tack` regenerates the pins and tack owns the rest.
 - Service source and tests live in `services/<name>/`, workstation tools in
   `tools/<name>/`, package recipes in `packages/<name>/`.
 

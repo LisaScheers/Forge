@@ -72,9 +72,11 @@ of using Nook's; no home imports it today, and `checks.lisa-proxy-profile` keeps
 it building.
 `flake.modules` publishes the named profiles for external consumers.
 
-`flake-file` generates `flake.nix` from feature-owned input declarations.
-Regenerate it with `nix run .#write-flake`. The root entry point imports
-`modules/` directly. `modules/security/agenix/_secrets.nix` is the standalone
+Inputs are [tack](https://github.com/manic-systems/tack) pins. `flake-file`
+renders feature-owned input declarations into `.tack/pins.toml`, and
+`just update [NAME...]` regenerates it and relocks `.tack/pins.lock.json`.
+`flake.nix` has no flake inputs: it imports the pins through the tack resolver
+in `.tack/default.nix` and loads `modules/` directly. `modules/security/agenix/_secrets.nix` is the standalone
 agenix CLI entry point and reads the flake's `agenixRules` output. The
 underscore keeps it out of automatic loading. The `dendritic` and `profiles`
 checks enforce top-level feature boundaries and module-class safety.
@@ -114,8 +116,7 @@ over `modules/` and `packages/`, shellcheck over the repository's shell scripts,
 ruff (`ruff.toml`) over its Python and actionlint over the workflows; only the
 vendored pstack skills are excluded.
 `nix fmt -- modules packages` formats the Nix.
-The dev shell's pre-commit hooks run alejandra on the same paths, nil and
-write-flake. `checks.script-tests` runs the Python tests in
+The dev shell's pre-commit hooks run alejandra on the same paths and nil. `checks.script-tests` runs the Python tests in
 `tests/` against `scripts/`, the Justfile, `.envrc` and the CI build script.
 
 Tests sit beside what they cover, and each runs from a flake check: service
@@ -184,7 +185,7 @@ nix-locate --whole-name bin/dig
 
 The database follows upstream's nixos-unstable package index; a result can differ
 from Forge's pinned Nixpkgs master revision. Update it with
-`nix flake update nix-index-database` and apply the configuration normally.
+`just update nix-index-database` and apply the configuration normally.
 
 ## Git authentication
 
@@ -251,9 +252,9 @@ Lisa confirmed migration and recovery checks were complete on 8 November 2026.
 Their lock entries still allow application updates separately from infrastructure.
 `nixpkgs-atlas-apps` pins Forgejo on Atlas; `nixpkgs-nook-apps` pins Home
 Assistant and Sonarr on Nook together, so holding it holds both. The daily lock
-workflow advances every input. To hold one, list the other inputs in the
-`inputs` setting of `.github/workflows/update-flake-lock.yml`, then advance the
-held input later with `nix flake update <input>`.
+workflow advances every input. To hold one, add it to `--exclude` in
+`.github/workflows/update-flake-lock.yml`, then advance the held input later
+with `just update <input>`.
 
 A deployable host sets `deploy.hosts.<host>` in its host module (its SSH user
 and options); `deploy.hosts.<host> = {}` registers it with the login from
@@ -364,7 +365,7 @@ Later activations use automatic and connection-confirmed rollback with a
 
 ## Continuous integration
 
-GitHub Actions updates `flake.lock` daily at 00:00 UTC and opens or refreshes an
+GitHub Actions updates `.tack/pins.lock.json` daily at 00:00 UTC and opens or refreshes an
 update PR. The repository must allow GitHub Actions to create pull requests
 (Settings → Actions → General → Workflow permissions).
 

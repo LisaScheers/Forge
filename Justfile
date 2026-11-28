@@ -28,15 +28,12 @@ check:
 check-all:
     nix flake check --all-systems
 
-# Update locked inputs.
+# Regenerate .tack/pins.toml from feature-owned declarations and update the
+# named inputs, for example `just update tstack`; with no names, every input
+# moves. tack reads GitHub credentials from nix.conf's access-tokens.
 [group('flake')]
-update:
-    nix flake update
-
-# Regenerate flake.nix from feature-owned declarations.
-[group('flake')]
-write-flake:
-    nix run .#write-flake
+update *inputs:
+    TACK_NIX_CONF_TOKENS=1 nix run .#write-tack -- "$@"
 
 # Show flake outputs.
 [group('flake')]

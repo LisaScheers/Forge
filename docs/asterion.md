@@ -56,7 +56,7 @@ force an unknown firmware revision through admission.
 
 ## Build the system and installer
 
-Use the same Forge revision and `flake.lock` for both. `path:.` includes new
+Use the same Forge revision and `.tack/pins.lock.json` for both. `path:.` includes new
 files in an uncommitted checkout; ordinary Git flake references omit untracked
 files. These commands build without activating a system:
 
