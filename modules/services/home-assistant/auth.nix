@@ -1,7 +1,7 @@
 {
   nixos.nook = {pkgs, ...}: {
     services.home-assistant = {
-      customComponents = [pkgs.nookApps.home-assistant-custom-components.auth_oidc];
+      customComponents = [pkgs.home-assistant-custom-components.auth_oidc];
       config.auth_oidc = {
         client_id = "home-assistant";
         discovery_url = "https://auth.bylisa.dev/application/o/home-assistant/.well-known/openid-configuration";

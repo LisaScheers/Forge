@@ -12,7 +12,7 @@ in {
   in {
     services.home-assistant = {
       enable = true;
-      package = pkgs.nookApps.home-assistant;
+      package = pkgs.home-assistant;
       configDir = "/var/lib/hass";
       extraComponents = [
         # Components required to complete the onboarding

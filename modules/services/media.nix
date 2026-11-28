@@ -213,7 +213,7 @@ in {
 
       sonarr = {
         enable = true;
-        package = pkgs.nookApps.sonarr;
+        package = pkgs.sonarr;
         openFirewall = false;
         group = "media";
         dataDir = "${mediaRoot}/sonarr";

@@ -24,8 +24,6 @@
     "nix-output-monitor": "github:maralorn/nix-output-monitor?rev=d48ff7935da72a5a5764ee8c5358d38417b0f337",
     "nixos-apple-silicon": "github:nix-community/nixos-apple-silicon?rev=400bbf7abb0cd2cf467a61fcc553e6b557566ba0",
     "nixpkgs": "github:NixOS/nixpkgs?rev=1234aa891a375093b9d77f538a1695440f79c757",
-    "nixpkgs-atlas-apps": "github:NixOS/nixpkgs?rev=1234aa891a375093b9d77f538a1695440f79c757",
-    "nixpkgs-nook-apps": "github:NixOS/nixpkgs?rev=1234aa891a375093b9d77f538a1695440f79c757",
     "nixvim": "github:nix-community/nixvim?rev=44849d3d24b28d59fa963bd832ec59c60c56a34c",
     "onepassword-shell-plugins": "github:1Password/shell-plugins?rev=f820066cf18e19ccb02ae0ecf2a9ac68ac8d4bac",
     "personal-website": "github:LisaScheers/me?rev=fb747872e43616c18feb52cc77ee17c97efd28fe",
@@ -267,24 +265,6 @@
     "public": true
   },
   "nixpkgs": {
-    "type": "github",
-    "owner": "NixOS",
-    "repo": "nixpkgs",
-    "rev": "1234aa891a375093b9d77f538a1695440f79c757",
-    "narHash": "sha256-1R3sGJWmF3PNswj4VMBQ7NnN/I2lEhdQWliajjPhtaQ=",
-    "lastModified": 1794803325,
-    "public": true
-  },
-  "nixpkgs-atlas-apps": {
-    "type": "github",
-    "owner": "NixOS",
-    "repo": "nixpkgs",
-    "rev": "1234aa891a375093b9d77f538a1695440f79c757",
-    "narHash": "sha256-1R3sGJWmF3PNswj4VMBQ7NnN/I2lEhdQWliajjPhtaQ=",
-    "lastModified": 1794803325,
-    "public": true
-  },
-  "nixpkgs-nook-apps": {
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",

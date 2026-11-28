@@ -1,12 +1,16 @@
-{inputs, ...}: {
-  nixos.atlas = {config, ...}: let
+{
+  nixos.atlas = {
+    config,
+    pkgs,
+    ...
+  }: let
     domain = "git.bylisa.dev";
     httpPort = 3002;
     sshPort = 2222;
     mailAddress = "forgejo@scheers.tech";
     mailSecret = ../../security/agenix/secrets/atlas/forgejo-mailer-password.age;
   in {
-    services.forgejo.package = inputs.nixpkgs-atlas-apps.legacyPackages.x86_64-linux.forgejo-lts;
+    services.forgejo.package = pkgs.forgejo-lts;
     age.secrets.forgejo-mailer-password = {
       file = mailSecret;
       owner = "root";

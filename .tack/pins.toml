@@ -29,18 +29,6 @@ url = "github:nix-systems/default"
 [inputs.shared-nixpkgs.tack]
 url = "github:manic-systems/tack"
 
-# Application pins, held apart from the system Nixpkgs. Hold one with
-# `just tack freeze <name>`; the daily update then skips it.
-
-# Forgejo on Atlas.
-[inputs.nixpkgs-atlas-apps]
-url = "github:NixOS/nixpkgs/master"
-
-# Home Assistant and its components and Sonarr on Nook; modules use
-# pkgs.nookApps, so holding it holds all of them.
-[inputs.nixpkgs-nook-apps]
-url = "github:NixOS/nixpkgs/master"
-
 # System and deployment.
 
 [inputs.shared-nixpkgs.home-manager]

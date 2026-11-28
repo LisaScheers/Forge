@@ -247,13 +247,8 @@ and set `FORGE_DEPLOY_SSH_CONTROL` to its socket path (no whitespace; deploy-rs
 splits its SSH options on spaces). The recipe then runs its Atlas commands and
 the activation through that socket; nothing in the repository sets it.
 
-The `nixpkgs-atlas-apps` and `nixpkgs-nook-apps` inputs track Nixpkgs master
-for Forgejo, Home Assistant and Sonarr. Their migration holds were removed after
-Lisa confirmed migration and recovery checks were complete on 8 November 2026.
-Their lock entries still allow application updates separately from infrastructure.
-`nixpkgs-atlas-apps` pins Forgejo on Atlas; `nixpkgs-nook-apps` pins Home
-Assistant and Sonarr on Nook together, so holding it holds both. The daily lock
-workflow advances every pin that is not frozen. Hold one with
+Forgejo, Home Assistant and Sonarr come from the system Nixpkgs pin. The daily
+lock workflow advances every pin that is not frozen. Hold one with
 `just tack freeze <pin>`, advance it later with `just update <pin>` (it stays
 frozen at the new revision) and release it with `just tack unfreeze <pin>`.
 

@@ -331,7 +331,7 @@
     };
   in {
     services.home-assistant = {
-      customLovelaceModules = [pkgs.nookApps.home-assistant-custom-lovelace-modules.mini-graph-card];
+      customLovelaceModules = [pkgs.home-assistant-custom-lovelace-modules.mini-graph-card];
       config = {
         frontend.themes."Home media"."primary-color" = "#242424";
         frontend.themes.Home = {
