@@ -11,8 +11,4 @@ in {
     fonts.fontconfig.enable = true;
     home.packages = [(comicCodeNerdFont pkgs)];
   };
-  flake-file.inputs.comic-code-fonts = {
-    url = "github:LisaScheers/comic-code-fonts";
-    flake = false;
-  };
 }

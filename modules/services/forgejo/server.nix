@@ -1,7 +1,4 @@
 {inputs, ...}: {
-  # A separate Nixpkgs pin lets Forgejo updates be held apart from the system.
-  flake-file.inputs.nixpkgs-atlas-apps.url = "github:NixOS/nixpkgs/master";
-
   nixos.atlas = {config, ...}: let
     domain = "git.bylisa.dev";
     httpPort = 3002;

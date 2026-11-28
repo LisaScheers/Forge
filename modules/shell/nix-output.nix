@@ -79,7 +79,4 @@
       (lib.meta.hiPrio nom-nix-wrappers)
     ];
   };
-  flake-file.inputs = {
-    nix-output-monitor.url = "github:maralorn/nix-output-monitor";
-  };
 }

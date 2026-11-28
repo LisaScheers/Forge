@@ -21,10 +21,10 @@ explains how the agents themselves are configured.
 - Every `.nix` file under `modules/` is a top-level flake-parts module (the
   `dendritic` check). A feature binds itself to a profile such as `nixos.nook` or
   `home.lisa`; do not add host conditionals inside a shared module.
-- Inputs are declared next to the feature with `flake-file.inputs`; run
-  `just update NAME` after adding or changing one so only that input relocks.
-  Never edit `.tack/pins.toml`, `.tack/pins.lock.json` or `.tack/default.nix`
-  by hand; `write-tack` regenerates the pins and tack owns the rest.
+- Inputs are tack pins in `.tack/pins.toml`, referenced from modules as
+  `inputs.<name>`. Add or change one there (or with `just tack add`), then run
+  `just update NAME` so only that pin relocks. Never edit
+  `.tack/pins.lock.json` or `.tack/default.nix` by hand; tack owns them.
 - Service source and tests live in `services/<name>/`, workstation tools in
   `tools/<name>/`, package recipes in `packages/<name>/`.
 

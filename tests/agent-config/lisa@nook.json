@@ -58,9 +58,6 @@
               "devenv": {
                 "expr": "{ devenv.shells.default = (builtins.getFlake \"<store>\").allSystems.\"x86_64-linux\".options.devenv.shells.type.getSubOptions []; }"
               },
-              "flake-file": {
-                "expr": "(builtins.getFlake \"<store>\").debug.options.flake-file.type.getSubOptions []"
-              },
               "flake-parts": {
                 "expr": "(builtins.getFlake \"<store>\").debug.options"
               },

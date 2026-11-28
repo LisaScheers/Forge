@@ -4,9 +4,6 @@
   ...
 }: {
   nixos.atlas.imports = [config.nixos.authentik];
-  flake-file.inputs.authentik-nix = {
-    url = "github:nix-community/authentik-nix";
-  };
 
   nixos.authentik = {
     config,

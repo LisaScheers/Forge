@@ -1,10 +1,4 @@
 {inputs, ...}: {
-  # An input, so the daily lock-update pull request also updates it.
-  flake-file.inputs.tstack = {
-    url = "github:t3dotgg/tstack";
-    flake = false;
-  };
-
   home.ai-environment = {
     config,
     lib,

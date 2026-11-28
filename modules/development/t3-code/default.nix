@@ -8,10 +8,6 @@
   t3Home = config.home.t3-code;
 in {
   home.t3-code = inputs.t3-code-nix.homeModules.default;
-  flake-file.inputs.t3-code-nix = {
-    url = "github:LisaScheers/t3-code-nix";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
   # nix-darwin copies this into /Applications/Nix Apps as a real bundle, which
   # Spotlight and the Dock launch; Home Manager's symlinked copy opens as a folder.
   darwin.vega = {config, ...}: {

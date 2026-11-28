@@ -1,5 +1,5 @@
-# Inputs come from .tack/pins.lock.json, not flake inputs. Declare them with
-# flake-file.inputs next to the feature, then run `just write-tack`.
+# Inputs are tack pins in .tack/pins.toml, not flake inputs; the resolver in
+# .tack/default.nix reads them from .tack/pins.lock.json.
 {
   description = "Multi-host Nix configuration for Darwin and NixOS";
 

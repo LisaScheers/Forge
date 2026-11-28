@@ -1,13 +1,4 @@
 {inputs, ...}: {
-  flake-file.inputs.nix-honeypot = {
-    url = "github:LisaScheers/nix-honeypot";
-    inputs = {
-      nixpkgs.follows = "nixpkgs";
-      flake-parts.follows = "flake-parts";
-      import-tree.follows = "import-tree";
-    };
-  };
-
   nixos.atlas = {
     imports = [inputs.nix-honeypot.nixosModules.default];
     services.honeypot = {

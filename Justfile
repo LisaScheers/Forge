@@ -7,10 +7,10 @@ age_identity := home_directory() / ".config/sops/age/keys.txt"
 default:
     @just --list
 
-# Format source modules and packages; flake.nix is generated separately.
+# Format flake.nix, source modules and packages.
 [group('flake')]
 fmt:
-    nix fmt -- modules packages
+    nix fmt -- flake.nix modules packages
 
 # Run checks.lint (alejandra, deadnix, statix, shellcheck, ruff, actionlint)
 # without modifying files.
@@ -28,12 +28,17 @@ check:
 check-all:
     nix flake check --all-systems
 
-# Regenerate .tack/pins.toml from feature-owned declarations and update the
-# named inputs, for example `just update tstack`; with no names, every input
-# moves. tack reads GitHub credentials from nix.conf's access-tokens.
+# Update the named pins, for example `just update tstack`; with no names,
+# every pin that is not frozen moves.
 [group('flake')]
-update *inputs:
-    TACK_NIX_CONF_TOKENS=1 nix run .#write-tack -- "$@"
+update *pins:
+    just tack update "$@"
+
+# Run the pinned tack on .tack/pins.toml, for example `just tack freeze zed`.
+# tack reads GitHub credentials from nix.conf's access-tokens.
+[group('flake')]
+tack *args:
+    TACK_NIX_CONF_TOKENS=1 nix run .#tack -- "$@"
 
 # Show flake outputs.
 [group('flake')]

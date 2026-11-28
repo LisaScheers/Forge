@@ -33,8 +33,4 @@
   overlays.codex = final: _prev: {
     codex = inputs.codex-cli-nix.packages.${final.stdenv.hostPlatform.system}.default;
   };
-  flake-file.inputs.codex-cli-nix = {
-    url = "github:sadjow/codex-cli-nix";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
 }

@@ -22,9 +22,5 @@ in {
       imports = [inputs.home-manager.darwinModules.home-manager];
       home-manager = settings;
     };
-    flake-file.inputs.home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 }

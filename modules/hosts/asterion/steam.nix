@@ -1,9 +1,4 @@
 {inputs, ...}: {
-  flake-file.inputs.steam-asahi = {
-    url = "github:sm-idk/steam-asahi";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
-
   nixos.asterion = {
     config,
     pkgs,

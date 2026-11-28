@@ -22,14 +22,4 @@
       enableRosetta = true;
     };
   };
-  flake-file.inputs.nix-homebrew.url = "github:zhaofengli/nix-homebrew";
-  flake-file.inputs.homebrew-cask = {
-    url = "github:homebrew/homebrew-cask";
-    flake = false;
-  };
-
-  flake-file.inputs.homebrew-core = {
-    url = "github:homebrew/homebrew-core";
-    flake = false;
-  };
 }

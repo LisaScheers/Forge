@@ -1388,10 +1388,7 @@ let
               deepFollows
               omit
               ;
-            # experiment: like Nix, also pass inputs only the upstream lock names
-            rawInputs =
-              (if upLock != null then mapAttrs (_: _: { }) (upLock.nodes.${nodeName}.inputs or { }) else { })
-              // (raw.inputs or { });
+            rawInputs = raw.inputs or { };
             levelOverrides = flakeLevel;
             selfFollowed = levelFollows.selfFollowed or [ ];
             rootInputs = if rootInputs == null then callerNodes else rootInputs;

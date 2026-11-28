@@ -6,10 +6,6 @@
   host = "vega";
   system = "aarch64-darwin";
 in {
-  flake-file.inputs.nix-darwin = {
-    url = "https://flakehub.com/f/nix-darwin/nix-darwin/0.1.*";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
   flake.darwinConfigurations.${host} = inputs.nix-darwin.lib.darwinSystem {
     inherit system;
     modules = [config.darwin.base config.darwin.${host}];

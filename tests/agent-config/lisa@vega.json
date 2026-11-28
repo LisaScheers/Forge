@@ -84,9 +84,6 @@
               "devenv": {
                 "expr": "{ devenv.shells.default = (builtins.getFlake \"<store>\").allSystems.\"aarch64-darwin\".options.devenv.shells.type.getSubOptions []; }"
               },
-              "flake-file": {
-                "expr": "(builtins.getFlake \"<store>\").debug.options.flake-file.type.getSubOptions []"
-              },
               "flake-parts": {
                 "expr": "(builtins.getFlake \"<store>\").debug.options"
               },

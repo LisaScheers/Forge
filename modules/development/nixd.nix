@@ -17,7 +17,6 @@
       darwin.expr = "${flake}.darwinConfigurations.vega.options";
       home-manager.expr = "${flake}.homeConfigurations.${builtins.toJSON homeName}.options";
       flake-parts.expr = "${flake}.debug.options";
-      flake-file.expr = "${flake}.debug.options.flake-file.type.getSubOptions []";
       devenv.expr = "{ devenv.shells.default = ${flake}.allSystems.${builtins.toJSON pkgs.stdenv.hostPlatform.system}.options.devenv.shells.type.getSubOptions []; }";
     };
   };

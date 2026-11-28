@@ -72,11 +72,12 @@ of using Nook's; no home imports it today, and `checks.lisa-proxy-profile` keeps
 it building.
 `flake.modules` publishes the named profiles for external consumers.
 
-Inputs are [tack](https://github.com/manic-systems/tack) pins. `flake-file`
-renders feature-owned input declarations into `.tack/pins.toml`, and
-`just update [NAME...]` regenerates it and relocks `.tack/pins.lock.json`.
-`flake.nix` has no flake inputs: it imports the pins through the tack resolver
-in `.tack/default.nix` and loads `modules/` directly. `modules/security/agenix/_secrets.nix` is the standalone
+Inputs are [tack](https://github.com/manic-systems/tack) pins in
+`.tack/pins.toml`. `just update [NAME...]` relocks `.tack/pins.lock.json`, and
+`just tack ...` runs any other tack command, such as `freeze`, `look -v` or
+`undo`. `flake.nix` has no flake inputs: it imports the pins through the tack
+resolver in `.tack/default.nix` and loads `modules/` directly.
+`checks.tack-pins` fails on a pin that no module references. `modules/security/agenix/_secrets.nix` is the standalone
 agenix CLI entry point and reads the flake's `agenixRules` output. The
 underscore keeps it out of automatic loading. The `dendritic` and `profiles`
 checks enforce top-level feature boundaries and module-class safety.
@@ -252,9 +253,9 @@ Lisa confirmed migration and recovery checks were complete on 8 November 2026.
 Their lock entries still allow application updates separately from infrastructure.
 `nixpkgs-atlas-apps` pins Forgejo on Atlas; `nixpkgs-nook-apps` pins Home
 Assistant and Sonarr on Nook together, so holding it holds both. The daily lock
-workflow advances every input. To hold one, add it to `--exclude` in
-`.github/workflows/update-flake-lock.yml`, then advance the held input later
-with `just update <input>`.
+workflow advances every pin that is not frozen. Hold one with
+`just tack freeze <pin>`, advance it later with `just update <pin>` (it stays
+frozen at the new revision) and release it with `just tack unfreeze <pin>`.
 
 A deployable host sets `deploy.hosts.<host>` in its host module (its SSH user
 and options); `deploy.hosts.<host> = {}` registers it with the login from

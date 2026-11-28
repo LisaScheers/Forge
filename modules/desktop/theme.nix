@@ -13,8 +13,4 @@
     };
   };
   home.catppuccin = inputs.catppuccin.homeModules.catppuccin;
-  flake-file.inputs.catppuccin = {
-    url = "github:catppuccin/nix";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
 }

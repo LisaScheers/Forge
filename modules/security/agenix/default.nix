@@ -45,10 +45,5 @@ in {
     darwin.base.imports = [config.darwin.agenix];
     nixos.agenix = mkSystemModule inputs.agenix.nixosModules.default;
     darwin.agenix = mkSystemModule inputs.agenix.darwinModules.default;
-
-    flake-file.inputs.agenix = {
-      url = "github:ryantm/agenix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 }

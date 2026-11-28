@@ -1,0 +1,11 @@
+diff --git a/flake.nix b/flake.nix
+--- a/flake.nix
++++ b/flake.nix
+@@ -1,6 +1,7 @@
+ {
+   description = "nix-output-monitor";
+   inputs = {
++    flake-utils.url = "github:numtide/flake-utils";
+     nixpkgs.url = "nixpkgs/nixos-unstable";
+     git-hooks = {
+       url = "github:cachix/git-hooks.nix";

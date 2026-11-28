@@ -3,19 +3,6 @@
   inputs,
   ...
 }: {
-  # An input, so the daily lock-update pull request also updates it.
-  flake-file.inputs = {
-    anatomy = {
-      url = "github:wheresryan22/anatomy";
-      flake = false;
-    };
-    # Vercel Labs' ui-sdk (https://ui-sdk.dev); its agent skill ships in @ui-sdk/core.
-    ui-sdk = {
-      url = "github:vercel-labs/ui";
-      flake = false;
-    };
-  };
-
   home.lisa = {
     imports = [config.home.ai-environment];
     forge.ai-skills.enable = true;

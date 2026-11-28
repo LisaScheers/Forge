@@ -3,7 +3,7 @@
   lib,
   ...
 }: {
-  imports = with inputs; [devenv.flakeModule];
+  imports = [inputs.devenv.flakeModule];
 
   perSystem = {
     config,
@@ -18,6 +18,7 @@
         nixd
         nix-output-monitor
         statix
+        inputs.tack.packages.${pkgs.stdenv.hostPlatform.system}.default
         shellcheck
         ruff
         actionlint
@@ -45,7 +46,7 @@
         hooks = {
           alejandra = {
             enable = true;
-            files = "^(modules|packages)/.*\\.nix$";
+            files = "^(flake\\.nix|(modules|packages)/.*\\.nix)$";
           };
           nil.enable = true;
         };
@@ -66,9 +67,5 @@
     };
 
     devShells.default = config.devShells.dev;
-  };
-
-  flake-file.inputs = {
-    devenv.url = "github:cachix/devenv";
   };
 }

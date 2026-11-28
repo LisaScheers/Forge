@@ -1,5 +1,5 @@
 {lib, ...}: {
-  # nixd reads flake-parts and flake-file option docs from the debug output.
+  # nixd reads flake-parts option docs from the debug output.
   config.debug = true;
   options.flake.lib = lib.mkOption {
     type = lib.types.lazyAttrsOf lib.types.raw;

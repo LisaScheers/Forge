@@ -13,10 +13,6 @@ in {
       pwndbg = inputs.pwndbg.packages.${final.stdenv.hostPlatform.system}.pwndbg;
     };
   };
-  flake-file.inputs.pwndbg = {
-    url = "github:pwndbg/pwndbg/2026.09.15";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
   perSystem = {pkgs, ...}: let
     testHome = inputs.home-manager.lib.homeManagerConfiguration {
       inherit pkgs;
