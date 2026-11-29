@@ -149,6 +149,21 @@ upstream's path. The patch is a local Aurora-Viewer branch
 (`perf/metal-upload-writes`) that has not been submitted upstream. Remove it
 once upstream includes the change.
 
+A fifth, `metal-shader-cost.patch`, lightens the object shaders on Apple GPUs.
+A GPU capture of a busy region on the M5 Pro put the object fragment shaders at
+76% of the GPU time, each using all 126 registers and spilling 830–910 bytes.
+The patch works out the sky's reflection and the GTAO specular occlusion only
+where they are used, lights legacy faces through one copy of `legacy_light`
+instead of two, and builds the water, mirror and probe reflections from a
+module of their own in which `in_reflection_pass` holds, which folds the main
+view's screen-space terms out of them. Built as this package builds the viewer
+(the outlined debug views, the patched wgpu-hal) and measured in the offline
+demo with three alternated runs each, the GPU time per frame fell 4–7%, scene a
+12–14%, the water reflection 31–38%, and the probe captures 31–34%, with the
+same image; every pipeline compiles on the M5 Pro. The patch is a local
+Aurora-Viewer branch (`perf/metal-shader-cost`) that has not been submitted
+upstream. Remove it once upstream includes the change.
+
 Preferences › Graphics › Smoothness includes a 50–100% 3D render scale.
 The interface and HUDs stay at native resolution, and saved photos bypass scaling.
 `AURORA_RENDER_SCALE` and `AURORA_TEXTURE_BUDGET_MB` allow isolated comparisons.

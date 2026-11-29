@@ -1,0 +1,412 @@
+Lighter object shaders on Apple GPUs (forge patch; local Aurora-Viewer branch
+perf/metal-shader-cost, not upstream yet).
+
+A GPU capture of a busy region on an M5 Pro showed the object fragment shaders
+at 76 % of the GPU time, each using all 126 registers and spilling 830-910
+bytes. Three changes with the same image: the sky's reflection and the GTAO
+specular occlusion are worked out only where they are used; shade_material
+lights legacy faces through one copy of legacy_light (it held two); the
+reflection pipelines (water, mirror, probe faces) get a module of their own in
+which in_reflection_pass holds, so the main view's screen-space terms fold away
+(fs_reflect: 400 bytes of spills instead of 896, 141 KB of code instead of 192).
+
+diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/renderer.rs
+index f697bf473..f9ca4bbf8 100644
+--- a/crates/aurora-render/src/renderer.rs
++++ b/crates/aurora-render/src/renderer.rs
+@@ -2594,6 +2594,25 @@ struct PipeDesc<'a> {
+     unclipped_depth: bool,
+ }
+ 
++/// common.wgsl's `in_reflection_pass`, as it stands.
++const IN_REFLECTION_PASS: &str = "fn in_reflection_pass() -> bool {\n    return frame.misc.w > 0.5;\n}";
++
++/// The scene's source for the pipelines that draw only in reflection passes
++/// (planar ones, the probes' faces): `in_reflection_pass` holds there, so the
++/// main view's screen-space terms (occlusion, contact shadows, the mirror,
++/// the traced sky) fold away from their shaders at compile time. A module of
++/// its own, so that the main view's shaders stay as they were, to the byte:
++/// a pipeline constant tested in `in_reflection_pass` changed their generated
++/// Metal source too (naga writes the `||` as a branch, and folds other
++/// constants with it), and Apple's compiler fails to encode some of these
++/// shaders on M3 and later GPUs after changes as small. `None` if the
++/// function is not found (the tests fail on it; the main module then draws
++/// the reflections, as before).
++fn reflection_source(src: &str) -> Option<String> {
++    src.contains(IN_REFLECTION_PASS)
++        .then(|| src.replace(IN_REFLECTION_PASS, "fn in_reflection_pass() -> bool {\n    return true;\n}"))
++}
++
+ /// The main view's draws, in the order of their indirect arguments, each list
+ /// with what the occlusion does to it. `shaders/occlusion.wgsl` reads its table
+ /// by index against those arguments, so both are made from this one array. A
+@@ -5146,6 +5165,16 @@ impl Backend {
+             label: Some("scene"),
+             source: wgpu::ShaderSource::Wgsl(src.as_str().into()),
+         });
++        let refl_module = match reflection_source(&src) {
++            Some(src) => device.create_shader_module(wgpu::ShaderModuleDescriptor {
++                label: Some("scene reflections"),
++                source: wgpu::ShaderSource::Wgsl(src.into()),
++            }),
++            None => {
++                log::warn!("common.wgsl's in_reflection_pass is not as expected: the reflections keep the main view's shaders");
++                module.clone()
++            }
++        };
+         let scene_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+             label: Some("scene"),
+             bind_group_layouts: &[Some(frame_layout), Some(records_layout), Some(tex_layout)],
+@@ -5185,6 +5214,7 @@ impl Backend {
+         // compiled together once every one is described (pipeline_batch.rs)
+         let batch = pipeline_batch::Batch::default();
+         let pipe = |d: PipeDesc| batch.add(&module, &scene_layout, d);
++        let refl_pipe = |d: PipeDesc| batch.add(&refl_module, &scene_layout, d);
+         let hud_constants = [("HUD_SRGB_TARGET", if surface_format.is_srgb() { 1.0 } else { 0.0 })];
+         let hud_desc = |label, blend, depth_write| PipeDesc {
+             format: Some(surface_format),
+@@ -6096,9 +6126,10 @@ impl Backend {
+             ]
+         });
+         // planar reflections (single sample; mirrored winding: no culling
+-        // here, fs_reflect keeps the side facing the mirrored camera)
++        // here, fs_reflect keeps the side facing the mirrored camera), drawn
++        // only in reflection passes (`reflection_source`)
+         let refl = |label: &'static str, vs: &'static str, fs: &'static str, vb: Vb| {
+-            pipe(PipeDesc {
++            refl_pipe(PipeDesc {
+                 vb,
+                 cull: None,
+                 samples: 1,
+@@ -6106,7 +6137,7 @@ impl Backend {
+                 ..base(label, vs, fs)
+             })
+         };
+-        let refl_sky = pipe(PipeDesc {
++        let refl_sky = refl_pipe(PipeDesc {
+             vb: Vb::None,
+             cull: None,
+             samples: 1,
+@@ -6180,8 +6211,8 @@ impl Backend {
+             depth_compare,
+             ..base(label, "vs_main", "fs_reflect_blend")
+         };
+-        let refl_blend_rigged = pipe(refl_blend_desc("reflection blended rigged", true, wgpu::CompareFunction::Greater));
+-        let refl_blend = pipe(refl_blend_desc("reflection blended", false, wgpu::CompareFunction::GreaterEqual));
++        let refl_blend_rigged = refl_pipe(refl_blend_desc("reflection blended rigged", true, wgpu::CompareFunction::Greater));
++        let refl_blend = refl_pipe(refl_blend_desc("reflection blended", false, wgpu::CompareFunction::GreaterEqual));
+         let shadow_desc = |label, fs| PipeDesc {
+             label,
+             vs: "vs_shadow",
+@@ -14052,6 +14083,20 @@ mod tests {
+         assert_eq!(without.len(), with.len() + 1);
+     }
+ 
++    #[test]
++    fn the_reflection_source_holds_in_reflection_pass() {
++        let common = common_shader_for(true);
++        assert!(
++            common.contains(IN_REFLECTION_PASS),
++            "common.wgsl's in_reflection_pass is as expected"
++        );
++        let refl = reflection_source(&common).expect("found");
++        assert!(!refl.contains(IN_REFLECTION_PASS));
++        assert!(refl.contains("fn in_reflection_pass() -> bool {\n    return true;\n}"));
++        // nothing else changes
++        assert_eq!(refl.len() + "frame.misc.w > 0.5".len(), common.len() + "true".len());
++    }
++
+     #[test]
+     fn deep_snow_has_enough_levels_for_its_reach() {
+         // High at the default 15 m: four squares (the finest 5.12 m across,
+diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render/src/shaders/common.wgsl
+index ae96496fd..3ccc5be5c 100644
+--- a/crates/aurora-render/src/shaders/common.wgsl
++++ b/crates/aurora-render/src/shaders/common.wgsl
+@@ -948,7 +948,9 @@ fn sample_probes_pair(pos: vec3<f32>, frag: vec2<f32>, a: ProbeLookup, b: ProbeL
+                 if (kind >= 1.0) {
+                     // parallax for manual sphere probes only
+                     va = probe_sphere_exit(c, r, pos, a.dir) - c;
+-                    vb = probe_sphere_exit(c, r, pos, b.dir) - c;
++                    if (want_b) {
++                        vb = probe_sphere_exit(c, r, pos, b.dir) - c;
++                    }
+                 } else {
+                     va = a.dir;
+                     vb = b.dir;
+@@ -985,17 +987,6 @@ fn sample_probes_pair(pos: vec3<f32>, frag: vec2<f32>, a: ProbeLookup, b: ProbeL
+     return out;
+ }
+ 
+-// Radiance of the environment along `r` for a surface of the given
+-// perceptual roughness (glossiness = 1 - roughness): the probes when they
+-// cover `pos`, else `fallback` (sky reflection).
+-fn probe_radiance(pos: vec3<f32>, frag: vec2<f32>, r: vec3<f32>, roughness: f32, fallback: vec3<f32>) -> vec3<f32> {
+-    if (!probes_on()) {
+-        return fallback;
+-    }
+-    let s = sample_probes(pos, frag, r, clamp(roughness, 0.0, 1.0) * probe_max_lod());
+-    return select(fallback, s.rgb, s.w > 0.0);
+-}
+-
+ // The largest value of the Rgba16Float scene targets (HDR_FORMAT).
+ const HDR_MAX: f32 = 65504.0;
+ 
+@@ -2259,12 +2250,8 @@ fn shade_pbr(base: vec3<f32>, metallic: f32, roughness_in: f32, mat_ao: f32, n:
+                    frame.sky_zenith.rgb, clamp(up * 2.0 - 1.0, 0.0, 1.0));
+     var amb = hemi;
+     let r = reflect(-v, n);
+-    var env = mix(sky_color(vec3<f32>(r.x, r.y, max(r.z, -0.2))), hemi, roughness);
+-    // with GTAO, the occlusion of the reflected ray instead of the ambient one
+-    let spec_ao = specular_occlusion(frag, r, roughness, ao);
+-    var occl = (0.35 + 0.65 * shadow) * (1.0 - 0.75 * roughness) * spec_ao;
+-    // the sky's reflection, where no reflection probe gives the place's,
+-    // takes the traced probes' sight of the sky as the ambient does
++    // the probes' radiance along `r`, when they give one
++    var env = vec3<f32>(0.0);
+     var env_of_sky = true;
+     if (probes_on()) {
+         // non classic skies: ambient from the probes' irradiance along the
+@@ -2277,19 +2264,27 @@ fn shade_pbr(base: vec3<f32>, metallic: f32, roughness_in: f32, mat_ao: f32, n:
+         }
+         if (s.b.w > 0.0) {
+             env = s.b.rgb * probe_pass_radiance();
+-            occl = spec_ao;
+             env_of_sky = false;
+         }
+     }
+     let sky = screen_sky(frag);
+-    if (env_of_sky) {
+-        occl *= sky;
+-    }
+     col += diffuse_color * amb * ao * mat_ao * sky;
+     col += diffuse_color * screen_indirect(frag) * mat_ao;
+     if (legacy) {
+         return col;
+     }
++    // The reflection is worked out only for the faces that show it (not
++    // the legacy ones above), and the sky's (its scattering, costly) only
++    // where no probe gives the place's.
++    // with GTAO, the occlusion of the reflected ray instead of the ambient one
++    let spec_ao = specular_occlusion(frag, r, roughness, ao);
++    var occl = spec_ao;
++    if (env_of_sky) {
++        env = mix(sky_color(vec3<f32>(r.x, r.y, max(r.z, -0.2))), hemi, roughness);
++        // the sky's reflection, where no reflection probe gives the place's,
++        // takes the traced probes' sight of the sky as the ambient does
++        occl = (0.35 + 0.65 * shadow) * (1.0 - 0.75 * roughness) * spec_ao * sky;
++    }
+     let m = mirror_tap(world_pos, r, 1.0 - clamp(roughness_in, 0.0, 1.0));
+     if (m.a > 0.0) {
+         env = mix(env, m.rgb, m.a);
+@@ -3106,10 +3101,19 @@ fn ll_classic_pbr(base: vec3<f32>, metallic: f32, roughness_in: f32, mat_ao: f32
+     let hemi = mix(mix(frame.ground_color.rgb, frame.sky_horizon.rgb, clamp(up * 2.0, 0.0, 1.0)),
+                    frame.sky_zenith.rgb, clamp(up * 2.0 - 1.0, 0.0, 1.0));
+     let r = reflect(-v, n);
+-    // (the sky's reflection, where no reflection probe gives the place's,
+-    // takes the traced probes' sight of the sky, as `shade_pbr`'s)
+-    let sky_env = mix(sky_color(vec3<f32>(r.x, r.y, max(r.z, -0.2))), hemi, roughness) * screen_sky(frag);
+-    var env = probe_radiance(probe_point(world_pos, n), frag, r, roughness, sky_env);
++    // probe_radiance's, with the sky's reflection worked out only where no
++    // reflection probe gives the place's (its scattering is costly); it
++    // takes the traced probes' sight of the sky, as `shade_pbr`'s
++    var env = vec3<f32>(0.0);
++    var probed = false;
++    if (probes_on()) {
++        let s = sample_probes(probe_point(world_pos, n), frag, r, clamp(roughness, 0.0, 1.0) * probe_max_lod());
++        env = s.rgb;
++        probed = s.w > 0.0;
++    }
++    if (!probed) {
++        env = mix(sky_color(vec3<f32>(r.x, r.y, max(r.z, -0.2))), hemi, roughness) * screen_sky(frag);
++    }
+     let m = mirror_tap(world_pos, r, 1.0 - clamp(roughness_in, 0.0, 1.0));
+     env = mix(env, m.rgb, m.a);
+     // pbrIbl scales the specular by the material's occlusion only (ORM red);
+diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render/src/shaders/object.wgsl
+index 9f18fa572..79a60b4c2 100644
+--- a/crates/aurora-render/src/shaders/object.wgsl
++++ b/crates/aurora-render/src/shaders/object.wgsl
+@@ -1228,13 +1228,14 @@ fn legacy_light(col_in: vec3<f32>, base: vec3<f32>, unlit: f32, spec: vec4<f32>,
+         return mix(col, base, unlit);
+     }
+     let r = reflect(-v, n);
+-    // (and the traced probes' sight of the sky where no reflection probe
+-    // gives the place's reflection, common.wgsl `screen_sky`)
+-    let sky = sky_color(vec3<f32>(r.x, r.y, max(r.z, -0.2))) * sky_scale * (0.35 + 0.65 * shadow) * screen_sky(frag);
+     // sampleReflectionProbesLegacy: glossy environment at the glossiness mip,
+-    // legacy environment at the sharpest one
+-    var gloss_sky = sky;
+-    var env_sky = sky;
++    // legacy environment at the sharpest one; the sky's reflection where no
++    // probe gives the place's, worked out only then (its scattering is
++    // costly)
++    var gloss_sky = vec3<f32>(0.0);
++    var env_sky = vec3<f32>(0.0);
++    var gloss_probed = false;
++    var env_probed = false;
+     if (probes_on()) {
+         // (both in one walk of the probes)
+         let both = sample_probes_pair(
+@@ -1249,25 +1250,33 @@ fn legacy_light(col_in: vec3<f32>, base: vec3<f32>, unlit: f32, spec: vec4<f32>,
+         let g = both.a;
+         if (g.w > 0.0) {
+             gloss_sky = g.rgb * probe_pass_radiance();
++            gloss_probed = true;
+         }
+         if (env > 0.0) {
+             let e = both.b;
+             if (e.w > 0.0) {
+                 env_sky = e.rgb * probe_pass_radiance();
++                env_probed = true;
+             }
+         }
+     }
++    if (!gloss_probed || (env > 0.0 && !env_probed)) {
++        // (and the traced probes' sight of the sky where no reflection probe
++        // gives the place's reflection, common.wgsl `screen_sky`)
++        let sky = sky_color(vec3<f32>(r.x, r.y, max(r.z, -0.2))) * sky_scale * (0.35 + 0.65 * shadow) * screen_sky(frag);
++        gloss_sky = select(sky, gloss_sky, gloss_probed);
++        env_sky = select(sky, env_sky, env_probed);
++    }
+     // and both take the mirror, the environment as fully glossy
+     let gm = mirror_tap(world_pos, r, spec.a);
+     gloss_sky = mix(gloss_sky, gm.rgb, gm.a);
+-    if (env > 0.0) {
+-        let em = mirror_tap(world_pos, r, 1.0);
+-        env_sky = mix(env_sky, em.rgb, em.a);
+-    }
+     // sampleReflectionProbesLegacy clamps both: a very bright sky does not
+     // wash a shiny face out
+     gloss_sky = clamp(legacy_finite3(gloss_sky), vec3<f32>(0.0), vec3<f32>(10.0));
+-    env_sky = clamp(legacy_finite3(env_sky), vec3<f32>(0.0), vec3<f32>(10.0));
++    if (env > 0.0) {
++        let em = mirror_tap(world_pos, r, 1.0);
++        env_sky = clamp(legacy_finite3(mix(env_sky, em.rgb, em.a)), vec3<f32>(0.0), vec3<f32>(10.0));
++    }
+     // with GTAO, the glossy reflection fades in creases as a PBR one
+     // (specular_occlusion; its roughness from the glossiness, as the probe
+     // level above); the sharp environment is a mirror's lobe, which that
+@@ -1704,49 +1713,73 @@ fn shade_material(in: VsOut, m: Material) -> Shaded {
+         col = m.color.rgb + m.emissive;
+         // opaque fullbright faces are not hazed on classic skies
+         hazed = classic;
+-    } else if (classic) {
++    } else {
+         let v = normalize(frame.camera_pos.xyz - in.world_pos);
+         // softenLightF: scol = max(shadow, emissive)
+         let sh = max(sun_shadow(in.world_pos, shadow_normal(m), in.view_depth, in.clip.xy), m.unlit);
+-        let a = ll_atmos(in.world_pos - frame.camera_pos.xyz);
+-        // softenLightF: (sun + sky + specular + environment + emissive) x
+-        // final_scale, then the local lights pass, then hazeF
+-        var local: vec3<f32>;
+-        if ((rec.flags.x & FLAG_PBR) != 0u) {
+-            col = ll_classic_pbr(m.color.rgb, m.metallic, m.roughness, m.ao, m.n, v, in.world_pos, sh, in.clip.xy, a);
+-            local = ll_classic_pbr_local(m.color.rgb, m.metallic, m.roughness, m.n, v, in.world_pos, in.clip.xy);
++        // A face without a PBR material is lit as a legacy one on both skies:
++        // legacy_light and legacy_local_spec, called once here for both
++        // (each was inlined into every object shader twice, one copy per
++        // sky, with its walk of the reflection probes)
++        var lit = false;
++        var lit_col = vec3<f32>(0.0);
++        var lit_shadow = 0.0;
++        var lit_sun = vec3<f32>(0.0);
++        var a: LLAtmos;
++        var local = vec3<f32>(0.0);
++        if (classic) {
++            a = ll_atmos(in.world_pos - frame.camera_pos.xyz);
++            // softenLightF: (sun + sky + specular + environment + emissive) x
++            // final_scale, then the local lights pass, then hazeF
++            if ((rec.flags.x & FLAG_PBR) != 0u) {
++                col = ll_classic_pbr(m.color.rgb, m.metallic, m.roughness, m.ao, m.n, v, in.world_pos, sh, in.clip.xy, a);
++                local = ll_classic_pbr_local(m.color.rgb, m.metallic, m.roughness, m.n, v, in.world_pos, in.clip.xy);
++            } else {
++                lit = true;
++                lit_col = ll_classic_sun_ambient(m.color.rgb, m.n, sh, in.clip.xy, a);
++                lit_shadow = shadow_lift(sh);
++                lit_sun = ll_sun_linear(a);
++            }
+         } else {
+-            col = ll_classic_sun_ambient(m.color.rgb, m.n, sh, in.clip.xy, a);
+-            col = legacy_light(col, m.color.rgb, m.unlit, m.legacy_spec, m.legacy_env, m.n, v, in.world_pos, in.clip.xy, shadow_lift(sh), ll_sun_linear(a), 1.0);
+-            local = ll_local_diffuse(m.color.rgb, m.n, in.world_pos, in.clip.xy)
+-                + legacy_local_spec(m.legacy_spec, m.legacy_env, m.n, v, in.world_pos, in.clip.xy) * ll_local_scale();
++            // a sky with a probe ambiance: softenLightF's non-classic branch, a
++            // face without a PBR material lit as a legacy one
++            let legacy = (rec.flags.x & FLAG_PBR) == 0u;
++            col = shade_pbr(m.color.rgb, m.metallic, m.roughness, m.ao, m.n, v, in.world_pos, sh, in.clip.xy, legacy) + m.emissive;
++            own += shade_pbr_local;
++            if (m.legacy_spec.a > 0.0 || m.legacy_env > 0.0 || m.unlit > 0.0) {
++                // legacy_light mixes the local lights' share toward the
++                // emissive mask and the environment as the rest
++                // its highlights in the sunlight (sunlit_linear) and its
++                // environment at the probes' radiance
++                lit = true;
++                lit_col = col - m.emissive;
++                lit_shadow = sh;
++                lit_sun = frame.sun_color.rgb * sun_glass / 3.0;
++            }
+         }
+-        col = (col + m.emissive) * ll_final_scale() + local;
+-        // (ll_haze scales what it is given by a.atten, then adds its glow)
+-        own = (local + m.emissive * ll_final_scale()) * a.atten;
+-        col = ll_haze(col + caustic_light, a);
+-        hazed = true;
+-    } else {
+-        let v = normalize(frame.camera_pos.xyz - in.world_pos);
+-        let sh = max(sun_shadow(in.world_pos, shadow_normal(m), in.view_depth, in.clip.xy), m.unlit);
+-        // a sky with a probe ambiance: softenLightF's non-classic branch, a
+-        // face without a PBR material lit as a legacy one
+-        let legacy = (rec.flags.x & FLAG_PBR) == 0u;
+-        col = shade_pbr(m.color.rgb, m.metallic, m.roughness, m.ao, m.n, v, in.world_pos, sh, in.clip.xy, legacy) + m.emissive;
+-        own += shade_pbr_local;
+-        if (m.legacy_spec.a > 0.0 || m.legacy_env > 0.0 || m.unlit > 0.0) {
+-            // legacy_light mixes the local lights' share toward the
+-            // emissive mask and the environment as the rest
+-            // its highlights in the sunlight (sunlit_linear) and its
+-            // environment at the probes' radiance (legacy_light first: both
+-            // add to legacy_glare, whose sum depends on the order)
+-            col = legacy_light(col - m.emissive, m.color.rgb, m.unlit, m.legacy_spec, m.legacy_env, m.n, v, in.world_pos, in.clip.xy, sh,
+-                               frame.sun_color.rgb * sun_glass / 3.0, 1.0);
++        if (lit) {
++            // (legacy_light first: both add to legacy_glare, whose sum
++            // depends on the order)
++            let lighted = legacy_light(lit_col, m.color.rgb, m.unlit, m.legacy_spec, m.legacy_env, m.n, v, in.world_pos, in.clip.xy,
++                                       lit_shadow, lit_sun, 1.0);
+             let local_spec = legacy_local_spec(m.legacy_spec, m.legacy_env, m.n, v, in.world_pos, in.clip.xy);
+-            col += local_spec + m.emissive;
+-            own = m.emissive + shade_pbr_local * (1.0 - clamp(m.unlit, 0.0, 1.0)) * (1.0 - clamp(m.legacy_env, 0.0, 1.0)) + local_spec;
++            if (classic) {
++                col = lighted;
++                local = ll_local_diffuse(m.color.rgb, m.n, in.world_pos, in.clip.xy) + local_spec * ll_local_scale();
++            } else {
++                col = lighted + local_spec + m.emissive;
++                own = m.emissive + shade_pbr_local * (1.0 - clamp(m.unlit, 0.0, 1.0)) * (1.0 - clamp(m.legacy_env, 0.0, 1.0)) + local_spec;
++            }
++        }
++        if (classic) {
++            col = (col + m.emissive) * ll_final_scale() + local;
++            // (ll_haze scales what it is given by a.atten, then adds its glow)
++            own = (local + m.emissive * ll_final_scale()) * a.atten;
++            col = ll_haze(col + caustic_light, a);
++            hazed = true;
++        } else {
++            col += caustic_light;
+         }
+-        col += caustic_light;
+     }
+     if ((rec.flags.x & FLAG_HIGHLIGHT) != 0u) {
+         col = mix(col, vec3<f32>(0.55, 0.36, 0.96), 0.35);
+diff --git a/crates/aurora-render/src/soft_shadows.rs b/crates/aurora-render/src/soft_shadows.rs
+index c355ce942..7fe4e756c 100644
+--- a/crates/aurora-render/src/soft_shadows.rs
++++ b/crates/aurora-render/src/soft_shadows.rs
+@@ -912,7 +912,7 @@ mod tests {
+         assert!(common.contains("* shadow_lift(shadow), vec3<f32>(0.0), vec3<f32>(10.0)"));
+         assert!(common.contains("shadow_lift(shadow_factor(pos,normal"));
+         assert!(include_str!("shaders/env.wgsl").contains("shadow_lift(shadow_factor(in.world_pos"));
+-        assert!(include_str!("shaders/object.wgsl").contains("shadow_lift(sh), ll_sun_linear(a)"));
++        assert!(include_str!("shaders/object.wgsl").contains("lit_shadow = shadow_lift(sh);"));
+     }
+ 
+     #[test]

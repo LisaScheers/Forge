@@ -28,10 +28,12 @@ rustPlatform.buildRustPackage {
   # adds the local control bridge behind AURORA_CONTROL_DIR (docs/aurora-viewer.md).
   # journal-texture-staging.patch stages texture uploads in the reused journal
   # staging buffer instead of a new Metal buffer per write.
+  # metal-shader-cost.patch lightens the object shaders on Apple GPUs.
   patches = [
     ./metal-outlined-debug-view.patch
     ./control.patch
     ./journal-texture-staging.patch
+    ./metal-shader-cost.patch
   ];
   prePatch = ''
     patch -d "$cargoDepsCopy/source-git-0/wgpu-hal-30.0.1" -p1 < ${./wgpu-hal-outlined-functions.patch}
