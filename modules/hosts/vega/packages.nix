@@ -1,4 +1,4 @@
-{
+{inputs, ...}: {
   # OrbStack 2.2.5 includes the Linux kernel fix for CVE-2026-98432.
   overlays.orbstack = final: prev: {
     orbstack =
@@ -14,9 +14,21 @@
         };
   };
 
-  darwin.vega = {pkgs, ...}: {
+  darwin.vega = {
+    lib,
+    pkgs,
+    ...
+  }: let
+    orca-slicer = pkgs.callPackage ../../../packages/orca-slicer-bin/package.nix {
+      src = inputs.orca-slicer-dmg;
+      # The pin evaluates to the bare DMG; its version is in the lock.
+      inherit ((lib.importJSON ../../../.tack/pins.lock.json).orca-slicer-dmg) version;
+    };
+  in {
     # Apps live in /Applications/Nix Apps, where the Dock and Raycast find them.
     environment.systemPackages = with pkgs; [
+      moonlight-qt
+      orca-slicer
       raycast
       ghostty-bin
       ghostty-bin.terminfo

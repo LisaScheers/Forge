@@ -49,17 +49,6 @@ url = "github:serokell/deploy-rs"
 [inputs.shared-nixpkgs.agenix]
 url = "github:ryantm/agenix"
 
-[inputs.nix-homebrew]
-url = "github:zhaofengli/nix-homebrew"
-
-[inputs.homebrew-cask]
-url = "github:homebrew/homebrew-cask"
-type = "fetch"
-
-[inputs.homebrew-core]
-url = "github:homebrew/homebrew-core"
-type = "fetch"
-
 # Services.
 
 [inputs.authentik-nix]
@@ -93,6 +82,14 @@ url = "github:zed-industries/zed"
 [inputs.nix-output-monitor]
 url = "github:maralorn/nix-output-monitor"
 patches = ["patches/nix-output-monitor/flake-utils.patch"]
+
+# Nixpkgs builds orca-slicer only for Linux; Vega installs upstream's macOS
+# build. `tack update` moves it to the newest stable release.
+[inputs.orca-slicer-dmg]
+url = "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/{tag}/OrcaSlicer_Mac_universal_V{version}.dmg"
+type = "fixed"
+unpack = "file"
+tag = "v{version}"
 
 [inputs.shared-nixpkgs.nix-index-database]
 url = "github:nix-community/nix-index-database"
