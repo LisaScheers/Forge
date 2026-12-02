@@ -1,140 +1,209 @@
 # Forge's inputs. Edit this file or use the tack CLI (`just tack add`,
 # `just tack freeze`, ...); `just update [NAME...]` relocks pins.lock.json.
 # Reference a pin from a module as `inputs.<name>`; checks.tack-pins fails on
-# a pin no module or flake.nix references.
+# a pin no module or flake.nix references. A group name works wherever a pin
+# name does, so `just update desktop` relocks every pin in that group.
 
 [tack]
+type = "flake" # default pin type
+fetch_mode = "eval" # default fetch_mode for fetch pins
 recomposable = false
 
-# Pins in the `shared-nixpkgs` group build against Forge's Nixpkgs.
-[groups.shared-nixpkgs]
-follows = { nixpkgs = "nixpkgs" }
+# Every pin builds against Forge's Nixpkgs unless it sets
+# `exclude_follow = ["nixpkgs"]` to keep its own.
+[all_follow]
+nixpkgs = "nixpkgs"
 
 # Flake framework.
 
 # Master on purpose for current packages; the lock pins the revision and CI
 # builds every host before a lock update merges.
-[inputs.nixpkgs]
+[inputs.framework.nixpkgs]
 url = "github:NixOS/nixpkgs/master"
 
-[inputs.flake-parts]
+[inputs.framework.flake-parts]
 url = "github:hercules-ci/flake-parts"
 
-[inputs.import-tree]
+[inputs.framework.import-tree]
 url = "github:denful/import-tree"
 
-[inputs.systems]
+[inputs.framework.systems]
 url = "github:nix-systems/default"
 
-[inputs.shared-nixpkgs.tack]
+[inputs.framework.tack]
 url = "github:manic-systems/tack"
 
 # System and deployment.
 
-[inputs.shared-nixpkgs.home-manager]
+[inputs.system.home-manager]
 url = "github:nix-community/home-manager"
 
-[inputs.shared-nixpkgs.nix-darwin]
+[inputs.system.nix-darwin]
 url = "https://flakehub.com/f/nix-darwin/nix-darwin/0.1.*"
 
-[inputs.shared-nixpkgs.nixos-apple-silicon]
+[inputs.system.nixos-apple-silicon]
 url = "github:nix-community/nixos-apple-silicon"
 
-[inputs.disko]
+[inputs.system.disko]
 url = "github:nix-community/disko"
+exclude_follow = ["nixpkgs"]
 
-[inputs.shared-nixpkgs.deploy-rs]
+[inputs.system.deploy-rs]
 url = "github:serokell/deploy-rs"
 
-[inputs.shared-nixpkgs.agenix]
+[inputs.system.agenix]
 url = "github:ryantm/agenix"
 
 # Services.
 
-[inputs.authentik-nix]
+[inputs.services.authentik-nix]
 url = "github:nix-community/authentik-nix"
+exclude_follow = ["nixpkgs"]
 
-[inputs.movie-night]
+[inputs.services.movie-night]
 url = "github:LisaScheers/movie-night"
+exclude_follow = ["nixpkgs"]
 
-[inputs.shared-nixpkgs.personal-website]
+[inputs.services.personal-website]
 url = "github:LisaScheers/me"
 
-[inputs.nix-honeypot]
+[inputs.services.nix-honeypot]
 url = "github:LisaScheers/nix-honeypot"
 follows = { nixpkgs = "nixpkgs", flake-parts = "flake-parts", import-tree = "import-tree" }
 
-# Workstation and development.
+# Development tools.
 
-[inputs.devenv]
+[inputs.dev.devenv]
 url = "github:cachix/devenv"
+exclude_follow = ["nixpkgs"]
 
 # Keep Nixvim's own tested Nixpkgs pin.
-[inputs.nixvim]
+[inputs.dev.nixvim]
 url = "github:nix-community/nixvim"
+exclude_follow = ["nixpkgs"]
 
 # Zed's own Nixpkgs pin, unchanged, so zed.cachix.org has the result.
-[inputs.zed]
+[inputs.dev.zed]
 url = "github:zed-industries/zed"
+exclude_follow = ["nixpkgs"]
 
 # Its flake.nix destructures a flake-utils input it does not declare; Nix
 # tolerates that through the upstream lock, tack's resolver does not.
-[inputs.nix-output-monitor]
+[inputs.dev.nix-output-monitor]
 url = "github:maralorn/nix-output-monitor"
+exclude_follow = ["nixpkgs"]
 patches = ["patches/nix-output-monitor/flake-utils.patch"]
+
+[inputs.dev.nix-index-database]
+url = "github:nix-community/nix-index-database"
+
+[inputs.dev.pwndbg]
+url = "github:pwndbg/pwndbg"
+tag = "{version}"
+
+# Desktop applications, theming and fonts.
 
 # Nixpkgs builds orca-slicer only for Linux; Vega installs upstream's macOS
 # build. `tack update` moves it to the newest stable release.
-[inputs.orca-slicer-dmg]
+[inputs.desktop.orca-slicer-dmg]
 url = "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/{tag}/OrcaSlicer_Mac_universal_V{version}.dmg"
 type = "fixed"
 unpack = "file"
 tag = "v{version}"
 
-[inputs.shared-nixpkgs.nix-index-database]
-url = "github:nix-community/nix-index-database"
-
-[inputs.shared-nixpkgs.catppuccin]
+[inputs.desktop.catppuccin]
 url = "github:catppuccin/nix"
 
-[inputs.shared-nixpkgs.onepassword-shell-plugins]
+[inputs.desktop.onepassword-shell-plugins]
 url = "github:1Password/shell-plugins"
 
-[inputs.shared-nixpkgs.helium]
+[inputs.desktop.helium]
 url = "github:schembriaiden/helium-browser-nix-flake"
 
-[inputs.shared-nixpkgs.steam-asahi]
+[inputs.desktop.steam-asahi]
 url = "github:sm-idk/steam-asahi"
 
-[inputs.shared-nixpkgs.pwndbg]
-url = "github:pwndbg/pwndbg"
-tag = "{version}"
-
-[inputs.shared-nixpkgs.antigravity-cli]
-url = "github:selfhost-it/antigravity-cli-nix"
-
-[inputs.shared-nixpkgs.codex-cli-nix]
-url = "github:sadjow/codex-cli-nix"
-
-[inputs.shared-nixpkgs.t3-code-nix]
-url = "github:LisaScheers/t3-code-nix"
-
 # Private: CI and `just update` need GitHub credentials for it.
-[inputs.comic-code-fonts]
+[inputs.desktop.comic-code-fonts]
 url = "github:LisaScheers/comic-code-fonts"
 type = "fetch"
 
+# Agent clients.
+
+[inputs.ai-clients.antigravity-cli]
+url = "github:selfhost-it/antigravity-cli-nix"
+
+[inputs.ai-clients.codex-cli-nix]
+url = "github:sadjow/codex-cli-nix"
+
+[inputs.ai-clients.t3-code-nix]
+url = "github:LisaScheers/t3-code-nix"
+
 # Agent skills; pins, so the daily lock-update pull request also updates them.
 
-[inputs.tstack]
+[inputs.ai-skills.tstack]
 url = "github:t3dotgg/tstack"
 type = "fetch"
 
-[inputs.anatomy]
+[inputs.ai-skills.anatomy]
 url = "github:wheresryan22/anatomy"
 type = "fetch"
 
+# Google Chrome's Modern Web Guidance. Only the npm release ships the search
+# CLI and index the skill calls, so the pin follows the registry's tarballs.
+[inputs.ai-skills.modern-web-guidance]
+url = "https://registry.npmjs.org/modern-web-guidance/-/modern-web-guidance-{version}.tgz"
+type = "fixed"
+unpack = "tarball"
+tag = "modern-web-guidance-{version}.tgz"
+tags_from = "https://registry.npmjs.org/modern-web-guidance"
+
 # Vercel Labs' ui-sdk (https://ui-sdk.dev); its agent skill ships in @ui-sdk/core.
-[inputs.ui-sdk]
+[inputs.ai-skills.ui-sdk]
 url = "github:vercel-labs/ui"
 type = "fetch"
+
+# Package sources, held at the commit their vendor and cargo hashes match.
+# Move a release pin (`tag`) with `just update NAME`, and any other by changing
+# its rev; then update the package's hashes. Packages read their version from
+# the lock through packages/tack-pin.nix.
+[groups.sources]
+type = "fetch"
+
+[inputs.sources.asahi-installer]
+url = "github:AsahiLinux/asahi-installer?rev=e93743d52178b3e26e428fa05174ef549abf30cb"
+
+[inputs.sources.asterion-m1n1]
+url = "github:omacom/m1n1?rev=ba130ffbeeadaa35215ed88b07ebcee3199d0be7"
+
+# macOS's Metal compiler fails to encode the fully inlined terrain shaders on
+# M3 and later (Aurora-Viewer#4785): a black world. metal-outlined-debug-view
+# keeps the debug views in a function, which the package's wgpu-hal patch
+# leaves as a call. control adds the local control bridge behind
+# AURORA_CONTROL_DIR, and metal-shader-cost lightens the object shaders on
+# Apple GPUs (docs/aurora-viewer.md).
+[inputs.sources.aurora-viewer]
+url = "github:Aurora-Viewer/Aurora-Viewer"
+tag = "v{version}"
+frozen = true
+patches = [
+  "patches/aurora-viewer/metal-outlined-debug-view.patch",
+  "patches/aurora-viewer/control.patch",
+  "patches/aurora-viewer/metal-shader-cost.patch",
+]
+
+[inputs.sources.brotli]
+url = "github:google/brotli"
+tag = "v{version}"
+frozen = true
+
+# Lossless streaming log backpressure and object-valued Responses `text`
+# (docs/ai-usage.md).
+[inputs.sources.cliproxyapi-plus]
+url = "github:kaitranntt/CLIProxyAPIPlus"
+tag = "v{version}"
+frozen = true
+patches = ["patches/cliproxyapi-plus/capture.patch"]
+
+[inputs.sources.gotify-authentik-plugin]
+url = "github:ckocyigit/gotify-authentik-plugin?rev=2c1671905d7dca0e6081c1e53b2a3a97e71ed04c"

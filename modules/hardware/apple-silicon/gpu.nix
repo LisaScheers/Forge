@@ -1,4 +1,4 @@
-{
+{inputs, ...}: {
   nixos.asterion-gpu = {
     config,
     lib,
@@ -7,6 +7,7 @@
   }: let
     gpu = import ../../../packages/asterion-gpu {
       inherit pkgs;
+      m1n1Source = inputs.asterion-m1n1;
       kernel = config.boot.kernelPackages.kernel;
     };
     kernel = gpu.gpuKernel;

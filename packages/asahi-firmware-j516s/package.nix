@@ -1,7 +1,7 @@
 {
   lib,
   stdenvNoCC,
-  fetchFromGitHub,
+  asahiInstallerSource,
   curl,
   cacert,
   python3,
@@ -38,12 +38,6 @@
       '';
     };
   sources = lib.mapAttrs fetchRange ranges;
-  extractor = fetchFromGitHub {
-    owner = "AsahiLinux";
-    repo = "asahi-installer";
-    rev = "e93743d52178b3e26e428fa05174ef549abf30cb";
-    hash = "sha256-KTl4GsCz/PdrzWmR/y12N1Lmw1f7Auzh2EYwcTjuCo0=";
-  };
 in
   stdenvNoCC.mkDerivation {
     pname = "asahi-firmware-j516s";
@@ -51,7 +45,7 @@ in
     nativeBuildInputs = [python3 _7zz];
     dontUnpack = true;
     buildCommand = ''
-      cp -r ${extractor} extractor
+      cp -r ${asahiInstallerSource} extractor
       chmod -R u+w extractor
       substituteInPlace extractor/asahi_firmware/img4.py \
         --replace-fail 'liblzfse.so' '${lzfse}/lib/liblzfse.so'

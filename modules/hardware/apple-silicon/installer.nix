@@ -23,15 +23,11 @@ in {
     # nixpkgs' 0.8.0 parser rejects newer Apple Wi-Fi firmware filenames.
     # Keep this override local to the installers; firmware stays on the Mac.
     nixpkgs.overlays = [
-      (final: prev: {
+      (_final: prev: {
         asahi-fwextract = prev.asahi-fwextract.overrideAttrs {
-          version = "0.8.0-unstable-2026-10-02";
-          src = final.fetchFromGitHub {
-            owner = "AsahiLinux";
-            repo = "asahi-installer";
-            rev = "e93743d52178b3e26e428fa05174ef549abf30cb";
-            hash = "sha256-KTl4GsCz/PdrzWmR/y12N1Lmw1f7Auzh2EYwcTjuCo0=";
-          };
+          # 0.8.0 is upstream's last release before the pinned commit.
+          version = "0.8.0-unstable-${(import ../../../packages/tack-pin.nix "asahi-installer").date}";
+          src = inputs.asahi-installer;
         };
       })
     ];

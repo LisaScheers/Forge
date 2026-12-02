@@ -1,0 +1,107 @@
+diff --git a/internal/logging/forge_capture_test.go b/internal/logging/forge_capture_test.go
+new file mode 100644
+--- /dev/null
++++ b/internal/logging/forge_capture_test.go
+@@ -0,0 +1,33 @@
++package logging
++
++import (
++	"testing"
++	"time"
++)
++
++func TestForgeFullCaptureQueueAppliesBackpressure(t *testing.T) {
++	writer := &FileStreamingLogWriter{chunkChan: make(chan []byte, 1)}
++	writer.WriteChunkAsync([]byte("first"))
++	done := make(chan struct{})
++	go func() {
++		writer.WriteChunkAsync([]byte("second"))
++		close(done)
++	}()
++	select {
++	case <-done:
++		t.Fatal("full capture queue discarded a chunk")
++	case <-time.After(20 * time.Millisecond):
++	}
++	if got := string(<-writer.chunkChan); got != "first" {
++		t.Fatalf("first chunk = %q", got)
++	}
++	select {
++	case chunk := <-writer.chunkChan:
++		if string(chunk) != "second" {
++			t.Fatalf("second chunk = %q", chunk)
++		}
++	case <-time.After(time.Second):
++		t.Fatal("second chunk was not captured")
++	}
++	<-done
++}
+diff --git a/internal/logging/request_logger_streaming.go b/internal/logging/request_logger_streaming.go
+--- a/internal/logging/request_logger_streaming.go
++++ b/internal/logging/request_logger_streaming.go
+@@ -83,7 +83,7 @@
+ 	apiResponseTimestamp time.Time
+ }
+ 
+-// WriteChunkAsync writes a response chunk asynchronously (non-blocking).
++// WriteChunkAsync spools every response chunk, applying backpressure when necessary.
+ //
+ // Parameters:
+ //   - chunk: The response chunk to write
+@@ -96,12 +96,8 @@
+ 	chunkCopy := make([]byte, len(chunk))
+ 	copy(chunkCopy, chunk)
+ 
+-	// Non-blocking send
+-	select {
+-	case w.chunkChan <- chunkCopy:
+-	default:
+-		// Channel is full, skip this chunk to avoid blocking
+-	}
++	// Capture must not silently discard output when the disk is slower than inference.
++	w.chunkChan <- chunkCopy
+ }
+ 
+ // WriteStatus buffers the response status and headers for later writing.
+diff --git a/sdk/cliproxy/auth/empty_completion.go b/sdk/cliproxy/auth/empty_completion.go
+--- a/sdk/cliproxy/auth/empty_completion.go
++++ b/sdk/cliproxy/auth/empty_completion.go
+@@ -401,7 +401,7 @@
+ 	Usage     *openAIResponseUsage  `json:"usage"`
+ 	Response  *openAIResponseObject `json:"response"`
+ 	Delta     string                `json:"delta"`
+-	Text      string                `json:"text"`
++	Text      json.RawMessage       `json:"text"`
+ 	Arguments string                `json:"arguments"`
+ }
+ 
+@@ -704,7 +704,9 @@
+ 			a.hasContent = true
+ 		}
+ 	case "response.output_text.done":
+-		if strings.TrimSpace(chunk.Text) != "" {
++		var text string
++		_ = json.Unmarshal(chunk.Text, &text)
++		if strings.TrimSpace(text) != "" {
+ 			a.hasContent = true
+ 		}
+ 	case "response.output_item.done":
+diff --git a/sdk/cliproxy/auth/forge_capture_test.go b/sdk/cliproxy/auth/forge_capture_test.go
+new file mode 100644
+--- /dev/null
++++ b/sdk/cliproxy/auth/forge_capture_test.go
+@@ -0,0 +1,14 @@
++package auth
++
++import "testing"
++
++func TestForgeResponsesObjectTextConfiguration(t *testing.T) {
++	var accum emptyCompletionAccum
++	payload := []byte(`{"object":"response","status":"completed","text":{"format":{"type":"text"}},"output":[{"type":"message","role":"assistant","content":[{"type":"output_text","text":"captured"}]}],"usage":{"input_tokens":2,"output_tokens":1}}`)
++	if !accum.evalOpenAIResponse(payload) {
++		t.Fatal("valid object-valued text configuration was not recognized")
++	}
++	if !accum.hasContent {
++		t.Fatal("completed response content was discarded")
++	}
++}

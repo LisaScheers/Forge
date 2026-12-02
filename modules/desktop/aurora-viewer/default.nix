@@ -1,10 +1,11 @@
 {
   config,
+  inputs,
   lib,
   ...
 }: {
   overlays.aurora-viewer = final: _prev: {
-    aurora-viewer = final.callPackage ../../../packages/aurora-viewer/package.nix {};
+    aurora-viewer = final.callPackage ../../../packages/aurora-viewer/package.nix {source = inputs.aurora-viewer;};
   };
   perSystem = {pkgs, ...}:
     lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {

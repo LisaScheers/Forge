@@ -3,17 +3,24 @@
     "agenix": "github:ryantm/agenix?rev=5e5b88a0c8e56f291a108c2fe9934054d9745b2e",
     "anatomy": "github:wheresryan22/anatomy?rev=1482e8469b0a9e0d8cc18ea2740a01423d29ae80",
     "antigravity-cli": "github:selfhost-it/antigravity-cli-nix?rev=c081b0688d176cf315418b49afbcc600e2461ade",
+    "asahi-installer": "github:AsahiLinux/asahi-installer?rev=e93743d52178b3e26e428fa05174ef549abf30cb",
+    "asterion-m1n1": "github:omacom/m1n1?rev=ba130ffbeeadaa35215ed88b07ebcee3199d0be7",
+    "aurora-viewer": "github:Aurora-Viewer/Aurora-Viewer",
     "authentik-nix": "github:nix-community/authentik-nix?rev=6441c8b2b900260ac4e9520ab1ce5be6ff1ff39e",
+    "brotli": "github:google/brotli",
     "catppuccin": "github:catppuccin/nix?rev=aa70e775fdb4e998314dd64fb4cf66aeaa87f6dd",
+    "cliproxyapi-plus": "github:kaitranntt/CLIProxyAPIPlus",
     "codex-cli-nix": "github:sadjow/codex-cli-nix?rev=30e33f61d0df01fdd3bcf8063467951b27cc4c34",
     "comic-code-fonts": "github:LisaScheers/comic-code-fonts?rev=067456cbca1c84afb85d45f519511dbb560493ba",
     "deploy-rs": "github:serokell/deploy-rs?rev=1cec0527bd09074bbee6d4461900ce5d58267217",
     "devenv": "github:cachix/devenv?rev=3293d1633030cff7bb4c24258fecf1049a838b9d",
     "disko": "github:nix-community/disko?rev=1dd30c29c88d99ce295f15e27f93c49bc5fbae07",
     "flake-parts": "github:hercules-ci/flake-parts?rev=ea2630b7470978622c7689a1ff75d2b389175399",
+    "gotify-authentik-plugin": "github:ckocyigit/gotify-authentik-plugin?rev=2c1671905d7dca0e6081c1e53b2a3a97e71ed04c",
     "helium": "github:schembriaiden/helium-browser-nix-flake?rev=eb16551510c02303821b83f67b5692094aabe3c4",
     "home-manager": "github:nix-community/home-manager?rev=a1293da7dd8e497e08d26173f97e2976b36a31ea",
     "import-tree": "github:denful/import-tree?rev=eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
+    "modern-web-guidance": "https://registry.npmjs.org/modern-web-guidance/-/modern-web-guidance-{version}.tgz",
     "movie-night": "github:LisaScheers/movie-night?rev=c2b5613c537aac5af7e786e791ddc9994f733f27",
     "nix-darwin": "https://flakehub.com/f/nix-darwin/nix-darwin/0.1.*",
     "nix-honeypot": "github:LisaScheers/nix-honeypot?rev=8e3cbdbac14aaa6b5393862e494455ce956f1862",
@@ -65,6 +72,70 @@
     "lastModified": 1794654022,
     "public": true
   },
+  "asahi-installer": {
+    "type": "github",
+    "owner": "AsahiLinux",
+    "repo": "asahi-installer",
+    "rev": "e93743d52178b3e26e428fa05174ef549abf30cb",
+    "narHash": "sha256-KTl4GsCz/PdrzWmR/y12N1Lmw1f7Auzh2EYwcTjuCo0=",
+    "lastModified": 1790959398,
+    "archive": {
+      "hash": "sha256-MlkpijmmR71B/jVrLEQJwdlsKKedTFVzkV+llUIdbbg=",
+      "outHash": "sha256-PnE4d0AjArXnKOhGFM+RO/BbdcnUsqO+2NvPgLmRh00="
+    },
+    "public": true
+  },
+  "asterion-m1n1": {
+    "type": "github",
+    "owner": "omacom",
+    "repo": "m1n1",
+    "rev": "ba130ffbeeadaa35215ed88b07ebcee3199d0be7",
+    "narHash": "sha256-MDqdtFFP4Mo+aYYT51K2OcsAd93+6V1CIwciqfhHQXw=",
+    "lastModified": 1794283363,
+    "archive": {
+      "hash": "sha256-kMQbQVVdOe8Vyzfb1KdNgWrvum0G9Zn3QHM5NGITLVs=",
+      "outHash": "sha256-7gBwNDvqTHBjgaFfpH/elGVpe4aRrhaBNWI1saIXnVs="
+    },
+    "public": true
+  },
+  "aurora-viewer": {
+    "type": "github",
+    "owner": "Aurora-Viewer",
+    "repo": "Aurora-Viewer",
+    "rev": "eed10a2105f72eb22969f02b092923ddfc8bfc6a",
+    "narHash": "sha256-kwudujk7YKXLeq6mJi+RF3qNpHE2ZBCE1GdcvDvBpXU=",
+    "lastModified": 1795986868,
+    "archive": {
+      "hash": "sha256-9lOsNFSVPSqkqxmA7jzeKY920FbwUrNLi3SBKxd6yFU=",
+      "outHash": "sha256-GosyA0CLZW2eGAwTaXaw04/G1RG5jG1dkWNSbKzlNbA="
+    },
+    "public": true,
+    "patched": {
+      "path": "/nix/store/v7pbq2hhz09p188p8al1xk9ing95jh38-source",
+      "narHash": "sha256-yTvBvR5Nuxps8koblUB5/meTf7hQmE+1g7Fp9bOW2oM=",
+      "lastModified": 1795986868,
+      "patches": [
+        {
+          "source": "patches/aurora-viewer/metal-outlined-debug-view.patch",
+          "file": "patches/aurora-viewer/metal-outlined-debug-view.patch",
+          "sha256": "9cf292cb0946360c9e59470187c09baa6bb49426698671c1d29199f78c277e41"
+        },
+        {
+          "source": "patches/aurora-viewer/control.patch",
+          "file": "patches/aurora-viewer/control.patch",
+          "sha256": "74c83e8b138f157b8ae53b6b3bf25af63d5c4d27b7e1ef5b178c76a0e78aca40"
+        },
+        {
+          "source": "patches/aurora-viewer/metal-shader-cost.patch",
+          "file": "patches/aurora-viewer/metal-shader-cost.patch",
+          "sha256": "fe40db99f10c373560555c765764577ab76b8e729869b5875a9383954184ce2f"
+        }
+      ],
+      "diff": "8e2c0748c57b1c820d74f31076a01fe2bb564b032157ab8fa96c3a359042a04b"
+    },
+    "tag": "v0.9.14",
+    "version": "0.9.14"
+  },
   "authentik-nix": {
     "type": "github",
     "owner": "nix-community",
@@ -74,6 +145,21 @@
     "lastModified": 1794238815,
     "public": true
   },
+  "brotli": {
+    "type": "github",
+    "owner": "google",
+    "repo": "brotli",
+    "rev": "db24a98aed38a16de78cc05ca15cdd8dc2a0d92d",
+    "narHash": "sha256-llY72cYffDv0ugsH0p89xIPEbElV4L8u7U/Fe8hT3gI=",
+    "lastModified": 1792588251,
+    "archive": {
+      "hash": "sha256-ETuWhd/BTdLzNg0HcoMmbuwvvfsP4+VgDxG+FR2g1o4=",
+      "outHash": "sha256-dUH2uyxrWC/BXrqAaSw+oVuI1B5nW9Fc6jOHuV7uGso="
+    },
+    "public": true,
+    "tag": "v1.2.1",
+    "version": "1.2.1"
+  },
   "catppuccin": {
     "type": "github",
     "owner": "catppuccin",
@@ -82,6 +168,34 @@
     "narHash": "sha256-ne61lharrApQ3QVpm6sjd6k5AgD0xandc69h4QbopIY=",
     "lastModified": 1794788055,
     "public": true
+  },
+  "cliproxyapi-plus": {
+    "type": "github",
+    "owner": "kaitranntt",
+    "repo": "CLIProxyAPIPlus",
+    "rev": "129413296b66720391f4c8bf24806a21ba5210af",
+    "narHash": "sha256-dlY0Knw5if7eSUeI0cq5ujk3wLQ8idN+J6DvNsxQr3Q=",
+    "lastModified": 1796135999,
+    "archive": {
+      "hash": "sha256-3Tq4Hw1vtyFT8PugtNRK0ReZPg0z/BdTcPq/wtp/Q4Y=",
+      "outHash": "sha256-xmHRn4wn0Rm5RNBCWDAl2qPlYaf8Fnm6LhusrlumcdQ="
+    },
+    "public": true,
+    "patched": {
+      "path": "/nix/store/184l4b00d4xmp69fbppz3bpsq8vrqxil-source",
+      "narHash": "sha256-5pkNvWwSmDNT7FwFhAVfg/1xADfxDmYtnc6UCPVQg/Q=",
+      "lastModified": 1796135999,
+      "patches": [
+        {
+          "source": "patches/cliproxyapi-plus/capture.patch",
+          "file": "patches/cliproxyapi-plus/capture.patch",
+          "sha256": "74ce84ee660f8361a61bf9b481d00e707cd89b660e9ece60f457c8747f8c5fdf"
+        }
+      ],
+      "diff": "2759dde47906a8cab1ea28c352495b9cdf760594420a3bb53abee5af8b2dd325"
+    },
+    "tag": "v8.1.8-0",
+    "version": "8.1.8-0"
   },
   "codex-cli-nix": {
     "type": "github",
@@ -137,6 +251,19 @@
     "lastModified": 1793576659,
     "public": true
   },
+  "gotify-authentik-plugin": {
+    "type": "github",
+    "owner": "ckocyigit",
+    "repo": "gotify-authentik-plugin",
+    "rev": "2c1671905d7dca0e6081c1e53b2a3a97e71ed04c",
+    "narHash": "sha256-Y7x/PSLobsYecLVtSBcrbzhyxHCrTgekwKbvCi3/MTo=",
+    "lastModified": 1784443513,
+    "archive": {
+      "hash": "sha256-BtXTBe8GuEixJb5tWVZhdZoMUw+d4Xfe0bjmDc0FZUQ=",
+      "outHash": "sha256-WUkK8DLYyv1QJtE+rAtLuQmW3UxcDgIshb8OmURq2FY="
+    },
+    "public": true
+  },
   "helium": {
     "type": "github",
     "owner": "schembriaiden",
@@ -163,6 +290,14 @@
     "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
     "lastModified": 1788467110,
     "public": true
+  },
+  "modern-web-guidance": {
+    "type": "fixed",
+    "url": "https://registry.npmjs.org/modern-web-guidance/-/modern-web-guidance-1.0.3.tgz",
+    "sha256": "sha256-7dAu5G27zE41fFr1pWIm9Ak6Fw3Zt0/1vCUiYCSpubU=",
+    "unpack": "tarball",
+    "tag": "modern-web-guidance-1.0.3.tgz",
+    "version": "1.0.3"
   },
   "movie-night": {
     "type": "github",

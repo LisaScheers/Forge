@@ -1,4 +1,8 @@
-{config, ...}: let
+{
+  config,
+  inputs,
+  ...
+}: let
   errorPage = config.nginxErrorPage;
 in {
   nixos.nook = {
@@ -11,12 +15,7 @@ in {
     gotifyAddress = "127.0.0.1";
     gotifyPort = 8097;
     proxyErrorPage = errorPage {inherit pkgs;};
-    authentikPluginSource = pkgs.fetchFromGitHub {
-      owner = "ckocyigit";
-      repo = "gotify-authentik-plugin";
-      rev = "2c1671905d7dca0e6081c1e53b2a3a97e71ed04c";
-      hash = "sha256-Y7x/PSLobsYecLVtSBcrbzhyxHCrTgekwKbvCi3/MTo=";
-    };
+    authentikPluginSource = inputs.gotify-authentik-plugin;
     # Go plugins must share the server's toolchain and dependency versions.
     # Build inside its module using the already-vendored server dependencies.
     gotifyWithAuthentik = pkgs.gotify-server.overrideAttrs (old: {

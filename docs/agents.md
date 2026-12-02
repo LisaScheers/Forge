@@ -114,7 +114,7 @@ lists every skill with its clients and what it does, generated the same way.
 <!-- catalogue:start: rendered from Nix; checks.agent-policy prints the current version when this differs -->
 | Skills on Vega | Claude | Codex | Antigravity | Copilot |
 | --- | ---: | ---: | ---: | ---: |
-| Installed | 65 | 66 | 12 | 12 |
+| Installed | 67 | 68 | 14 | 14 |
 | Of which pstack, manual only | 49 | 49 | 0 | 0 |
 
 | MCP server | Claude | Codex | Zed | Antigravity |
@@ -133,12 +133,21 @@ lists every skill with its clients and what it does, generated the same way.
 | tstack (`council`, `full-send`, `full-stop`, `sol-loop`) | flake input `tstack` | yes | yes | no |
 | `anatomy` | flake input `anatomy` | yes | yes | yes |
 | `ui-sdk` ([ui-sdk.dev](https://ui-sdk.dev/)) | flake input `ui-sdk`, `packages/core/skills/ui-sdk` | yes | yes | yes |
+| Google Chrome's `modern-web-guidance` and `chrome-extensions` ([Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance)) | fixed pin `modern-web-guidance` (the npm release), built by `packages/modern-web-guidance` | yes | yes | yes |
 | pstack | vendored, provenance in `ai-skills/pstack/IMPORT.md` | yes, manual only | yes, manual only | no |
 | REA's `reverse-engineer-anything` | REA package | no | yes | no |
 
 The two inputs move with `.tack/pins.lock.json`, so the daily lock-update pull
 request, which CI builds and Lisa merges, also brings their new revisions.
 pstack is vendored and updated by hand, as `IMPORT.md` describes.
+
+Modern Web Guidance's pin follows the npm registry rather than GitHub, because
+only the npm release ships the search CLI and index with the skill text; tack
+reads the published versions from the registry, so the same daily update moves
+it. `packages/modern-web-guidance` points its `SKILL.md` at the CLI in the Nix
+store instead of `npx -y modern-web-guidance@latest`, so it needs no network,
+and the wrapper sets `DISABLE_TELEMETRY=1` unless the environment already sets
+it.
 
 All 49 pstack skills set `allow_implicit_invocation: false` in
 `agents/openai.yaml`, so Codex never loads them on its own. Claude reads the same

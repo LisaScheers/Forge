@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   ...
 }: let
@@ -14,7 +15,7 @@ in {
   # The gateway's loopback address, for Nook services that call it directly.
   flake.lib.aiGatewayUrl = gatewayUrl;
   overlays.ai-proxy = final: _prev: {
-    cli-proxy-api-plus-capture = final.callPackage ../../../packages/cli-proxy-api-plus-capture/package.nix {};
+    cli-proxy-api-plus-capture = final.callPackage ../../../packages/cli-proxy-api-plus-capture/package.nix {source = inputs.cliproxyapi-plus;};
   };
   perSystem = {pkgs, ...}: {
     packages = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {inherit (pkgs) cli-proxy-api-plus-capture;};

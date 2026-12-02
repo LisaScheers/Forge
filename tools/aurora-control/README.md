@@ -1,7 +1,7 @@
 # aurora-control
 
 Client, CLI and MCP stdio server for the control bridge that forge patches
-into Aurora Viewer (`packages/aurora-viewer/control.patch`). Standard library
+into Aurora Viewer (`.tack/patches/aurora-viewer/control.patch`). Standard library
 only. Setup and safety rules: [docs/aurora-viewer.md](../../docs/aurora-viewer.md).
 
 | File | Role |

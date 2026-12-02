@@ -1,4 +1,4 @@
-{
+{inputs, ...}: {
   nixos.asterion-gpu-boot = {
     config,
     pkgs,
@@ -6,7 +6,14 @@
     ...
   }: let
     kernel = config.boot.kernelPackages.kernel;
-    inherit (import ../../../packages/asterion-gpu {inherit pkgs kernel;}) m1n1 dtb;
+    inherit
+      (import ../../../packages/asterion-gpu {
+        inherit pkgs kernel;
+        m1n1Source = inputs.asterion-m1n1;
+      })
+      m1n1
+      dtb
+      ;
     uboot = config.hardware.asahi.pkgs.uboot-asahi.override {inherit m1n1;};
     bootOptions = pkgs.writeText "asterion-gpu-m1n1-options" (config.boot.m1n1ExtraOptions + "\n");
     bootImage =

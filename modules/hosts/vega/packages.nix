@@ -14,15 +14,10 @@
         };
   };
 
-  darwin.vega = {
-    lib,
-    pkgs,
-    ...
-  }: let
+  darwin.vega = {pkgs, ...}: let
     orca-slicer = pkgs.callPackage ../../../packages/orca-slicer-bin/package.nix {
       src = inputs.orca-slicer-dmg;
-      # The pin evaluates to the bare DMG; its version is in the lock.
-      inherit ((lib.importJSON ../../../.tack/pins.lock.json).orca-slicer-dmg) version;
+      inherit (import ../../../packages/tack-pin.nix "orca-slicer-dmg") version;
     };
   in {
     # Apps live in /Applications/Nix Apps, where the Dock and Raycast find them.

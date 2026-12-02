@@ -16,7 +16,10 @@
   inherit (live) pkgs;
   kernel = live.config.boot.kernelPackages.kernel;
   mesa = live.config.hardware.graphics.package;
-  gpu = import ../../../packages/asterion-gpu {inherit pkgs kernel;};
+  gpu = import ../../../packages/asterion-gpu {
+    inherit pkgs kernel;
+    m1n1Source = inputs.asterion-m1n1;
+  };
   inherit (gpu) dtb vulkanSmoke m1n1;
   gpuModules = gpu.modules;
   gpuSession = gpu.session;
@@ -41,6 +44,7 @@ in {
   }: let
     gpu = import ../../../packages/asterion-gpu {
       inherit pkgs;
+      m1n1Source = inputs.asterion-m1n1;
       kernel = config.boot.kernelPackages.kernel;
     };
     kernel = gpu.gpuKernel;
@@ -224,7 +228,13 @@ in {
     pkgs,
     ...
   }: let
-    inherit (import ../../../packages/asterion-gpu {inherit pkgs;}) m1n1;
+    inherit
+      (import ../../../packages/asterion-gpu {
+        inherit pkgs;
+        m1n1Source = inputs.asterion-m1n1;
+      })
+      m1n1
+      ;
     proxySource = pkgs.runCommand "m1n1-asterion-gpu-proxyclient" {} ''
       cp -r ${m1n1.src} "$out"
       chmod -R u+w "$out"

@@ -25,7 +25,7 @@ the configuration. Log in manually.
 ## Control bridge
 
 Upstream Aurora has no automation API, so forge patches one in
-([`control.patch`](../packages/aurora-viewer/control.patch)). It lets agents
+([`control.patch`](../.tack/patches/aurora-viewer/control.patch)). It lets agents
 read chat and conversations, reply to IMs and drive the viewer when its own
 window is no use, for example while the scene draws black. With
 `AURORA_CONTROL_DIR` unset, the viewer behaves exactly as upstream.
@@ -105,8 +105,12 @@ python3 "$(nix build --no-link --print-out-paths path:.#aurora-control)/lib/auro
 
 ## Port and package
 
-The source is pinned to upstream release 0.9.13
-(`e961b7df61c49552773f3bc209d7d80d92a0b16b`, 23 November 2026). Upstream includes the macOS browser integration, media-pack
+The source follows upstream's newest release tag through the frozen
+`aurora-viewer` tack pin; `just update aurora-viewer` moves it, and the package
+takes its version from the lock. Tack applies the source patches in
+`.tack/patches/aurora-viewer/` to the pin, so an update stops on a patch that no
+longer applies. The wgpu-hal patch stays in the package: it patches a vendored
+crate, not the pinned source. Upstream includes the macOS browser integration, media-pack
 selection, binding-array page-limit fixes, world render scaling, and masked-pixel
 rejection. The former blended-alpha early-rejection patch was dropped at 0.9.13:
 Medium and higher presets now draw blended faces in exact order through
@@ -114,7 +118,7 @@ Medium and higher presets now draw blended faces in exact order through
 pass, upstream now shades legacy materials before rejecting empty texels so
 they can still glare. Its measured gain was also within noise (below).
 
-Unpatched 0.9.13 opens to a black world on M3 and later
+Unpatched releases since 0.9.13 open to a black world on M3 and later
 ([Aurora-Viewer#4785](https://github.com/Aurora-Viewer/Aurora-Viewer/issues/4785)).
 Apple's Metal compiler aborts with `LLVM ERROR: Failed to encode.` on the
 terrain fragment shaders (`fs_terrain`, `fs_terrain_pbr` and their G-buffer
@@ -136,20 +140,10 @@ upstream compiles on Metal without them.
 
 A third local patch, `control.patch`, adds the control bridge described above.
 
-A fourth, `journal-texture-staging.patch`, sends the frame journal's texture
-uploads through the staging buffer that its buffer writes already reuse.
-`Queue::write_texture` otherwise makes a new staging buffer per call, and on
-Metal the CPU faults in every page of each one. A live trace in a busy region
-showed a dozen texture writes of about 22 MB taking 4–9 ms of the render thread
-every few frames, and up to 72 ms. In the offline 9,000-texture churn demo
-with 20 avatars, the patch cut frames whose writes took more than 4 ms from
-33–36 to 9–11 per run. Texture writes fell from 0.87–0.96 to 0.33–0.39 ms per
-MB, with unchanged FPS and the same image. `AURORA_WRITE_STAGING=0` restores
-upstream's path. The patch is a local Aurora-Viewer branch
-(`perf/metal-upload-writes`) that has not been submitted upstream. Remove it
-once upstream includes the change.
+The former `journal-texture-staging.patch` was dropped at 0.9.14: upstream
+now stages the frame journal's texture writes itself.
 
-A fifth, `metal-shader-cost.patch`, lightens the object shaders on Apple GPUs.
+A fourth, `metal-shader-cost.patch`, lightens the object shaders on Apple GPUs.
 A GPU capture of a busy region on the M5 Pro put the object fragment shaders at
 76% of the GPU time, each using all 126 registers and spilling 830–910 bytes.
 The patch works out the sky's reflection and the GTAO specular occlusion only
@@ -170,7 +164,7 @@ The interface and HUDs stay at native resolution, and saved photos bypass scalin
 
 The package builds upstream's release profile with fat LTO and one codegen unit
 in place of thin LTO and 16; the tests run in the dev profile. It identifies itself
-as `0.9.13+macos.e961b7df`. The app bundle includes an icon and microphone usage
+as the release tag plus the commit, for example `0.9.14+macos.eed10a21`. The app bundle includes an icon and microphone usage
 description. Earlier performance measurements below describe the October build;
 they have not been repeated for this source revision.
 
