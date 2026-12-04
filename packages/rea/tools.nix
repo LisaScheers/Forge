@@ -16,17 +16,6 @@
   apktool = pkgs.apktool.override (lib.optionalAttrs (isLinux && !isx86_64) {
     aapt = pkgs.emptyDirectory;
   });
-  # Qt 6.12's UI compiler rejects template names; preserve the same widget type.
-  cutter = pkgs.cutter.overrideAttrs (old: {
-    patches = (old.patches or []) ++ [./cutter-qt-templates.patch];
-    postPatch =
-      (old.postPatch or "")
-      + ''
-        substituteInPlace src/widgets/{Breakpoint,Search,ListDock,Globals,Flags,Strings}Widget.ui src/dialogs/XrefsDialog.ui \
-          --replace-fail 'AddressableItemList&lt;&gt;' 'DefaultAddressableItemList'
-      '';
-  });
-
   # These integrations reject newer or older version banners.
   wabt = pkgs.wabt.overrideAttrs {
     version = "1.0.42";
@@ -105,7 +94,7 @@
       pkgs.android-tools
       kuna
       pkgs.rizin
-      cutter
+      pkgs.cutter
       pkgs.lldb
       pkgs.binutils-unwrapped
       pkgs.ilspycmd

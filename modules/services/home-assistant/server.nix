@@ -27,6 +27,10 @@ in {
         "ibeacon"
         "minecraft_server"
         "unifi"
+        # Nest thermostat through Google's Smart Device Management API.
+        "nest"
+        # Powers the living room Google TV on and off; Cast cannot.
+        "androidtv_remote"
         # Devices/services discovered on Lisa's home networks (2026-10-17).
         "apple_tv"
         "cast"

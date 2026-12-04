@@ -16,10 +16,10 @@ nixpkgs = "nixpkgs"
 
 # Flake framework.
 
-# Master on purpose for current packages; the lock pins the revision and CI
-# builds every host before a lock update merges.
+# nixos-unstable, not master: Hydra has built and cached it, so large
+# packages such as the .NET SDK come from cache.nixos.org instead of local builds.
 [inputs.framework.nixpkgs]
-url = "github:NixOS/nixpkgs/master"
+url = "github:NixOS/nixpkgs/nixos-unstable"
 
 [inputs.framework.flake-parts]
 url = "github:hercules-ci/flake-parts"
