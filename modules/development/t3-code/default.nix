@@ -13,8 +13,15 @@ in {
   darwin.vega = {config, ...}: {
     environment.systemPackages = [config.home-manager.users.lisa.programs.t3code.package];
   };
-  home.lisa-vega = {config, ...}: {
+  home.lisa-vega = {
+    config,
+    pkgs,
+    ...
+  }: {
     imports = [t3Home];
+    # xAI's and Meta's coding agents, for T3's Grok and Muse drivers; sign in
+    # once with `grok login` and `muse login`.
+    home.packages = [pkgs.grok-build pkgs.muse-code];
     # The native module manages userdata; its legacy dev profile has no option.
     forge.mutablePreferences = {
       ".t3/dev/settings.json".settings = {
@@ -107,11 +114,20 @@ in {
           };
           grok = {
             config = {
-              binaryPath = "grok";
+              # Same login-shell PATH issue as claudeAgent above.
+              binaryPath = "${config.home.profileDirectory}/bin/grok";
               customModels = [];
             };
             driver = "grok";
-            enabled = false;
+            enabled = true;
+          };
+          muse = {
+            config = {
+              binaryPath = "${config.home.profileDirectory}/bin/muse";
+              customModels = [];
+            };
+            driver = "muse";
+            enabled = true;
           };
           opencode = {
             config = {
@@ -124,9 +140,6 @@ in {
         };
         providers = {
           cursor = {
-            enabled = false;
-          };
-          grok = {
             enabled = false;
           };
           opencode = {

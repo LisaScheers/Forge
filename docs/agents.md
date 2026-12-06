@@ -13,7 +13,9 @@ records why each part is the way it is.
 | Claude Code | Vega, Asterion, Nook (Lisa) | `modules/development/claude-code.nix` | Anthropic, direct |
 | Codex CLI and desktop app | Vega, Asterion, Nook (Lisa) | `modules/development/codex/` | OpenAI, direct |
 | Codex remote control | Nook (`codex` account, disabled until its login is renewed) | `modules/development/codex/nook.nix` | OpenAI, direct |
-| T3 Code (Codex, Claude, Antigravity drivers) | Vega | `modules/development/t3-code/` | Each driver's own route |
+| T3 Code (Codex, Claude, Antigravity, Grok, Muse drivers) | Vega | `modules/development/t3-code/` | Each driver's own route |
+| Grok Build CLI (`grok`), for T3's Grok driver | Vega | `modules/development/t3-code/` | xAI, direct |
+| Muse Code CLI (`muse`), for T3's Muse driver | Vega | `modules/development/t3-code/` | Meta, direct |
 | Antigravity CLI (`agy`) | Vega | `modules/development/antigravity.nix` | Nook gateway |
 | Zed agent | Vega, Asterion | `modules/development/zed/` | Codex subscription; OpenRouter for commit messages |
 | GitHub Copilot CLI | Instructions and skills only | `modules/development/ai-skills/default.nix` | GitHub |

@@ -423,11 +423,19 @@
       },
       "grok": {
         "config": {
-          "binaryPath": "grok",
+          "binaryPath": "/Users/lisa/.nix-profile/bin/grok",
           "customModels": []
         },
         "driver": "grok",
-        "enabled": false
+        "enabled": true
+      },
+      "muse": {
+        "config": {
+          "binaryPath": "/Users/lisa/.nix-profile/bin/muse",
+          "customModels": []
+        },
+        "driver": "muse",
+        "enabled": true
       },
       "opencode": {
         "config": {

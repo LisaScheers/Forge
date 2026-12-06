@@ -328,13 +328,19 @@ in {
     # T3 Code and Zed on Vega: the drivers and models Lisa uses.
     t3 = vegaHome.programs.t3code.userSettings;
     clientContracts =
-      expect "T3 must enable its Codex, Claude and Antigravity drivers, with Codex on its own provider and Claude from the profile"
+      expect "T3 must enable its Codex, Claude, Antigravity, Grok and Muse drivers, with Codex on its own provider, Claude, Grok and Muse from the profile, and Claude as the default"
       (t3.providerInstances.codex.enabled
         && t3.providerInstances.codex.config.launchArgs == "-c model_provider=\"openai\""
         && t3.providerInstances.claudeAgent.enabled
         && t3.providerInstances.claudeAgent.config.binaryPath == "${vegaHome.home.profileDirectory}/bin/claude"
         && t3.providerInstances.antigravity.enabled
-        && t3.defaultModelSelection.instanceId == "codex")
+        && t3.providerInstances.grok.enabled
+        && t3.providerInstances.grok.config.binaryPath == "${vegaHome.home.profileDirectory}/bin/grok"
+        && builtins.elem pkgs.grok-build vegaHome.home.packages
+        && t3.providerInstances.muse.enabled
+        && t3.providerInstances.muse.config.binaryPath == "${vegaHome.home.profileDirectory}/bin/muse"
+        && builtins.elem pkgs.muse-code vegaHome.home.packages
+        && t3.defaultModelSelection.instanceId == "claudeAgent")
       ++ expect "Zed's agent must use the Codex subscription"
       (vegaHome.programs.zed-editor.userSettings.agent.default_model.provider == "codex");
 
