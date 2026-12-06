@@ -13,6 +13,10 @@
     (inputs.flake-parts.lib.evalFlakeModule {inherit inputs;} {
       imports = [./ci.nix extra];
       systems = ["x86_64-linux"];
+      # Tack pins are not flake inputs, so flake-parts cannot derive pkgs.
+      perSystem = {system, ...}: {
+        _module.args.pkgs = inputs.nixpkgs.legacyPackages.${system};
+      };
       flake.checks.x86_64-linux = {
         host = stub "nixos-system-host";
         deploy = stub "deploy-rs-check-activate";
