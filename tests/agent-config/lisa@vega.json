@@ -3,6 +3,10 @@
     "allowNonWorkspaceAccess": true,
     "enableTelemetry": false,
     "mcpServers": {
+      "cognee": {
+        "timeoutSeconds": 600,
+        "url": "https://cognee.local.bylisa.dev/mcp"
+      },
       "nixos": {
         "command": "<store>/bin/mcp-nixos",
         "env": {

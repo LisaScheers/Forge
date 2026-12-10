@@ -10,6 +10,11 @@
       startup_timeout_sec = 30;
       tool_timeout_sec = 600;
     };
+  antigravityCognee =
+    cognee
+    // {
+      timeoutSeconds = 600;
+    };
   clerk = {
     enabled = true;
     url = "https://mcp.clerk.com/mcp";
@@ -74,9 +79,10 @@ in {
     };
   };
 
-  # Zed's agent and Antigravity load every tool schema up front and have no tool
-  # search, so they get only the two small local servers. REA's schemas alone are
-  # about 950,000 tokens, and Cognee and Clerk sign in through OAuth.
+  # Zed's agent loads every tool schema up front and has no tool search, so it
+  # gets only the two small local servers; REA's schemas alone are about
+  # 950,000 tokens. Antigravity lazy-loads MCP tool schemas by default and
+  # supports OAuth over Streamable HTTP, so it also gets Cognee.
   home.workstation = {pkgs, ...}: {
     programs.zed-editor.userSettings.context_servers = {
       nixos = nixos pkgs // {args = [];};
@@ -85,6 +91,7 @@ in {
   };
   home.lisa-vega = {pkgs, ...}: {
     programs.antigravity-cli.mcpServers = {
+      cognee = antigravityCognee;
       nixos = nixos pkgs;
       webmcp = webmcp pkgs;
     };

@@ -52,7 +52,7 @@ flowchart LR
   codex -- usage, no text --> otel
   otel --> ch
   ch -- read-only --> archive
-  claude & codex -- recall and remember --> cognee
+  claude & codex & agy -- recall and remember --> cognee
   cognee --> backup
 ```
 
@@ -123,10 +123,10 @@ lists every skill with its clients and what it does, generated the same way.
 | --- | --- | --- | --- | --- |
 | aurora | on demand | tool search | not installed | not installed |
 | clerk_mcp | tool search | tool search | not installed | not installed |
-| cognee | tool search | tool search | not installed | not installed |
-| nixos | tool search | tool search | loaded at start | loaded at start |
+| cognee | tool search | tool search | not installed | lazy |
+| nixos | tool search | tool search | loaded at start | lazy |
 | rea | on demand | tool search | not installed | not installed |
-| webmcp | tool search | tool search | loaded at start | loaded at start |
+| webmcp | tool search | tool search | loaded at start | lazy |
 <!-- catalogue:end -->
 
 | Skill set | Source | Claude | Codex | Antigravity, Copilot |
@@ -172,9 +172,10 @@ patched to listen on 127.0.0.1 only; its daemon outlives the client that starts
 it, so after a switch run `nix run .#webmcp -- --quit` once from this checkout
 to replace an older one), and
 REA from `modules/development/rea.nix`. The catalogue above shows how each
-client loads them. Zed's agent and Antigravity get only `mcp-nixos` and webmcp:
-they load every tool schema up front, and Cognee and Clerk sign in through
-OAuth. No MCP tool asks for approval, and `checks.agent-policy`
+client loads them. Zed's agent gets only `mcp-nixos` and webmcp because it loads
+every tool schema up front and has no tool search. Antigravity lazy-loads MCP
+tool schemas by default and supports OAuth over Streamable HTTP, so it also gets
+Cognee (with a 600-second timeout). No MCP tool asks for approval, and `checks.agent-policy`
 fails if one is set to. Every stdio server must run from the Nix store: the
 check rejects package runners such as `npx` or `uvx`.
 

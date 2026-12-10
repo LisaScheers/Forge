@@ -1,6 +1,7 @@
 # Cognee on Nook
 
-Cognee runs on Nook as Lisa's personal memory for Claude Code and Codex: a
+Cognee runs on Nook as Lisa's personal memory for Claude Code, Codex and
+Antigravity: a
 graph and vector store behind an Authentik-protected MCP endpoint, a local email
 index with dated sources, a read-only graph viewer and a nightly encrypted
 backup that stays on Nook ([Backup and restore](#backup-and-restore)). The dated rollout history is in
@@ -36,7 +37,7 @@ Both containers share the host network but bind only to loopback:
 | --- | --- |
 | `127.0.0.1:8321` | Cognee REST API |
 | `127.0.0.1:8322` | Cognee MCP with Authentik OAuth |
-| `https://cognee.local.bylisa.dev/mcp` | MCP endpoint for Claude Code and Codex |
+| `https://cognee.local.bylisa.dev/mcp` | MCP endpoint for Claude Code, Codex and Antigravity |
 | `https://cognee.local.bylisa.dev/api/v1/…` | REST endpoint for other AI workloads |
 | `https://cognee.local.bylisa.dev/graph/` | Authentik-protected, read-only graph viewer |
 
@@ -264,12 +265,15 @@ placed in Nix settings or the repository.
 ## Client setup
 
 `modules/development/mcp.nix` declares the remote MCP entry once for Claude Code,
-Codex and Nook's `codex` daemon ([coding agents](agents.md#mcp-servers)). Codex's
+Codex, Antigravity and Nook's `codex` daemon ([coding agents](agents.md#mcp-servers)). Codex's
 activation updates only that entry in the mutable `~/.codex/config.toml`,
-preserving the model and other MCP settings. Codex allows each Cognee tool call
-600 seconds (`tool_timeout_sec`), since a graph build can take minutes; Claude
-Code uses its own default. The clients do not prompt before `forget`; AGENTS.md tells agents to
-delete memory only with Lisa's explicit approval.
+preserving the model and other MCP settings, and Antigravity merges its entry into
+`~/.gemini/config/mcp_config.json`. Codex (`tool_timeout_sec`) and Antigravity
+(`timeoutSeconds`) allow each Cognee tool call 600 seconds, since a graph build
+can take minutes; Claude Code uses its own default. The clients do not prompt before `forget`; AGENTS.md tells agents to
+delete memory only with Lisa's explicit approval. `services/cognee/mcp.py`
+allowlists local loopback callbacks plus `https://antigravity.google/oauth-callback`
+for Antigravity's OAuth flow.
 
 The OAuth proxy issues client access tokens for 24 hours and renews the underlying
 Authentik token on the server, using FastMCP's shared refresh lock. This reduces

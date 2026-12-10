@@ -31,7 +31,11 @@ server.mcp.auth = OIDCProxy(
     base_url="https://cognee.local.bylisa.dev",
     jwt_signing_key=os.environ["COGNEE_MCP_JWT_SECRET"].encode(),
     required_scopes=["openid", "email", "profile", "offline_access"],
-    allowed_client_redirect_uris=["http://127.0.0.1:*/callback*", "http://localhost:*/callback*"],
+    allowed_client_redirect_uris=[
+        "http://127.0.0.1:*/callback*",
+        "http://localhost:*/callback*",
+        "https://antigravity.google/oauth-callback",
+    ],
     require_authorization_consent=True,
     # Codex chats can retain different copies of a rotating refresh token.
     # Let the proxy renew Authentik tokens under its shared lock, while it

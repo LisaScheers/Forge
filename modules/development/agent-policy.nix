@@ -248,13 +248,17 @@ in {
       else if deferred
       then "tool search"
       else "loaded at start";
+    antigravityLoading = name:
+      if builtins.elem name antigravityServers
+      then "lazy"
+      else "not installed";
     serverRow = name: let
       codexServer = codexServers.${name} or {};
     in "| ${name} | ${
       if claudeOnDemand name
       then "on demand"
       else loading (builtins.elem name claudeServers) claudeDefers
-    } | ${loading (codexServers ? ${name}) (builtins.elem "direct" (codexServer.omit_tools_from or []))} | ${loading (builtins.elem name zedServers) false} | ${loading (builtins.elem name antigravityServers) false} |";
+    } | ${loading (codexServers ? ${name}) (builtins.elem "direct" (codexServer.omit_tools_from or []))} | ${loading (builtins.elem name zedServers) false} | ${antigravityLoading name} |";
     skillCount = client: toString (builtins.length (builtins.attrNames vegaHome.programs.${client}.skills));
     pstackCount = toString (builtins.length (builtins.attrNames (builtins.readDir ./ai-skills/pstack/skills)));
     catalogue = lib.concatStringsSep "\n" ([
@@ -428,8 +432,8 @@ in {
       ++ expect "AGENTS.md must stay under 16 KiB"
       (builtins.stringLength (builtins.readFile ./ai-skills/AGENTS.md) <= 16384)
       ++ lib.optionals onVega (clientContracts
-        ++ expect "Zed and Antigravity, which load every schema up front, must get only nixos and webmcp"
-        (zedServers == ["nixos" "webmcp"] && antigravityServers == ["nixos" "webmcp"])
+        ++ expect "Zed must get only nixos and webmcp, and Antigravity must get cognee, nixos and webmcp"
+        (zedServers == ["nixos" "webmcp"] && antigravityServers == ["cognee" "nixos" "webmcp"])
         ++ expect "lisa@vega: Antigravity must read AGENTS.md and run without workspace limits or ask rules"
         (vega.context.GEMINI
           == homes."lisa@vega".programs.codex.context
