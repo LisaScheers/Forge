@@ -395,6 +395,7 @@ activate configurations or deploy hosts.
 | [AI gateway](docs/ai-usage.md) | The shared CLIProxy gateway, what it captures, and token capture |
 | [Cognee](docs/cognee.md) | Cognee on Nook, its MCP endpoint and its encrypted backup |
 | [Home dashboard](docs/home-dashboard.md), [home media](docs/home-media.md) | The home dashboard (on Atlas) and Nook's media access |
+| [Home Assistant](docs/home-assistant.md) | Nook's Home Assistant integrations, including the Google Nest setup |
 | [Minecraft](docs/minecraft.md) | The Nook worlds and Atlas proxy |
 | [Gotify](docs/gotify.md), [Uptime Kuma](docs/uptime-kuma.md) | Notifications and monitoring |
 | [Certificate trust](docs/certificate-trust.md) | The eMudhra root mitigation |
