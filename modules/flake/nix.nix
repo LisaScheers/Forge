@@ -11,9 +11,17 @@
     nix.nixPath = ["nixpkgs=${inputs.nixpkgs}"];
     nix.settings.nix-path = ["nixpkgs=${inputs.nixpkgs}"];
     nix.registry.nixpkgs.flake = inputs.nixpkgs;
+    nix.gc = {
+      automatic = true;
+      options = "--delete-older-than 14d";
+    };
   };
 in {
-  nixos.base = base;
+  nixos.base = {
+    imports = [base];
+    # After Atlas's 03:00 UTC pg_dumpall and Nook's 04:30 UTC backup pull.
+    nix.gc.dates = "05:00";
+  };
   darwin.base = base;
 
   home.lisa = {
