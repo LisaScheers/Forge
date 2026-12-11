@@ -30,7 +30,12 @@
       };
     };
   };
-  overlays.codex = final: _prev: {
-    codex = inputs.codex-cli-nix.packages.${final.stdenv.hostPlatform.system}.default;
+  overlays.codex = final: _prev: let
+    pkg = inputs.codex-cli-nix.packages.${final.stdenv.hostPlatform.system}.default;
+  in {
+    # codex-cli-nix still asks for `libz` on Linux, which Nixpkgs removed in favor of `zlib`.
+    codex = pkg.override (final.lib.optionalAttrs (final.lib.functionArgs pkg.override ? libz) {
+      libz = final.zlib;
+    });
   };
 }
