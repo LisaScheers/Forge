@@ -83,9 +83,12 @@ url = "github:nix-community/nixvim"
 exclude_follow = ["nixpkgs"]
 
 # Zed's own Nixpkgs pin, unchanged, so zed.cachix.org has the result.
+# Frozen before #68052 split GPUI into zed-industries/gpui, where
+# gpui_apple/build.rs expects `../gpui` instead of crane's vendored `gpui-0.1.0`.
 [inputs.dev.zed]
 url = "github:zed-industries/zed"
 exclude_follow = ["nixpkgs"]
+frozen = "0df3247a974614936f54feb8eab682ba61ced894"
 
 # Its flake.nix destructures a flake-utils input it does not declare; Nix
 # tolerates that through the upstream lock, tack's resolver does not.
