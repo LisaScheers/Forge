@@ -20,6 +20,8 @@ nixpkgs = "nixpkgs"
 # packages such as the .NET SDK come from cache.nixos.org instead of local builds.
 [inputs.framework.nixpkgs]
 url = "github:NixOS/nixpkgs/nixos-unstable"
+# Home Assistant 2026.12.2 (replaces orjson for Trail of Bits advisory); drop once nixos-unstable includes it.
+patches = ["https://github.com/NixOS/nixpkgs/pull/600547"]
 
 [inputs.framework.flake-parts]
 url = "github:hercules-ci/flake-parts"

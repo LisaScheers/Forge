@@ -1,0 +1,425 @@
+diff --git a/pkgs/development/python-modules/aioairzone/default.nix b/pkgs/development/python-modules/aioairzone/default.nix
+--- a/pkgs/development/python-modules/aioairzone/default.nix
++++ b/pkgs/development/python-modules/aioairzone/default.nix
+@@ -8,7 +8,7 @@
+ 
+ buildPythonPackage (finalAttrs: {
+   pname = "aioairzone";
+-  version = "1.1.3";
++  version = "1.2.1";
+   pyproject = true;
+ 
+   src = fetchFromGitHub {
+@@ -15,7 +15,7 @@
+     owner = "Noltari";
+     repo = "aioairzone";
+     tag = finalAttrs.version;
+-    hash = "sha256-ISEUILVPfkE3V89gwoAGMjw0Bu92ymBstbG3jRLG+I4=";
++    hash = "sha256-hGpfILQewBZgnYJbQn0rSnxHn4lMFEV6ipCh3QojhTo=";
+   };
+ 
+   build-system = [ setuptools ];
+diff --git a/pkgs/development/python-modules/aioamazondevices/default.nix b/pkgs/development/python-modules/aioamazondevices/default.nix
+--- a/pkgs/development/python-modules/aioamazondevices/default.nix
++++ b/pkgs/development/python-modules/aioamazondevices/default.nix
+@@ -16,7 +16,7 @@
+ 
+ buildPythonPackage (finalAttrs: {
+   pname = "aioamazondevices";
+-  version = "18.0.4";
++  version = "18.1.2";
+   pyproject = true;
+ 
+   src = fetchFromGitHub {
+@@ -23,7 +23,7 @@
+     owner = "chemelli74";
+     repo = "aioamazondevices";
+     tag = "v${finalAttrs.version}";
+-    hash = "sha256-fzjI8xNUFO/F5k2SN+CHb6lLvqFx0tjEF9Tv3QHYBOE=";
++    hash = "sha256-P8YZFInfnz6UMH+o3/E7qX9AQPNVQDAL4jyWezXrsDg=";
+   };
+ 
+   postPatch = ''
+@@ -32,7 +32,7 @@
+   '';
+ 
+   pythonRelaxDeps = [
+-    "orjson"
++    "anyio"
+   ];
+ 
+   build-system = [ poetry-core ];
+diff --git a/pkgs/development/python-modules/aiohpprinter/default.nix b/pkgs/development/python-modules/aiohpprinter/default.nix
+--- a/pkgs/development/python-modules/aiohpprinter/default.nix
++++ b/pkgs/development/python-modules/aiohpprinter/default.nix
+@@ -15,7 +15,7 @@
+ 
+ buildPythonPackage (finalAttrs: {
+   pname = "aiohpprinter";
+-  version = "3.7.1";
++  version = "3.9.0";
+   pyproject = true;
+ 
+   disabled = pythonOlder "3.12";
+@@ -24,7 +24,7 @@
+     owner = "chemelli74";
+     repo = "aiohpprinter";
+     tag = "v${finalAttrs.version}";
+-    hash = "sha256-w3OHqXU3qT8qfOgTj9QNrnHAIJ7r20XmCYAm2sGuPk0=";
++    hash = "sha256-Gyp52L7R04Av9qLmqC8w6gaT8SiVOhpk7bn59NCcNkg=";
+   };
+ 
+   postPatch = ''
+diff --git a/pkgs/development/python-modules/aiowebdav2/default.nix b/pkgs/development/python-modules/aiowebdav2/default.nix
+--- a/pkgs/development/python-modules/aiowebdav2/default.nix
++++ b/pkgs/development/python-modules/aiowebdav2/default.nix
+@@ -16,7 +16,7 @@
+ 
+ buildPythonPackage rec {
+   pname = "aiowebdav2";
+-  version = "1.0.3";
++  version = "1.0.4";
+   pyproject = true;
+ 
+   src = fetchFromGitHub {
+@@ -23,7 +23,7 @@
+     owner = "jpbede";
+     repo = "aiowebdav2";
+     tag = "v${version}";
+-    hash = "sha256-nhQmbONNgvpjnVpRDrgMldlscmn9f/lkB+rlaY/NPpY=";
++    hash = "sha256-AyU0THuwD9yPDtQMWyA6V5iRoGQ6QJKfPPWth7eW2sM=";
+   };
+ 
+   nativeBuildInputs = [
+diff --git a/pkgs/development/python-modules/asusrouter/default.nix b/pkgs/development/python-modules/asusrouter/default.nix
+--- a/pkgs/development/python-modules/asusrouter/default.nix
++++ b/pkgs/development/python-modules/asusrouter/default.nix
+@@ -12,7 +12,7 @@
+ 
+ buildPythonPackage rec {
+   pname = "asusrouter";
+-  version = "1.21.3";
++  version = "1.21.4";
+   pyproject = true;
+ 
+   src = fetchFromGitHub {
+@@ -19,12 +19,12 @@
+     owner = "Vaskivskyi";
+     repo = "asusrouter";
+     tag = version;
+-    hash = "sha256-7OmuJ3VKBdg5hK8RAkA8DQGd4L+g9S17VT0B5JhNaSA=";
++    hash = "sha256-FEyIbPNHS56KxUhgvSO6FjB+5i/xmak84QaUXeHVDjk=";
+   };
+ 
+   postPatch = ''
+     substituteInPlace pyproject.toml \
+-      --replace-fail "setuptools==80.9.0" "setuptools"
++      --replace-fail "setuptools==84.2.1" "setuptools"
+   '';
+ 
+   build-system = [ setuptools ];
+diff --git a/pkgs/development/python-modules/meteorjson/cross-arch-compat.patch b/pkgs/development/python-modules/meteorjson/cross-arch-compat.patch
+new file mode 100644
+--- /dev/null
++++ b/pkgs/development/python-modules/meteorjson/cross-arch-compat.patch
+@@ -0,0 +1,26 @@
++diff --git a/src/ffi/pystrref/mod.rs b/src/ffi/pystrref/mod.rs
++index 1f6f367..02c3277 100644
++--- a/src/ffi/pystrref/mod.rs
+++++ b/src/ffi/pystrref/mod.rs
++@@ -1,7 +1,7 @@
++ // SPDX-License-Identifier: MPL-2.0
++ // Copyright ijl (2026)
++ 
++-#[cfg(feature = "avx512")]
+++#[cfg(all(feature = "avx512", target_arch = "x86_64"))]
++ #[cfg(CPython)]
++ mod avx512;
++ mod object;
++diff --git a/src/ffi/pystrref/object.rs b/src/ffi/pystrref/object.rs
++index 69069fa..a5056be 100644
++--- a/src/ffi/pystrref/object.rs
+++++ b/src/ffi/pystrref/object.rs
++@@ -32,7 +32,7 @@ static mut STR_CREATE_FN: StrDeserializer = super::scalar::str_impl_kind_scalar;
++ 
++ pub fn set_str_create_fn() {
++     unsafe {
++-        #[cfg(all(CPython, feature = "avx512"))]
+++        #[cfg(all(CPython, feature = "avx512", target_arch = "x86_64"))]
++         if std::is_x86_feature_detected!("avx512vl") {
++             STR_CREATE_FN = super::avx512::create_str_impl_avx512vl;
++         }
+diff --git a/pkgs/development/python-modules/meteorjson/default.nix b/pkgs/development/python-modules/meteorjson/default.nix
+new file mode 100644
+--- /dev/null
++++ b/pkgs/development/python-modules/meteorjson/default.nix
+@@ -0,0 +1,73 @@
++{
++  buildPythonPackage,
++  fetchFromGitHub,
++  lib,
++  meteorjson-orjson,
++  numpy,
++  pendulum,
++  psutil,
++  pytestCheckHook,
++  python-dateutil,
++  pytz,
++  rustPlatform,
++  stdenv,
++}:
++
++buildPythonPackage (finalAttrs: {
++  pname = "meteorjson";
++  version = "3.13.0";
++  pyproject = true;
++
++  src = fetchFromGitHub {
++    owner = "trailofbits";
++    repo = "meteorjson";
++    tag = "v${finalAttrs.version}";
++    hash = "sha256-NqBn9pSzHWKkMtzb1Ck7KUdK+Ea/t4bvIbz2vuGrqnU=";
++  };
++
++  patches = [
++    # fix missing target_arch checks for avx512 feature
++    ./cross-arch-compat.patch
++  ];
++
++  cargoDeps = rustPlatform.fetchCargoVendor {
++    inherit (finalAttrs) pname version src;
++    hash = "sha256-UsBdRcU6YmRNJOQ9KPR182Xvf3cLsyNrt3Jnp6Y2JLQ=";
++  };
++
++  nativeBuildInputs = with rustPlatform; [
++    cargoSetupHook
++    maturinBuildHook
++  ];
++
++  optional-dependencies = {
++    orjson = [ meteorjson-orjson ];
++  };
++
++  pythonImportsCheck = [ "meteorjson" ];
++
++  nativeCheckInputs = [
++    numpy
++    pendulum
++    psutil
++    pytestCheckHook
++    python-dateutil
++    pytz
++  ];
++
++  meta = {
++    changelog = "https://github.com/trailofbits/meteorjson/blob/${finalAttrs.src.tag}/CHANGELOG.md";
++    description = "Fast Python JSON library";
++    homepage = "https://github.com/trailofbits/meteorjson";
++    license =
++      with lib.licenses;
++      AND [
++        mpl20
++        (OR [
++          asl20
++          mit
++        ])
++      ];
++    maintainers = [ lib.maintainers.dotlambda ];
++  };
++})
+diff --git a/pkgs/development/python-modules/meteorjson-orjson/default.nix b/pkgs/development/python-modules/meteorjson-orjson/default.nix
+new file mode 100644
+--- /dev/null
++++ b/pkgs/development/python-modules/meteorjson-orjson/default.nix
+@@ -0,0 +1,35 @@
++{
++  buildPythonPackage,
++  meteorjson,
++  pyprojectVersionPatchHook,
++  uv-build,
++}:
++
++buildPythonPackage (finalAttrs: {
++  pname = "meteorjson-orjson";
++  inherit (meteorjson) version src;
++  pyproject = true;
++
++  sourceRoot = "${finalAttrs.src.name}/orjson-compat";
++
++  postPatch = ''
++    substituteInPlace pyproject.toml \
++      --replace-fail 'uv_build>=0.13.13,<0.14' uv_build
++  '';
++
++  nativeBuildInputs = [
++    pyprojectVersionPatchHook
++  ];
++
++  build-system = [ uv-build ];
++
++  dependencies = [ meteorjson ];
++
++  pythonImportsCheck = [ "_meteorjson_orjson" ];
++
++  meta = {
++    description = "Opt-in orjson import compatibility for meteorjson";
++    homepage = "https://github.com/trailofbits/meteorjson/tree/main/orjson-compat";
++    inherit (meteorjson.meta) changelog license maintainers;
++  };
++})
+diff --git a/pkgs/development/python-modules/midea-local/default.nix b/pkgs/development/python-modules/midea-local/default.nix
+--- a/pkgs/development/python-modules/midea-local/default.nix
++++ b/pkgs/development/python-modules/midea-local/default.nix
+@@ -19,7 +19,7 @@
+ 
+ buildPythonPackage (finalAttrs: {
+   pname = "midea-local";
+-  version = "15.4.0";
++  version = "15.5.0";
+   pyproject = true;
+ 
+   src = fetchFromGitHub {
+@@ -26,7 +26,7 @@
+     owner = "midea-lan";
+     repo = "midea-local";
+     tag = "v${finalAttrs.version}";
+-    hash = "sha256-7ztyoImYJBpmt17IuljjsNa+hunM0rDcJC8ESZrSinE=";
++    hash = "sha256-ywbCwvpSBd2+RoAYrgM1/9Aury5YgRRX+Wsgic9s+pI=";
+   };
+ 
+   postPatch = ''
+@@ -49,7 +49,7 @@
+   ];
+ 
+   pythonRelaxDeps = [
+-    "pycryptodome"
++    "anyio"
+     "platformdirs"
+   ];
+ 
+diff --git a/pkgs/development/python-modules/onedrive-personal-sdk/default.nix b/pkgs/development/python-modules/onedrive-personal-sdk/default.nix
+--- a/pkgs/development/python-modules/onedrive-personal-sdk/default.nix
++++ b/pkgs/development/python-modules/onedrive-personal-sdk/default.nix
+@@ -10,7 +10,7 @@
+ 
+ buildPythonPackage (finalAttrs: {
+   pname = "onedrive-personal-sdk";
+-  version = "0.2.0";
++  version = "0.2.1";
+   pyproject = true;
+ 
+   src = fetchFromGitHub {
+@@ -17,7 +17,7 @@
+     owner = "zweckj";
+     repo = "onedrive-personal-sdk";
+     tag = "v${finalAttrs.version}";
+-    hash = "sha256-fWD0GxGSNQZyVZoQRDP3KD3VS716BnptYmDxkmNw0Bs=";
++    hash = "sha256-lzQY3ttaERHKeORXzn5ohY6lSLT6wrAxIoAjVk+UxqQ=";
+   };
+ 
+   build-system = [ setuptools ];
+diff --git a/pkgs/development/python-modules/pysmlight/default.nix b/pkgs/development/python-modules/pysmlight/default.nix
+--- a/pkgs/development/python-modules/pysmlight/default.nix
++++ b/pkgs/development/python-modules/pysmlight/default.nix
+@@ -16,7 +16,7 @@
+ 
+ buildPythonPackage rec {
+   pname = "pysmlight";
+-  version = "0.6.2";
++  version = "0.6.3";
+   pyproject = true;
+ 
+   src = fetchFromGitHub {
+@@ -23,7 +23,7 @@
+     owner = "smlight-tech";
+     repo = "pysmlight";
+     tag = "v${version}";
+-    hash = "sha256-Gd11CP5wJME21Xpv8cSQyurZvY7pRtehIaPUHwloBnE=";
++    hash = "sha256-p+FDfrg+47PAR+DVtJZHe38Fsc2zjMfuMR9EWUc0FOs=";
+   };
+ 
+   build-system = [
+diff --git a/pkgs/development/python-modules/sense-energy/default.nix b/pkgs/development/python-modules/sense-energy/default.nix
+--- a/pkgs/development/python-modules/sense-energy/default.nix
++++ b/pkgs/development/python-modules/sense-energy/default.nix
+@@ -16,7 +16,7 @@
+ 
+ buildPythonPackage (finalAttrs: {
+   pname = "sense-energy";
+-  version = "0.15.0";
++  version = "0.15.2";
+   pyproject = true;
+ 
+   src = fetchFromGitHub {
+@@ -23,7 +23,7 @@
+     owner = "scottbonline";
+     repo = "sense";
+     tag = finalAttrs.version;
+-    hash = "sha256-XzOOD40HK/K7H/DvPhCdpLeDv0lDrmLnTiTf+rK4H7Y=";
++    hash = "sha256-rjsc2CvYRHe482LyGNfbywWEBdzo/75crQvHd9pQEe0=";
+   };
+ 
+   postPatch = ''
+diff --git a/pkgs/servers/home-assistant/component-packages.nix b/pkgs/servers/home-assistant/component-packages.nix
+--- a/pkgs/servers/home-assistant/component-packages.nix
++++ b/pkgs/servers/home-assistant/component-packages.nix
+@@ -2,7 +2,7 @@
+ # Do not edit!
+ 
+ {
+-  version = "2026.12.1";
++  version = "2026.12.2";
+   components = {
+     "3_day_blinds" =
+       ps: with ps; [
+diff --git a/pkgs/servers/home-assistant/default.nix b/pkgs/servers/home-assistant/default.nix
+--- a/pkgs/servers/home-assistant/default.nix
++++ b/pkgs/servers/home-assistant/default.nix
+@@ -141,7 +141,7 @@
+   extraBuildInputs = extraPackages python3Packages;
+ 
+   # Don't forget to run update-component-packages.py after updating
+-  hassVersion = "2026.12.1";
++  hassVersion = "2026.12.2";
+ 
+ in
+ python3Packages.buildPythonApplication rec {
+@@ -162,13 +162,13 @@
+     owner = "home-assistant";
+     repo = "core";
+     tag = version;
+-    hash = "sha256-Gh4SASzKokmOTRGED9EfNA9JjuROuqjsK9qcCDZSVig=";
++    hash = "sha256-UjdTBNb6KIELFHvDXJpu2EZuXNJU+Q3036s6MO2KBGM=";
+   };
+ 
+   # Secondary source is pypi sdist for translations
+   sdist = fetchPypi {
+     inherit pname version;
+-    hash = "sha256-RAA1e5rvZ9L2Kp3T+sZSfqwlD4Me4t+61gNrJ876q0o=";
++    hash = "sha256-njEyEe2n9sUbglUNEyoiVW3rQQ23y55XJ6c2Kijf5Rc=";
+   };
+ 
+   build-system = with python3Packages; [
+@@ -261,6 +261,8 @@
+     infrared-protocols
+     jinja2
+     lru-dict
++    meteorjson
++    meteorjson-orjson
+     mutagen
+     orjson
+     packaging
+diff --git a/pkgs/top-level/python-packages.nix b/pkgs/top-level/python-packages.nix
+--- a/pkgs/top-level/python-packages.nix
++++ b/pkgs/top-level/python-packages.nix
+@@ -11032,6 +11032,10 @@
+ 
+   meteofrance-api = callPackage ../development/python-modules/meteofrance-api { };
+ 
++  meteorjson = callPackage ../development/python-modules/meteorjson { };
++
++  meteorjson-orjson = callPackage ../development/python-modules/meteorjson-orjson { };
++
+   meteoswiss-async = callPackage ../development/python-modules/meteoswiss-async { };
+ 
+   methodtools = callPackage ../development/python-modules/methodtools { };
