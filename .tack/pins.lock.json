@@ -67,9 +67,9 @@
     "type": "github",
     "owner": "selfhost-it",
     "repo": "antigravity-cli-nix",
-    "rev": "fef70d2d65e415429f902817036ec9a5fd342de5",
-    "narHash": "sha256-zYtyDR86AqoD4asLHWeCBsIdOJHt0cigYgv8OGPTfQ8=",
-    "lastModified": 1796900416,
+    "rev": "e716dc94bec265d07f0dcc124ad309e52e0e9e00",
+    "narHash": "sha256-PCfy8ABhRahl7269ISykqaC/x9IvcLRWwHgFt5gLT+8=",
+    "lastModified": 1796986833,
     "public": true
   },
   "asahi-installer": {
@@ -201,9 +201,9 @@
     "type": "github",
     "owner": "sadjow",
     "repo": "codex-cli-nix",
-    "rev": "b5d28681bdf1f080d5da2d5186425f2ee26502c3",
-    "narHash": "sha256-KY1ilKrYf33pOm4GTZJryA6lRYY60lWO8QRIiz3lTQA=",
-    "lastModified": 1796933437,
+    "rev": "adf82af1a0a6c3764a9bb902e2676858bcc98020",
+    "narHash": "sha256-rAo0/N9ERq/LYyUlGbeDF4N5XItUdon9EDjTk4XFvu4=",
+    "lastModified": 1796998326,
     "public": true
   },
   "comic-code-fonts": {
@@ -228,9 +228,9 @@
     "type": "github",
     "owner": "cachix",
     "repo": "devenv",
-    "rev": "a5351a46b6f0b38d16cb6ba31855470fa4d96db2",
-    "narHash": "sha256-vdQ1hF/QZovs5wYMovSPNoBfkslzdHY2BOEz8NwByTQ=",
-    "lastModified": 1796907397,
+    "rev": "228d42243057648c20f75ce14b8b73ec2368f96c",
+    "narHash": "sha256-GXLmgvL+q1HcOgZ0b92wYxSNJJbY7z+E5nJaZRQ1ksY=",
+    "lastModified": 1796989188,
     "public": true
   },
   "disko": {
@@ -366,9 +366,9 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
-    "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
-    "lastModified": 1796541329,
+    "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+    "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
+    "lastModified": 1796840808,
     "public": true
   },
   "nixvim": {
