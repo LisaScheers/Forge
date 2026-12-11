@@ -318,9 +318,9 @@
     "type": "github",
     "owner": "LisaScheers",
     "repo": "nix-honeypot",
-    "rev": "8e3cbdbac14aaa6b5393862e494455ce956f1862",
-    "narHash": "sha256-YU3h+ukaY8g12Q00vqFNym9A/nPdt9TtBT+JOoEYdhs=",
-    "lastModified": 1794635871,
+    "rev": "6b20bd7396639b1c1aa71a7b3e9998163501135b",
+    "narHash": "sha256-EiPYs9F+UPN+8OrT6GeLQmXvhYCv9rNSP+UKDTRQytc=",
+    "lastModified": 1796990367,
     "public": true
   },
   "nix-index-database": {
