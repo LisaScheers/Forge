@@ -1,0 +1,682 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -379,10 +379,12 @@
+ default-features = false
+ features = [
+     "std",
++    "NSArray",
+     "NSError",
+     "NSProcessInfo",
+     "NSRange",
+     "NSString",
++    "NSURL",
+ ]
+ optional = true
+ 
+@@ -393,6 +395,7 @@
+     "std",
+     "block2",
+     "MTLAllocation",
++    "MTLBinaryArchive",
+     "MTLBlitCommandEncoder",
+     "MTLBlitPass",
+     "MTLBuffer",
+diff --git a/src/metal/adapter.rs b/src/metal/adapter.rs
+index c9c48c3..a0e8c84 100644
+--- a/src/metal/adapter.rs
++++ b/src/metal/adapter.rs
+@@ -1326,6 +1326,11 @@ impl super::CapabilitiesQuery {
+         features.set(F::EXPERIMENTAL_RAY_QUERY, self.supports_raytracing);
+ 
+         features.set(F::MULTISAMPLE_ARRAY, self.supports_multisample_array);
++        features.set(
++            F::PIPELINE_CACHE,
++            self.supports_binary_archives
++                && available!(macos = 11.0, ios = 14.0, tvos = 14.0, visionos = 1.0),
++        );
+ 
+         features
+     }
+diff --git a/src/metal/command.rs b/src/metal/command.rs
+index ba41a63..b774eca 100644
+--- a/src/metal/command.rs
++++ b/src/metal/command.rs
+@@ -4,13 +4,13 @@ use objc2::{
+ };
+ use objc2_foundation::{NSRange, NSString, NSUInteger};
+ use objc2_metal::{
+-    MTLAccelerationStructure, MTLAccelerationStructureCommandEncoder, MTLBlitCommandEncoder,
+-    MTLBlitPassDescriptor, MTLBuffer, MTLCommandBuffer, MTLCommandBufferStatus, MTLCommandEncoder,
+-    MTLCommandQueue, MTLComputeCommandEncoder, MTLComputePassDescriptor, MTLCounterDontSample,
+-    MTLDevice, MTLLoadAction, MTLPrimitiveType, MTLRenderCommandEncoder, MTLRenderPassDescriptor,
+-    MTLResidencySet, MTLResidencySetDescriptor, MTLSamplerState, MTLScissorRect, MTLSize,
+-    MTLStoreAction, MTLTexture, MTLVertexAmplificationViewMapping, MTLViewport,
+-    MTLVisibilityResultMode,
++    MTLAccelerationStructure, MTLAccelerationStructureCommandEncoder, MTLAllocation,
++    MTLBlitCommandEncoder, MTLBlitPassDescriptor, MTLBuffer, MTLCommandBuffer,
++    MTLCommandBufferStatus, MTLCommandEncoder, MTLCommandQueue, MTLComputeCommandEncoder,
++    MTLComputePassDescriptor, MTLCounterDontSample, MTLDevice, MTLLoadAction, MTLPrimitiveType,
++    MTLRenderCommandEncoder, MTLRenderPassDescriptor, MTLResidencySet, MTLResidencySetDescriptor,
++    MTLSamplerState, MTLScissorRect, MTLSize, MTLStoreAction, MTLTexture,
++    MTLVertexAmplificationViewMapping, MTLViewport, MTLVisibilityResultMode,
+ };
+ 
+ use super::{
+@@ -1142,13 +1142,20 @@ impl crate::CommandEncoder for super::CommandEncoder {
+                 group_index,
+                 group,
+             );
+-            // Call useResource on all textures and buffers used indirectly so they are alive
+-            for (resource, use_info) in group.resources_to_use.iter() {
+-                encoder.useResource_usage_stages(
+-                    unsafe { resource.as_ref() },
+-                    use_info.uses,
+-                    use_info.stages,
+-                );
++            // Batch useResources calls per (usage, stages) bucket for all indirect resources.
++            for batch in &group.render_resource_batches {
++                if let Some(ptr) = NonNull::new(batch.resources.as_ptr().cast_mut()) {
++                    // SAFETY: `batch.resources` holds valid `MTLResource` pointers kept
++                    // alive by wgpu-core for the lifetime of the bind group / submission.
++                    unsafe {
++                        encoder.useResources_count_usage_stages(
++                            ptr,
++                            batch.resources.len(),
++                            batch.uses,
++                            batch.stages,
++                        );
++                    }
++                }
+             }
+         }
+         if let Some(encoder) = compute_encoder {
+@@ -1173,12 +1180,15 @@ impl crate::CommandEncoder for super::CommandEncoder {
+                 group_index,
+                 group,
+             );
+-            // Call useResource on all textures and buffers used indirectly so they are alive
+-            for (resource, use_info) in group.resources_to_use.iter() {
+-                if !use_info.visible_in_compute {
+-                    continue;
++            // Batch useResources calls per usage bucket for compute-visible indirect resources.
++            for batch in &group.compute_resource_batches {
++                if let Some(ptr) = NonNull::new(batch.resources.as_ptr().cast_mut()) {
++                    // SAFETY: `batch.resources` holds valid `MTLResource` pointers kept
++                    // alive by wgpu-core for the lifetime of the bind group / submission.
++                    unsafe {
++                        encoder.useResources_count_usage(ptr, batch.resources.len(), batch.uses);
++                    }
+                 }
+-                encoder.useResource_usage(unsafe { resource.as_ref() }, use_info.uses);
+             }
+         }
+     }
+@@ -1910,8 +1920,16 @@ impl crate::CommandEncoder for super::CommandEncoder {
+         for command_buffer in command_buffers {
+             command_buffer.raw.useResidencySet(&residency_set);
+         }
+-        for dependency in dependencies {
+-            residency_set.addAllocation(ProtocolObject::from_ref(&*dependency.raw));
++        let allocations: Vec<NonNull<ProtocolObject<dyn MTLAllocation>>> = dependencies
++            .iter()
++            .map(|dependency| NonNull::from(ProtocolObject::from_ref(&*dependency.raw)))
++            .collect();
++        if let Some(ptr) = NonNull::new(allocations.as_ptr().cast_mut()) {
++            // SAFETY: `allocations` contains `allocations.len()` valid `MTLAllocation`
++            // pointers borrowed from `dependencies` for the duration of this call.
++            unsafe {
++                residency_set.addAllocations_count(ptr, allocations.len());
++            }
+         }
+         residency_set.commit();
+     }
+diff --git a/src/metal/device.rs b/src/metal/device.rs
+index 650f216..57f21b9 100644
+--- a/src/metal/device.rs
++++ b/src/metal/device.rs
+@@ -1,4 +1,4 @@
+-use alloc::{borrow::ToOwned as _, sync::Arc, vec::Vec};
++use alloc::{borrow::ToOwned as _, string::ToString as _, sync::Arc, vec::Vec};
+ use core::{mem::align_of, ptr::NonNull};
+ 
+ use bytemuck::TransparentWrapper;
+@@ -7,12 +7,12 @@ use objc2::{
+     rc::{autoreleasepool, Retained},
+     runtime::ProtocolObject,
+ };
+-use objc2_foundation::{ns_string, NSError, NSRange, NSString, NSUInteger};
++use objc2_foundation::{ns_string, NSArray, NSError, NSProcessInfo, NSRange, NSString, NSUInteger};
+ use objc2_metal::{
+-    MTLAccelerationStructure, MTLAccelerationStructureInstanceOptions, MTLBuffer,
+-    MTLCaptureManager, MTLCaptureScope, MTLCompileOptions, MTLComputePipelineDescriptor,
+-    MTLComputePipelineState, MTLCounterSampleBufferDescriptor, MTLCounterSet, MTLDepthClipMode,
+-    MTLDepthStencilDescriptor, MTLDevice, MTLFunction,
++    MTLAccelerationStructure, MTLAccelerationStructureInstanceOptions, MTLBinaryArchive,
++    MTLBinaryArchiveDescriptor, MTLBuffer, MTLCaptureManager, MTLCaptureScope, MTLCompileOptions,
++    MTLComputePipelineDescriptor, MTLComputePipelineState, MTLCounterSampleBufferDescriptor,
++    MTLCounterSet, MTLDepthClipMode, MTLDepthStencilDescriptor, MTLDevice, MTLFunction,
+     MTLIndirectAccelerationStructureInstanceDescriptor, MTLLanguageVersion, MTLLibrary,
+     MTLMeshRenderPipelineDescriptor, MTLMutability, MTLPackedFloat3, MTLPackedFloat4x3,
+     MTLPipelineBufferDescriptorArray, MTLPipelineOption, MTLPixelFormat, MTLPrimitiveTopologyClass,
+@@ -29,6 +29,37 @@ use crate::{auxil::map_naga_stage, DropCallback, DropGuard, TlasInstance};
+ 
+ type DeviceResult<T> = Result<T, crate::DeviceError>;
+ 
++/// RAII guard for a unique temporary file used to load or serialize an
++/// `MTLBinaryArchive` (Apple's binary archive API operates on file URLs).
++/// 16-byte validation key binding a Metal binary archive to the physical
++/// GPU (`registryID`), OS/Metal build string, and `wgpu-hal` version.
++fn metal_pipeline_cache_validation_key(device: &ProtocolObject<dyn MTLDevice>) -> [u8; 16] {
++    fn fnv64(seed: u64, parts: &[&[u8]]) -> u64 {
++        let mut h = seed;
++        for part in parts {
++            for &b in *part {
++                h ^= u64::from(b);
++                h = h.wrapping_mul(0x100000001b3);
++            }
++            h ^= 0xff;
++            h = h.wrapping_mul(0x100000001b3);
++        }
++        h
++    }
++    let reg_id = device.registryID().to_le_bytes();
++    let os_ver = NSProcessInfo::processInfo()
++        .operatingSystemVersionString()
++        .to_string();
++    let pkg_ver = env!("CARGO_PKG_VERSION").as_bytes();
++    let parts: &[&[u8]] = &[&reg_id, os_ver.as_bytes(), pkg_ver];
++    let lo = fnv64(0xcbf29ce484222325, parts);
++    let hi = fnv64(0xaf63dc4c8601ec8c, &[pkg_ver, os_ver.as_bytes(), &reg_id]);
++    let mut out = [0u8; 16];
++    out[..8].copy_from_slice(&lo.to_le_bytes());
++    out[8..].copy_from_slice(&hi.to_le_bytes());
++    out
++}
++
+ /// True on arm64_32 (watchOS ILP32) targets.
+ ///
+ /// There are no Apple OSes that support both 32-bit applications and Metal,
+@@ -993,6 +1024,10 @@ impl crate::Device for super::Device {
+     ) -> DeviceResult<super::BindGroup> {
+         autoreleasepool(|_| {
+             let mut bg = super::BindGroup::default();
++            let mut resources_to_use: hashbrown::HashMap<
++                NonNull<ProtocolObject<dyn MTLResource>>,
++                super::UseResourceInfo,
++            > = hashbrown::HashMap::new();
+             for (&stage, counter) in super::NAGA_STAGES.iter().zip(bg.counters.iter_mut()) {
+                 let stage_bit = map_naga_stage(stage);
+                 let mut dynamic_offsets_count = 0u32;
+@@ -1041,8 +1076,7 @@ impl crate::Device for super::Device {
+                                 for (idx, tex) in textures.iter().enumerate() {
+                                     resource_ids[idx] = tex.view.raw.gpuResourceID();
+ 
+-                                    let use_info = bg
+-                                        .resources_to_use
++                                    let use_info = resources_to_use
+                                         .entry(tex.view.as_raw().cast())
+                                         .or_default();
+                                     use_info.stages |= stages;
+@@ -1084,8 +1118,7 @@ impl crate::Device for super::Device {
+                                         }
+                                     }
+ 
+-                                    let use_info = bg
+-                                        .resources_to_use
++                                    let use_info = resources_to_use
+                                         .entry(source.buffer.as_raw().cast())
+                                         .or_default();
+                                     use_info.stages |= stages;
+@@ -1107,8 +1140,7 @@ impl crate::Device for super::Device {
+                                 {
+                                     resource_ids[idx] = acceleration_structure.raw.gpuResourceID();
+ 
+-                                    let use_info = bg
+-                                        .resources_to_use
++                                    let use_info = resources_to_use
+                                         .entry(acceleration_structure.as_raw().cast())
+                                         .or_default();
+                                     use_info.stages |= stages;
+@@ -1255,6 +1287,38 @@ impl crate::Device for super::Device {
+                 }
+             }
+ 
++            if !resources_to_use.is_empty() {
++                let mut render_groups: hashbrown::HashMap<
++                    (usize, usize),
++                    super::RenderResourceBatch,
++                > = hashbrown::HashMap::new();
++                let mut compute_groups: hashbrown::HashMap<usize, super::ComputeResourceBatch> =
++                    hashbrown::HashMap::new();
++                for (resource, use_info) in resources_to_use {
++                    render_groups
++                        .entry((use_info.uses.0, use_info.stages.0))
++                        .or_insert_with(|| super::RenderResourceBatch {
++                            uses: use_info.uses,
++                            stages: use_info.stages,
++                            resources: Vec::new(),
++                        })
++                        .resources
++                        .push(resource);
++                    if use_info.visible_in_compute {
++                        compute_groups
++                            .entry(use_info.uses.0)
++                            .or_insert_with(|| super::ComputeResourceBatch {
++                                uses: use_info.uses,
++                                resources: Vec::new(),
++                            })
++                            .resources
++                            .push(resource);
++                    }
++                }
++                bg.render_resource_batches = render_groups.into_values().collect();
++                bg.compute_resource_batches = compute_groups.into_values().collect();
++            }
++
+             self.counters.bind_groups.add(1);
+ 
+             Ok(bg)
+@@ -1743,20 +1807,105 @@ impl crate::Device for super::Device {
+                 };
+             }
+ 
+-            // Create the pipeline from descriptor
++            // Create the pipeline from descriptor, consulting and updating the
++            // Metal binary archive when a pipeline cache was supplied.
++            let cache_archive = desc.cache.and_then(|c| Some((c, c.archive.as_ref()?)));
+             let raw = match descriptor {
+-                MetalGenericRenderPipelineDescriptor::Standard(d) => self
+-                    .shared
+-                    .device
+-                    .newRenderPipelineStateWithDescriptor_error(&d),
+-                MetalGenericRenderPipelineDescriptor::Mesh(d) => self
+-                    .shared
+-                    .device
+-                    .newRenderPipelineStateWithMeshDescriptor_options_reflection_error(
+-                        &d,
+-                        MTLPipelineOption::empty(),
+-                        None,
+-                    ),
++                MetalGenericRenderPipelineDescriptor::Standard(d) => {
++                    if let Some((cache, archive)) = cache_archive {
++                        let archives = NSArray::from_slice(&[archive.as_ref()]);
++                        d.setBinaryArchives(Some(&archives));
++                        let hit = {
++                            let _read_guard = cache.archive_lock.read();
++                            self.shared
++                                .device
++                                .newRenderPipelineStateWithDescriptor_options_reflection_error(
++                                    &d,
++                                    MTLPipelineOption::FailOnBinaryArchiveMiss,
++                                    None,
++                                )
++                        };
++                        match hit {
++                            Ok(hit) => Ok(hit),
++                            Err(_) => {
++                                d.setBinaryArchives(None);
++                                let res = self
++                                    .shared
++                                    .device
++                                    .newRenderPipelineStateWithDescriptor_error(&d);
++                                if res.is_ok() {
++                                    let _guard = cache.archive_lock.write();
++                                    match archive.addRenderPipelineFunctionsWithDescriptor_error(&d)
++                                    {
++                                        Ok(()) => cache
++                                            .dirty
++                                            .store(true, core::sync::atomic::Ordering::Release),
++                                        Err(err) => log::debug!(
++                                            "MTLBinaryArchive addRenderPipelineFunctions failed: {err:?}"
++                                        ),
++                                    }
++                                }
++                                res
++                            }
++                        }
++                    } else {
++                        self.shared
++                            .device
++                            .newRenderPipelineStateWithDescriptor_error(&d)
++                    }
++                }
++                MetalGenericRenderPipelineDescriptor::Mesh(d) => {
++                    if let Some((cache, archive)) = cache_archive {
++                        let archives = NSArray::from_slice(&[archive.as_ref()]);
++                        d.setBinaryArchives(Some(&archives));
++                        let hit = {
++                            let _read_guard = cache.archive_lock.read();
++                            self.shared
++                                .device
++                                .newRenderPipelineStateWithMeshDescriptor_options_reflection_error(
++                                    &d,
++                                    MTLPipelineOption::FailOnBinaryArchiveMiss,
++                                    None,
++                                )
++                        };
++                        match hit {
++                            Ok(hit) => Ok(hit),
++                            Err(_) => {
++                                d.setBinaryArchives(None);
++                                let res = self
++                                    .shared
++                                    .device
++                                    .newRenderPipelineStateWithMeshDescriptor_options_reflection_error(
++                                        &d,
++                                        MTLPipelineOption::empty(),
++                                        None,
++                                    );
++                                if res.is_ok() {
++                                    let _guard = cache.archive_lock.write();
++                                    match archive
++                                        .addMeshRenderPipelineFunctionsWithDescriptor_error(&d)
++                                    {
++                                        Ok(()) => cache
++                                            .dirty
++                                            .store(true, core::sync::atomic::Ordering::Release),
++                                        Err(err) => log::debug!(
++                                            "MTLBinaryArchive addMeshRenderPipelineFunctions failed: {err:?}"
++                                        ),
++                                    }
++                                }
++                                res
++                            }
++                        }
++                    } else {
++                        self.shared
++                            .device
++                            .newRenderPipelineStateWithMeshDescriptor_options_reflection_error(
++                                &d,
++                                MTLPipelineOption::empty(),
++                                None,
++                            )
++                    }
++                }
+             }
+             .map_err(|e| {
+                 crate::PipelineError::Linkage(
+@@ -1855,14 +2004,58 @@ impl crate::Device for super::Device {
+                 descriptor.setLabel(Some(&NSString::from_str(name)));
+             }
+ 
+-            let raw = self
+-                .shared
+-                .device
+-                .newComputePipelineStateWithDescriptor_options_reflection_error(
+-                    &descriptor,
+-                    MTLPipelineOption::empty(),
+-                    None,
+-                );
++            let raw = if let Some((cache, archive)) =
++                desc.cache.and_then(|c| Some((c, c.archive.as_ref()?)))
++            {
++                let archives = NSArray::from_slice(&[archive.as_ref()]);
++                descriptor.setBinaryArchives(Some(&archives));
++                let hit = {
++                    let _read_guard = cache.archive_lock.read();
++                    self.shared
++                        .device
++                        .newComputePipelineStateWithDescriptor_options_reflection_error(
++                            &descriptor,
++                            MTLPipelineOption::FailOnBinaryArchiveMiss,
++                            None,
++                        )
++                };
++                match hit {
++                    Ok(hit) => Ok(hit),
++                    Err(_) => {
++                        descriptor.setBinaryArchives(None);
++                        let res = self
++                            .shared
++                            .device
++                            .newComputePipelineStateWithDescriptor_options_reflection_error(
++                                &descriptor,
++                                MTLPipelineOption::empty(),
++                                None,
++                            );
++                        if res.is_ok() {
++                            let _guard = cache.archive_lock.write();
++                            match archive
++                                .addComputePipelineFunctionsWithDescriptor_error(&descriptor)
++                            {
++                                Ok(()) => cache
++                                    .dirty
++                                    .store(true, core::sync::atomic::Ordering::Release),
++                                Err(err) => log::debug!(
++                                    "MTLBinaryArchive addComputePipelineFunctions failed: {err:?}"
++                                ),
++                            }
++                        }
++                        res
++                    }
++                }
++            } else {
++                self.shared
++                    .device
++                    .newComputePipelineStateWithDescriptor_options_reflection_error(
++                        &descriptor,
++                        MTLPipelineOption::empty(),
++                        None,
++                    )
++            };
+ 
+             let raw: Retained<ProtocolObject<dyn MTLComputePipelineState>> =
+                 raw.map_err(|e: Retained<NSError>| {
+@@ -1905,14 +2098,103 @@ impl crate::Device for super::Device {
+         unimplemented!("Ray tracing pipelines are unsupported on Metal")
+     }
+ 
++    fn pipeline_cache_validation_key(&self) -> Option<[u8; 16]> {
++        if self.features.contains(wgt::Features::PIPELINE_CACHE) {
++            Some(metal_pipeline_cache_validation_key(&self.shared.device))
++        } else {
++            None
++        }
++    }
++
+     unsafe fn create_pipeline_cache(
+         &self,
+-        _desc: &crate::PipelineCacheDescriptor<'_>,
++        desc: &crate::PipelineCacheDescriptor<'_>,
+     ) -> Result<super::PipelineCache, crate::PipelineCacheError> {
+-        Ok(super::PipelineCache)
++        autoreleasepool(|_| {
++            if !available!(macos = 11.0, ios = 14.0, tvos = 14.0, visionos = 1.0) {
++                return Ok(super::PipelineCache {
++                    archive: None,
++                    backing_file: None,
++                    dirty: core::sync::atomic::AtomicBool::new(false),
++                    archive_lock: RwLock::new(()),
++                });
++            }
++            let make_empty = || {
++                let empty_desc = MTLBinaryArchiveDescriptor::new();
++                self.shared
++                    .device
++                    .newBinaryArchiveWithDescriptor_error(&empty_desc)
++            };
++            let (archive, backing_file) = if let Some(data) = desc.data.filter(|d| !d.is_empty()) {
++                let temp = super::TempArchiveFile::new("load");
++                let loaded = std::fs::write(&temp.path, data)
++                    .ok()
++                    .and_then(|()| temp.url())
++                    .map(|url| {
++                        let archive_desc = MTLBinaryArchiveDescriptor::new();
++                        archive_desc.setUrl(Some(&url));
++                        self.shared
++                            .device
++                            .newBinaryArchiveWithDescriptor_error(&archive_desc)
++                    });
++                match loaded {
++                    Some(Ok(archive)) => (archive, Some(temp)),
++                    err => {
++                        log::warn!(
++                            "MTLBinaryArchive load failed ({err:?}); creating empty archive"
++                        );
++                        (
++                            make_empty().map_err(|e| {
++                                log::warn!("MTLBinaryArchive empty creation failed: {e:?}");
++                                crate::PipelineCacheError::Device(crate::DeviceError::Unexpected)
++                            })?,
++                            None,
++                        )
++                    }
++                }
++            } else {
++                (
++                    make_empty().map_err(|e| {
++                        log::warn!("MTLBinaryArchive empty creation failed: {e:?}");
++                        crate::PipelineCacheError::Device(crate::DeviceError::Unexpected)
++                    })?,
++                    None,
++                )
++            };
++            if let Some(label) = desc.label {
++                archive.setLabel(Some(&NSString::from_str(label)));
++            }
++            Ok(super::PipelineCache {
++                archive: Some(archive),
++                backing_file,
++                dirty: core::sync::atomic::AtomicBool::new(false),
++                archive_lock: RwLock::new(()),
++            })
++        })
+     }
++
+     unsafe fn destroy_pipeline_cache(&self, _: super::PipelineCache) {}
+ 
++    unsafe fn pipeline_cache_get_data(&self, cache: &super::PipelineCache) -> Option<Vec<u8>> {
++        autoreleasepool(|_| {
++            let archive = cache.archive.as_ref()?;
++            let _guard = cache.archive_lock.write();
++            if !cache.dirty.load(core::sync::atomic::Ordering::Acquire) {
++                return cache
++                    .backing_file
++                    .as_ref()
++                    .and_then(|f| std::fs::read(&f.path).ok());
++            }
++            let temp = super::TempArchiveFile::new("save");
++            let url = temp.url()?;
++            if let Err(err) = archive.serializeToURL_error(&url) {
++                log::warn!("MTLBinaryArchive serializeToURL failed: {err:?}");
++                return None;
++            }
++            std::fs::read(&temp.path).ok()
++        })
++    }
++
+     unsafe fn create_query_set(
+         &self,
+         desc: &wgt::QuerySetDescriptor<crate::Label>,
+diff --git a/src/metal/mod.rs b/src/metal/mod.rs
+index e227590..0663af0 100644
+--- a/src/metal/mod.rs
++++ b/src/metal/mod.rs
+@@ -47,9 +47,9 @@ use objc2::{
+ use objc2_foundation::ns_string;
+ use objc2_metal::{
+     MTLAccelerationStructure, MTLAccelerationStructureCommandEncoder, MTLArgumentBuffersTier,
+-    MTLBlitCommandEncoder, MTLBuffer, MTLCommandBuffer, MTLCommandBufferStatus, MTLCommandQueue,
+-    MTLComputeCommandEncoder, MTLComputePipelineState, MTLCounterSampleBuffer, MTLCullMode,
+-    MTLDepthClipMode, MTLDepthStencilState, MTLDevice, MTLDrawable, MTLIndexType,
++    MTLBinaryArchive, MTLBlitCommandEncoder, MTLBuffer, MTLCommandBuffer, MTLCommandBufferStatus,
++    MTLCommandQueue, MTLComputeCommandEncoder, MTLComputePipelineState, MTLCounterSampleBuffer,
++    MTLCullMode, MTLDepthClipMode, MTLDepthStencilState, MTLDevice, MTLDrawable, MTLIndexType,
+     MTLLanguageVersion, MTLLibrary, MTLPrimitiveType, MTLReadWriteTextureTier,
+     MTLRenderCommandEncoder, MTLRenderPipelineState, MTLRenderStages, MTLResource,
+     MTLResourceUsage, MTLSamplerState, MTLSharedEvent, MTLSize, MTLTexture, MTLTextureType,
+@@ -1082,6 +1082,19 @@ impl Default for UseResourceInfo {
+     }
+ }
+ 
++#[derive(Debug)]
++struct RenderResourceBatch {
++    uses: MTLResourceUsage,
++    stages: MTLRenderStages,
++    resources: Vec<NonNull<ProtocolObject<dyn MTLResource>>>,
++}
++
++#[derive(Debug)]
++struct ComputeResourceBatch {
++    uses: MTLResourceUsage,
++    resources: Vec<NonNull<ProtocolObject<dyn MTLResource>>>,
++}
++
+ #[derive(Debug, Default)]
+ pub struct BindGroup {
+     counters: MultiStageResourceCounters,
+@@ -1090,7 +1103,12 @@ pub struct BindGroup {
+     textures: Vec<NonNull<ProtocolObject<dyn MTLTexture>>>,
+ 
+     argument_buffers: Vec<Retained<ProtocolObject<dyn MTLBuffer>>>,
+-    resources_to_use: HashMap<NonNull<ProtocolObject<dyn MTLResource>>, UseResourceInfo>,
++    /// Indirect resources pre-grouped by `(uses, stages)` for batched
++    /// `useResources:count:usage:stages:` calls in render passes.
++    render_resource_batches: Vec<RenderResourceBatch>,
++    /// Indirect resources pre-grouped by `uses` for batched
++    /// `useResources:count:usage:` calls in compute passes.
++    compute_resource_batches: Vec<ComputeResourceBatch>,
+ }
+ 
+ impl crate::DynBindGroup for BindGroup {}
+@@ -1382,10 +1400,59 @@ unsafe impl Send for CommandBuffer {}
+ unsafe impl Sync for CommandBuffer {}
+ 
+ #[derive(Debug)]
+-pub struct PipelineCache;
++pub(super) struct TempArchiveFile {
++    path: std::path::PathBuf,
++}
++
++impl TempArchiveFile {
++    pub(super) fn new(tag: &str) -> Self {
++        static SEQ: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
++        let id = SEQ.fetch_add(1, core::sync::atomic::Ordering::Relaxed);
++        let pid = std::process::id();
++        let path = std::env::temp_dir().join(format!("wgpu-mtl-archive-{tag}-{pid}-{id}.bin"));
++        Self { path }
++    }
++
++    pub(super) fn url(&self) -> Option<Retained<objc2_foundation::NSURL>> {
++        let s = self.path.to_str()?;
++        Some(objc2_foundation::NSURL::fileURLWithPath(
++            &objc2_foundation::NSString::from_str(s),
++        ))
++    }
++}
++
++impl Drop for TempArchiveFile {
++    fn drop(&mut self) {
++        let _ = std::fs::remove_file(&self.path);
++    }
++}
++
++#[derive(Debug)]
++pub struct PipelineCache {
++    /// Underlying Metal binary archive, or `None` when binary archives are
++    /// unavailable on the OS version.
++    archive: Option<Retained<ProtocolObject<dyn MTLBinaryArchive>>>,
++    /// Temporary file passed to `MTLBinaryArchiveDescriptor::setUrl` when
++    /// loading initial cache data. Must stay alive for the lifetime of
++    /// `archive` because `MTLBinaryArchive::serializeToURL` references the
++    /// backing URL when serializing an unmodified or incrementally updated
++    /// archive.
++    backing_file: Option<TempArchiveFile>,
++    /// Whether any new pipeline functions were added to `archive` since it was
++    /// created or loaded.
++    dirty: core::sync::atomic::AtomicBool,
++    /// Synchronizes archive lookups (`FailOnBinaryArchiveMiss`, read lock)
++    /// against mutations (`add*FunctionsWithDescriptor:error:` and
++    /// `serializeToURL:error:`, write lock) across concurrent pipeline
++    /// creation threads.
++    archive_lock: RwLock<()>,
++}
+ 
+ impl crate::DynPipelineCache for PipelineCache {}
+ 
++unsafe impl Send for PipelineCache {}
++unsafe impl Sync for PipelineCache {}
++
+ #[derive(Debug)]
+ pub struct AccelerationStructure {
+     raw: Retained<ProtocolObject<dyn MTLAccelerationStructure>>,

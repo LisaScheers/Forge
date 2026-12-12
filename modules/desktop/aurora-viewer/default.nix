@@ -3,7 +3,152 @@
   inputs,
   lib,
   ...
-}: {
+}: let
+  # Apple M5 Pro (Vega: 3456x2112 Retina @ 120 Hz ProMotion, 37.44 GB GPU
+  # working set, Metal via wgpu) graphics and performance overrides layered
+  # over the exported settings dumps.
+  m5Common = {
+    # Match upstream 2b41d6f6 (SETTINGS_VERSION = 52) so activation does not
+    # downgrade the live file back to v28 and re-trigger v29-v52 migrations
+    # (which would overwrite blend_order, render_scale_auto, and camera limits).
+    settings_version = 52;
+    bar_scale = 1.0;
+
+    # Apple MetalFX Temporal Scaler (antialiasing = 7 + metalfx = true) is ~3x
+    # faster than WGSL FSR 3.1 on Apple Silicon and stays crisp at Retina
+    # without CAS (sharpen = 0.0 saves 0.65 ms/f at 3456x2112).
+    antialiasing = 7;
+    metalfx = true;
+    metalfx_reactive = false;
+    dlss = false;
+    sharpen = 0.0;
+    specular_aa = true;
+    hdr_emissive = true;
+
+    # Inactive while MetalFX (antialiasing = 7) sets the internal resolution;
+    # keeps 1x logical Retina (50%) as a clean fallback if AA is switched.
+    render_scale_auto = false;
+    render_scale_percent = 50;
+
+    # Metal lacks SHADER_EARLY_DEPTH_TEST, so exact OIT cannot run; keep
+    # standard sorted blending explicitly instead of stochastic OIT.
+    blend_order = 0;
+
+    # Hardware ray-traced 512 m sun shadows (plus colored glass and translucent
+    # hair/cloth RT sun shadows) with sharp single-ray output (rt_sun_softness =
+    # 0.0) so rt_shadows.wgsl writes directly to the final mask and skips the
+    # temporal reuse/SVGF denoise/filter passes (-4.0 ms/f on M5 Pro). Keep RT
+    # local lights, indirect, and reflections off on Metal (upstream notes Metal
+    # RT indirect/reflections are not ready yet).
+    ray_tracing = {
+      enabled = true;
+      lights = false;
+      indirect = false;
+      reflections = false;
+    };
+    rt_sun_softness = 0.0;
+    rt_quality = 0;
+    mirrors = 0;
+    ssr = false;
+    normal_precision = 0;
+    projector_shadows = false;
+    soft_shadows = false;
+    bloom = false;
+    screen_indirect_light = false;
+    volumetric_clouds = false;
+    sun_rays = false;
+    water_effects.enabled = false;
+
+    # Scene, culling, and streaming tuned for unified memory and NVMe SSD.
+    occlusion_culling = true;
+    lod_factor = 2.0;
+    tree_lod_factor = 0.5;
+    smooth_lod = true;
+    object_fade = true;
+    lod_repair = false;
+    lod_lighten = false;
+    avatar_cache = true;
+    probe_range = 128.0;
+
+    # Keep manual texture budget: on macOS vram::heap_sizes_mb returns None, so
+    # auto_texture_budget falls back to 2048 MB despite the 37.44 GB working set.
+    texture_budget_auto = false;
+    texture_budget_mb = 10000;
+    max_texture_resolution = 2048;
+    anisotropy = 8;
+    cache_size_mb = 20480;
+    bandwidth_kbps = 4000;
+    download_connections = "Automatic";
+
+    # On Metal, vsync = false selects PresentMode::Immediate (displaySyncEnabled
+    # = false), avoiding FIFO 60->30 FPS cliffs while WindowServer still prevents
+    # tearing.
+    vsync = false;
+    fps_cap = true;
+    background_fps_cap = true;
+    background_fps_limit = 15;
+    background_gpu_pause = true;
+  };
+
+  # Live grid profile: target 60+ FPS in dense 20k+ object regions on Retina.
+  m5Live = lib.recursiveUpdate m5Common {
+    # MetalFX Balanced (1.7x -> ~2033x1242 internal -> 3456x2112 output):
+    # 38% more shaded pixels than 50% logical scale, 65% fewer than native 2x.
+    fsr_quality = 2;
+
+    # Hardware ray-traced 512 m sun shadows (ray_tracing.enabled = true,
+    # rt_sun_softness = 0.0) with lightweight 1024 px fallback CSM for probes
+    # and deep blended layers (shadow_quality = 1). Faster on M5 Pro than
+    # 2048 px CSM + contact shadows, with pixel-accurate contact occlusion so
+    # screen-space contact shadows stay off (-2.3 ms/f). Half-res GTAO Low adds
+    # ambient contact depth.
+    shadows = true;
+    shadow_quality = 1;
+    contact_shadows = false;
+    ssao = 1;
+    ao_method = 1;
+    gtao_quality = 0;
+    water_reflections = 0;
+    reflection_probes = 2;
+    probe_count = 32;
+
+    # Cap non-friend avatar complexity (was unlimited) and crowd draw cost while
+    # keeping complexity_mode = 1 ("Except friends") from settings.json.
+    draw_distance = 128.0;
+    draw_distance_stepping = true;
+    max_avatars = 12;
+    max_complexity = 300000;
+    max_particles = 2048;
+
+    # Match Vega's 120 Hz ProMotion ceiling and enable 60 FPS autotune safety
+    # net (only trims distant non-friend avatars / draw distance when FPS dips).
+    fps_limit = 120;
+    autotune = {
+      target_fps = 60;
+      continuous = true;
+      keep_continuous = true;
+      strategy = "AvatarsAndScene";
+      by_distance = false;
+      impostor_distance = 64.0;
+      min_draw_distance = 64.0;
+    };
+  };
+
+  # Offline demo profile: hardware RT sun shadows with MetalFX Quality
+  # (~67% internal scale) and deterministic uncapped benchmarking.
+  m5Demo = lib.recursiveUpdate m5Common {
+    fsr_quality = 1;
+    shadows = true;
+    shadow_quality = 1;
+    contact_shadows = false;
+    fps_limit = 500;
+    autotune = {
+      target_fps = 60;
+      continuous = false;
+      keep_continuous = false;
+    };
+  };
+in {
   overlays.aurora-viewer = final: _prev: {
     aurora-viewer = final.callPackage ../../../packages/aurora-viewer/package.nix {source = inputs.aurora-viewer;};
   };
@@ -19,9 +164,12 @@
   };
   home.lisa-vega.imports = [config.home.aurora-viewer];
 
-  # Exported from Aurora's settings UI; the viewer may rewrite these files.
+  # Exported from Aurora's settings UI with Vega M5 Pro performance overrides;
+  # the viewer may rewrite these files.
   home.lisa-vega.forge.mutablePreferences = {
-    "Library/Application Support/org.Aurora.AuroraViewer/settings.json".settings = lib.importJSON ./settings.json;
-    "Library/Application Support/org.Aurora.AuroraViewer/demo/settings.json".settings = lib.importJSON ./demo-settings.json;
+    "Library/Application Support/org.Aurora.AuroraViewer/settings.json".settings =
+      lib.recursiveUpdate (lib.importJSON ./settings.json) m5Live;
+    "Library/Application Support/org.Aurora.AuroraViewer/demo/settings.json".settings =
+      lib.recursiveUpdate (lib.importJSON ./demo-settings.json) m5Demo;
   };
 }

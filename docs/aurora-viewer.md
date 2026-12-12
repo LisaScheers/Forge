@@ -105,70 +105,117 @@ python3 "$(nix build --no-link --print-out-paths path:.#aurora-control)/lib/auro
 
 ## Port and package
 
-The source follows upstream's newest release tag through the frozen
-`aurora-viewer` tack pin; `just update aurora-viewer` moves it, and the package
-takes its version from the lock. Tack applies the source patches in
-`.tack/patches/aurora-viewer/` to the pin, so an update stops on a patch that no
-longer applies. The wgpu-hal patch stays in the package: it patches a vendored
-crate, not the pinned source. Upstream includes the macOS browser integration, media-pack
-selection, binding-array page-limit fixes, world render scaling, and masked-pixel
-rejection. The former blended-alpha early-rejection patch was dropped at 0.9.13:
-Medium and higher presets now draw blended faces in exact order through
-`fs_blend_once`, which that patch never covered. In the remaining `fs_blend`
-pass, upstream now shades legacy materials before rejecting empty texels so
-they can still glare. Its measured gain was also within noise (below).
+The source is currently pinned to upstream `main` (`2b41d6f6`, past `v0.9.14`)
+through the `aurora-viewer` tack pin; the package takes its revision and date
+from `.tack/pins.lock.json` via `packages/tack-pin.nix`. Tack applies the
+source patches in `.tack/patches/aurora-viewer/` to the pin, so an update stops
+on a patch that no longer applies. The three `wgpu` patches stay in the
+package: they patch vendored `Aurora-Viewer/wgpu` crates, not the pinned viewer
+source.
 
-Unpatched releases since 0.9.13 open to a black world on M3 and later
-([Aurora-Viewer#4785](https://github.com/Aurora-Viewer/Aurora-Viewer/issues/4785)).
-Apple's Metal compiler aborts with `LLVM ERROR: Failed to encode.` on the
-terrain fragment shaders (`fs_terrain`, `fs_terrain_pbr` and their G-buffer
-variants), and the crashed compiler service takes every pipeline compiling
-alongside them down too. The trigger arrived with upstream `c32edd26` and is
-not one construct: deleting code does not avoid it, but keeping any of several
-functions as a real call does. Two local patches do that for the debug views,
-which only run when Preferences › Debug picks one:
+Upstream `main` past `v0.9.14` includes the macOS browser integration,
+media-pack selection, binding-array page-limit fixes, world render scaling,
+masked-pixel rejection, lean folded scene shaders on M4/M5 (`#5549`, `#6256`,
+which also fix the Apple Metal compiler encode failure `#4785` and supersede
+the former `metal-outlined-debug-view.patch`, `wgpu-hal-outlined-functions.patch`,
+and `metal-shader-cost.patch`), Apple MetalFX Temporal Scaler (`#5856`, `#5988`),
+2× faster FSR and display upscaling on M5 (`#6140`, `#6141`), 4K ray-traced GI /
+lights / shadows optimizations (`#5689`, `#6293`), the pass-by-pass Metal GPU
+timer (`#5532`), and macOS Resource Monitor CPU/memory/thread metrics (`#5535`).
+The former `journal-texture-staging.patch` was dropped at `0.9.14`, and
+`metal-outlined-debug-view.patch`, `wgpu-hal-outlined-functions.patch`, and
+`metal-shader-cost.patch` were dropped with this `main` pin.
 
-- `metal-outlined-debug-view.patch` moves the views into `debug_view_outlined`,
-  called only when a view is chosen.
-- `wgpu-hal-outlined-functions.patch`, applied to the vendored wgpu-hal, marks
-  every generated MSL function named `*_outlined` `noinline`.
+Two tack patches remain on the viewer source:
 
-Apple's offline compiler (Metal toolchain 27.2, `applegpu-nt`) reproduces the
-failure for G15 to G17 (M3 to M5) and accepts all 135 scene pipelines with the
-patches; M1 and M2 (G13, G14) were never affected. Remove both patches once
-upstream compiles on Metal without them.
+- `control.patch` adds the local control bridge described above.
+- `m5-hardware-perf.patch` tunes CPU scheduling, staging memory, TBDR
+  attachments, rendering passes, and shaders for Apple Silicon (local
+  Aurora-Viewer branch `perf/m5-hardware-perf`, not yet submitted upstream;
+  remove once upstream includes it). It sets `QOS_CLASS_USER_INTERACTIVE` on
+  frame and encoder-finisher threads and `QOS_CLASS_UTILITY` on background
+  decode pools, caps frame-parallel helpers to free performance cores
+  (`hw.perflevel0.physicalcpu - 2`), sizes the staging pool for unified-memory
+  Macs (`8 × 32 MB` at ≥8 GB GPU working set, `2 × 32 MB` at 4–8 GB) so 2048²
+  mip chains stage off the main thread, marks single-pass cleared-and-discarded
+  targets `TRANSIENT_ATTACHMENT` so Metal keeps them `MTLStorageMode::Memoryless`,
+  adds bit-exact AArch64 NEON paths for box mipmaps and BC7 validation, requests
+  `Features::SUBGROUP` for single-barrier 256-workgroup parallel auto-exposure
+  and ocean FFT radix-2 reductions, packs `cs_blend_irradiance` into 64-wide
+  workgroups for 100% simdgroup occupancy, replaces small dynamically indexed
+  `var` local arrays in `common.wgsl`, `post.wgsl`, `taa.wgsl`,
+  `contact_shadows.wgsl`, `rt_gi.wgsl`, and `rt_lights.wgsl` with scalar locals
+  so Apple GPUs do not spill to thread-private memory, folds sorted blend
+  pipelines and prunes solid-only/studio/RT-CSM paths in folded scene shaders,
+  skips unused display-depth and MetalFX/DLSS alpha upscaling passes, lowers
+  steady-state probe refresh from 60 to 12 faces/s, throttles idle hover-pick
+  readbacks, eliminates the post sRGB roundtrip, fast-paths sharp RT sun
+  shadows (`cs_trace_sharp`, skipping temporal reuse/SVGF denoise/filter when
+  `rt_sun_softness == 0` and `ray_tracing.lights` is off), specializes sun-only
+  RT reuse without local-light ReSTIR registers, and removes redundant `hit_of`
+  and `surface_at` work from RT shadow/glass candidates.
 
-A third local patch, `control.patch`, adds the control bridge described above.
+Three package patches (`wgpu-hal-metal-perf.patch`, `wgpu-core-metal-perf.patch`,
+and `wgpu-metal-perf.patch`, from local `Aurora-Viewer/wgpu` branch
+`perf/metal-apple-silicon`, not yet submitted upstream) patch the vendored
+`Aurora-Viewer/wgpu` crates on macOS:
 
-The former `journal-texture-staging.patch` was dropped at 0.9.14: upstream
-now stages the frame journal's texture writes itself.
+- Batch bindless `useResources:count:usage:stages:` and
+  `MTLResidencySet::addAllocations:count:` calls instead of per-texture ObjC
+  message sends.
+- Implement `Features::PIPELINE_CACHE` on Metal via `MTLBinaryArchive` with
+  `RwLock` lookup/mutation synchronization and retained backing file (plus
+  `wgpu::util::pipeline_cache_key` support for `Backend::Metal`) so Aurora's
+  disk pipeline cache works on macOS.
 
-A fourth, `metal-shader-cost.patch`, lightens the object shaders on Apple GPUs.
-A GPU capture of a busy region on the M5 Pro put the object fragment shaders at
-76% of the GPU time, each using all 126 registers and spilling 830–910 bytes.
-The patch works out the sky's reflection and the GTAO specular occlusion only
-where they are used, lights legacy faces through one copy of `legacy_light`
-instead of two, and builds the water, mirror and probe reflections from a
-module of their own in which `in_reflection_pass` holds, which folds the main
-view's screen-space terms out of them. Built as this package builds the viewer
-(the outlined debug views, the patched wgpu-hal) and measured in the offline
-demo with three alternated runs each, the GPU time per frame fell 4–7%, scene a
-12–14%, the water reflection 31–38%, and the probe captures 31–34%, with the
-same image; every pipeline compiles on the M5 Pro. The patch is a local
-Aurora-Viewer branch (`perf/metal-shader-cost`) that has not been submitted
-upstream. Remove it once upstream includes the change.
+Preferences › Graphics › Smoothness includes a 50–100% 3D render scale, and
+Preferences › Graphics › Anti-aliasing includes Apple MetalFX temporal
+upscaling on macOS. The interface and HUDs stay at native resolution, and saved
+photos bypass scaling. `AURORA_RENDER_SCALE` and `AURORA_TEXTURE_BUDGET_MB`
+allow isolated comparisons.
 
-Preferences › Graphics › Smoothness includes a 50–100% 3D render scale.
-The interface and HUDs stay at native resolution, and saved photos bypass scaling.
-`AURORA_RENDER_SCALE` and `AURORA_TEXTURE_BUDGET_MB` allow isolated comparisons.
+Vega's `mutablePreferences` ([`modules/desktop/aurora-viewer/default.nix`](../modules/desktop/aurora-viewer/default.nix))
+layers M5 Pro performance overrides onto the exported `settings.json` and
+`demo-settings.json` dumps: Apple MetalFX temporal upscaling (Balanced 1.7× for
+live, Quality 1.5× for demo) with `sharpen = 0.0` (avoiding the 0.65 ms/f Retina
+CAS pass), hardware ray-traced 512 m sun shadows (`ray_tracing.enabled = true`,
+`rt_sun_softness = 0.0`, `rt_quality = 0`, `shadows = true`, `shadow_quality =
+1`, `contact_shadows = false`), standard sorted blending (`blend_order = 0`),
+half-res GTAO Low (`gtao_quality = 0`), RT local lights/indirect/reflections
+and SSR/mirrors/planar reflections off, explicit 10 GB manual texture budget
+(avoiding macOS's 2 GB `auto_texture_budget` fallback), 20 GB disk cache,
+`vsync = false` (`PresentMode::Immediate`), 120 FPS ProMotion cap, 300k
+non-friend avatar complexity cap (`max_avatars = 12`, keeping friends
+unthrottled), and continuous 60 FPS autotune (`min_draw_distance = 64 m`) on
+the live profile.
 
-The package builds upstream's release profile with fat LTO and one codegen unit
-in place of thin LTO and 16; the tests run in the dev profile. It identifies itself
-as the release tag plus the commit, for example `0.9.14+macos.eed10a21`. The app bundle includes an icon and microphone usage
-description. Earlier performance measurements below describe the October build;
-they have not been repeated for this source revision.
+The package builds upstream's release profile with fat LTO and 16 codegen units
+in place of thin LTO; the tests run in the dev profile. It identifies itself
+as the pin's version plus the commit, for example
+`0.9.14-unstable-2026-12-11+macos.2b41d6f6`. The app bundle includes an icon
+and microphone usage description. Earlier performance measurements below
+describe the October build; they have not been repeated for this source revision.
 
 ## Measured on Apple M5 Pro
+
+On the `2b41d6f6` + `m5-hardware-perf` + `wgpu-metal-perf` build (3456×2104
+Retina output, MetalFX Balanced 2032×1237 internal, half-res GTAO Low, 32
+probes, 20-avatar offline demo, Metal System Trace after shader folding):
+
+- **Shadows off, `sharpen = 0.0`**: 119.7 FPS (`6.28 ms/f` Aurora GPU busy,
+  3.2 spill events/f up to 144 B); `sharpen = 0.25` adds `0.65 ms/f` in `post`.
+- **Hardware RT 512 m sharp sun shadows (`ray_tracing.enabled = true`,
+  `rt_sun_softness = 0.0`, `shadow_quality = 1`, `contact_shadows = false`)**:
+  100.9 FPS (`8.38 ms/f` Aurora GPU busy; up from 66.3 FPS / `12.66 ms/f`
+  before the sharp-sun direct fast path and `cs_trace_sharp`).
+- **2048 px CSM + contact shadows (`shadow_quality = 2`, `contact_shadows =
+  true`)**: 100.1 FPS (`8.73 ms/f` Aurora GPU busy, zero contact-shadow spills).
+- **Hardware RT 512 m soft sun shadows (`rt_sun_softness = 0.5`,
+  `lights = false`)**: 67.3 FPS (`12.42 ms/f` Aurora GPU busy).
+- **Hardware RT sun + local lights (`lights = true`)**: 42.7 FPS
+  (`22.23 ms/f` Aurora GPU busy).
+
+Earlier October measurements below remain for historical context:
 
 The packaged offline High demo at 3456×2112 output reached median 35.7 FPS at
 100% world scale, 73.8 FPS at 67%, and 114.2 FPS at 50%. Each run completed

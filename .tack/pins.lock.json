@@ -5,7 +5,7 @@
     "antigravity-cli": "github:selfhost-it/antigravity-cli-nix",
     "asahi-installer": "github:AsahiLinux/asahi-installer?rev=e93743d52178b3e26e428fa05174ef549abf30cb",
     "asterion-m1n1": "github:omacom/m1n1?rev=ba130ffbeeadaa35215ed88b07ebcee3199d0be7",
-    "aurora-viewer": "github:Aurora-Viewer/Aurora-Viewer",
+    "aurora-viewer": "github:Aurora-Viewer/Aurora-Viewer?rev=2b41d6f6cbf90891a2880b59f11de9b55d7c0680",
     "authentik-nix": "github:nix-community/authentik-nix",
     "brotli": "github:google/brotli",
     "catppuccin": "github:catppuccin/nix",
@@ -102,39 +102,27 @@
     "type": "github",
     "owner": "Aurora-Viewer",
     "repo": "Aurora-Viewer",
-    "rev": "eed10a2105f72eb22969f02b092923ddfc8bfc6a",
-    "narHash": "sha256-kwudujk7YKXLeq6mJi+RF3qNpHE2ZBCE1GdcvDvBpXU=",
-    "lastModified": 1795986868,
-    "archive": {
-      "hash": "sha256-9lOsNFSVPSqkqxmA7jzeKY920FbwUrNLi3SBKxd6yFU=",
-      "outHash": "sha256-GosyA0CLZW2eGAwTaXaw04/G1RG5jG1dkWNSbKzlNbA="
-    },
-    "public": true,
+    "rev": "2b41d6f6cbf90891a2880b59f11de9b55d7c0680",
+    "narHash": "sha256-Src+bwvohJVac4dcgHDtWN0RjmIsmOuajHPw6rufD3M=",
+    "lastModified": 1797021103,
     "patched": {
-      "path": "/nix/store/v7pbq2hhz09p188p8al1xk9ing95jh38-source",
-      "narHash": "sha256-yTvBvR5Nuxps8koblUB5/meTf7hQmE+1g7Fp9bOW2oM=",
-      "lastModified": 1795986868,
+      "path": "/nix/store/9qchsrhzrg85sq10ppfdy26bk241i183-source",
+      "narHash": "sha256-5YtPvEI63+F0REQg5mBiE9gUfBGNurJs8PPwVn30paE=",
+      "lastModified": 1797021103,
       "patches": [
-        {
-          "source": "patches/aurora-viewer/metal-outlined-debug-view.patch",
-          "file": "patches/aurora-viewer/metal-outlined-debug-view.patch",
-          "sha256": "9cf292cb0946360c9e59470187c09baa6bb49426698671c1d29199f78c277e41"
-        },
         {
           "source": "patches/aurora-viewer/control.patch",
           "file": "patches/aurora-viewer/control.patch",
           "sha256": "74c83e8b138f157b8ae53b6b3bf25af63d5c4d27b7e1ef5b178c76a0e78aca40"
         },
         {
-          "source": "patches/aurora-viewer/metal-shader-cost.patch",
-          "file": "patches/aurora-viewer/metal-shader-cost.patch",
-          "sha256": "fe40db99f10c373560555c765764577ab76b8e729869b5875a9383954184ce2f"
+          "source": "patches/aurora-viewer/m5-hardware-perf.patch",
+          "file": "patches/aurora-viewer/m5-hardware-perf.patch",
+          "sha256": "7d296a0dc8f4e1755c0cd237c8b98f9d80b0424ab7e79c2d8772b20f0a2c1d79"
         }
       ],
-      "diff": "8e2c0748c57b1c820d74f31076a01fe2bb564b032157ab8fa96c3a359042a04b"
-    },
-    "tag": "v0.9.14",
-    "version": "0.9.14"
+      "diff": "c69c5895e84f14dda79b1aee387d58975d51723097feafb1af02d67b1775f1ab"
+    }
   },
   "authentik-nix": {
     "type": "github",

@@ -314,9 +314,11 @@ On Asterion, this runs `sudo nixos-rebuild switch` using this checkout in the
 current terminal. Reboot after kernel, GPU driver, Mesa or boot firmware changes;
 see the [Asterion guide](docs/asterion.md).
 
-On Vega, this opens Apple Terminal and switches Vega using this checkout. Enter your sudo
-password or use Touch ID there. The command in Zed returns when Terminal opens;
-the activation result appears in Terminal. No prior rebuild is needed to use it.
+On Vega, this builds Vega from this checkout in the current terminal, so build
+errors appear there. After a successful build it opens Apple Terminal to activate.
+Enter your sudo password or use Touch ID there. The command in Zed returns when
+Terminal opens. The Terminal window stays open as a shell afterwards, so the
+activation result and any errors remain visible.
 
 If prompted, enable **Terminal** in **System Settings → Privacy & Security →
 App Management**, then rerun `just switch`. Nix-built Zed Nightly can change its

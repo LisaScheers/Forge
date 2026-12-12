@@ -181,20 +181,20 @@ url = "github:AsahiLinux/asahi-installer?rev=e93743d52178b3e26e428fa05174ef549ab
 [inputs.sources.asterion-m1n1]
 url = "github:omacom/m1n1?rev=ba130ffbeeadaa35215ed88b07ebcee3199d0be7"
 
-# macOS's Metal compiler fails to encode the fully inlined terrain shaders on
-# M3 and later (Aurora-Viewer#4785): a black world. metal-outlined-debug-view
-# keeps the debug views in a function, which the package's wgpu-hal patch
-# leaves as a call. control adds the local control bridge behind
-# AURORA_CONTROL_DIR, and metal-shader-cost lightens the object shaders on
-# Apple GPUs (docs/aurora-viewer.md).
+# Pinned to upstream main past v0.9.14 for Apple Silicon Metal fixes: lean folded
+# scene shaders on M4/M5 (#5549, #6256), Apple MetalFX Temporal Scaler (#5856,
+# #5988), 2x faster FSR/display upscale (#6140, #6141), 4K RT GI/lights/shadows
+# fixes (#5689, #6293), pass-by-pass Metal GPU timer (#5532) and macOS Resource
+# Monitor (#5535). control adds the local control bridge behind
+# AURORA_CONTROL_DIR, and m5-hardware-perf adds Apple Silicon QoS/P-core
+# scheduling, unified-memory staging, memoryless attachments, NEON mip/BC7
+# paths, subgroup/simdgroup compute tuning and scalar-local shader fixes
+# (docs/aurora-viewer.md).
 [inputs.sources.aurora-viewer]
-url = "github:Aurora-Viewer/Aurora-Viewer"
-tag = "v{version}"
-frozen = true
+url = "github:Aurora-Viewer/Aurora-Viewer?rev=2b41d6f6cbf90891a2880b59f11de9b55d7c0680"
 patches = [
-  "patches/aurora-viewer/metal-outlined-debug-view.patch",
   "patches/aurora-viewer/control.patch",
-  "patches/aurora-viewer/metal-shader-cost.patch",
+  "patches/aurora-viewer/m5-hardware-perf.patch",
 ]
 
 [inputs.sources.brotli]

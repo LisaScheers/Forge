@@ -10,9 +10,12 @@
   apple-sdk_15,
 }: let
   pin = import ../tack-pin.nix "aurora-viewer";
-  inherit (pin) version;
+  version = pin.version or "0.9.14-unstable-${pin.date}";
   # Upstream's release builds report the tag; this build adds the commit.
-  versionTag = "${pin.tag}+macos.${builtins.substring 0 8 pin.rev}";
+  versionTag =
+    if pin ? tag
+    then "${pin.tag}+macos.${builtins.substring 0 8 pin.rev}"
+    else "v0.9.14-unstable-${pin.date}+macos.${builtins.substring 0 8 pin.rev}";
 in
   rustPlatform.buildRustPackage {
     pname = "aurora-viewer";
@@ -20,13 +23,16 @@ in
 
     src = source;
 
-    cargoHash = "sha256-KwAZtg7czh1kVS11tYrwDxN8B8vYc29u4ScOjVQxkTA=";
+    cargoHash = "sha256-uIxTjRhda0anbldR0XneoqaaqQ77CgwqCrieiLhyKxY=";
 
-    # The source patches are tack patches on the aurora-viewer pin. This one
-    # patches the vendored wgpu-hal so it leaves the debug views that
-    # metal-outlined-debug-view.patch moves into a function as a call.
+    # The source patches are tack patches on the aurora-viewer pin. These
+    # patch the vendored Aurora-Viewer/wgpu crates to batch bindless Metal
+    # useResources/MTLResidencySet calls and implement PIPELINE_CACHE via
+    # MTLBinaryArchive so Aurora's disk pipeline cache works on macOS.
     prePatch = ''
-      patch -d "$(echo "$cargoDepsCopy"/source-git-0/wgpu-hal-*)" -p1 < ${./wgpu-hal-outlined-functions.patch}
+      patch -d "$(echo "$cargoDepsCopy"/source-git-0/wgpu-hal-[0-9]*)" -p1 < ${./wgpu-hal-metal-perf.patch}
+      patch -d "$(echo "$cargoDepsCopy"/source-git-0/wgpu-core-[0-9]*)" -p1 < ${./wgpu-core-metal-perf.patch}
+      patch -d "$(echo "$cargoDepsCopy"/source-git-0/wgpu-[0-9]*)" -p1 < ${./wgpu-metal-perf.patch}
     '';
 
     nativeBuildInputs = [cmake pkg-config (python3.withPackages (ps: [ps.pillow]))];

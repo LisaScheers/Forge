@@ -71,13 +71,15 @@ features profile class="nixos":
 dev:
     nix develop --no-pure-eval
 
-# Switch the local host: Vega in Apple Terminal, Asterion in this terminal.
+# Switch the local host: Vega builds here and applies in Apple Terminal; Asterion runs here.
 [group('system')]
 switch:
     #!/usr/bin/env bash
     set -euo pipefail
     case "$(uname -s):$(hostname -s)" in
       Darwin:vega)
+        # Build here so failures show in this terminal; Apple Terminal then only activates.
+        nix build --no-link "{{ justfile_directory() }}#darwinConfigurations.vega.system"
         open -b com.apple.Terminal "{{ justfile_directory() }}/scripts/switch-vega.command"
         ;;
       Linux:asterion)

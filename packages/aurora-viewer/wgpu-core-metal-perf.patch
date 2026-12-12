@@ -1,0 +1,59 @@
+diff --git a/src/pipeline_cache.rs b/src/pipeline_cache.rs
+index 77e1f11..0bd46f3 100644
+--- a/src/pipeline_cache.rs
++++ b/src/pipeline_cache.rs
+@@ -233,6 +233,25 @@ fn adapter_key(adapter: &AdapterInfo) -> Result<[u8; 15], PipelineCacheValidatio
+             ];
+             Ok(adapter)
+         }
++        wgt::Backend::Metal => {
++            // Metal adapters leave vendor/device at 0 and identify the GPU by name.
++            // Derive a deterministic 15-byte fingerprint from the adapter name.
++            fn fnv64(seed: u64, bytes: &[u8]) -> u64 {
++                let mut h = seed;
++                for &b in bytes {
++                    h ^= u64::from(b);
++                    h = h.wrapping_mul(0x100000001b3);
++                }
++                h
++            }
++            let name = adapter.name.as_bytes();
++            let a = fnv64(0xcbf29ce484222325, name).to_le_bytes();
++            let b = fnv64(0xaf63dc4c8601ec8c, name).to_le_bytes();
++            Ok([
++                a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], b[0], b[1], b[2], b[3], b[4], b[5],
++                b[6],
++            ])
++        }
+         _ => Err(PipelineCacheValidationError::Unsupported),
+     }
+ }
+@@ -539,4 +558,28 @@ mod tests {
+         let validation_result = super::validate_pipeline_cache(&cache, &ADAPTER, VALIDATION_KEY);
+         assert_eq!(validation_result, Err(E::Corrupted));
+     }
++
++    #[test]
++    fn metal_adapter_key_round_trip() {
++        let m5 = AdapterInfo {
++            name: String::from("Apple M5 Pro"),
++            ..AdapterInfo::new(wgt::DeviceType::IntegratedGpu, wgt::Backend::Metal)
++        };
++        let other = AdapterInfo {
++            name: String::from("Apple M4 Max"),
++            ..m5.clone()
++        };
++        let payload = b"metal-binary-archive-bytes";
++        let mut blob = alloc::vec![0u8; HEADER_LENGTH + payload.len()];
++        super::add_cache_header(&mut blob[..HEADER_LENGTH], payload, &m5, VALIDATION_KEY);
++        blob[HEADER_LENGTH..].copy_from_slice(payload);
++        assert_eq!(
++            super::validate_pipeline_cache(&blob, &m5, VALIDATION_KEY),
++            Ok(payload.as_slice())
++        );
++        assert_eq!(
++            super::validate_pipeline_cache(&blob, &other, VALIDATION_KEY),
++            Err(E::DeviceMismatch)
++        );
++    }
+ }
