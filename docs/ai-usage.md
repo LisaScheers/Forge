@@ -7,9 +7,10 @@ Vega's final system-generation switch. Asterion is excluded for now.
 ## What is captured
 
 The gateway captures full transcripts of the traffic sent through it: since the
-Codex capture pipeline was removed on 2026-11-20 (commit `fbf67bc`), that is
-Antigravity CLI and Cognee. Claude Code and Codex sign in to their providers
-directly, and send usage telemetry instead, with no prompt or response text:
+Codex capture pipeline was removed on 2026-11-20 (commit `fbf67bc`) and
+Antigravity CLI moved to direct Google OAuth, that is Cognee. Claude Code, Codex
+and Antigravity CLI sign in to their providers directly; Claude Code and Codex
+send usage telemetry instead, with no prompt or response text:
 Claude Code's token, cost and session metrics and events, and Codex's events,
 which carry each response's token counts, model and latency.
 No shell-wide variable sends any client to the gateway; each client sets its own
@@ -17,7 +18,7 @@ route.
 
 | Client | Route | Full transcripts | Usage in ClickHouse |
 | --- | --- | --- | --- |
-| Antigravity CLI on Vega | Gateway, through its `agy` wrapper | ClickHouse and the archive | `ai_usage` token views |
+| Antigravity CLI on Vega | Google, direct (OAuth) | Local files only | None; `agy usage` / CodexBar |
 | Cognee on Nook | Gateway, through `ai-proxy-cognee-env` | ClickHouse and the archive | `ai_usage` token views |
 | Claude Code, including T3's Claude driver | Anthropic, direct | Local session files in `~/.claude/projects` only | `otel` metrics and events |
 | Codex CLI, desktop app and T3's Codex driver | OpenAI, built-in `openai` provider | Local session files in `~/.codex/sessions` only | `otel` events |
@@ -37,9 +38,8 @@ upstream, and 2 when the gateway is unreachable or refuses the key. Add
 its upstream fails.
 
 Last verified against the configuration on 2026-11-23. To capture another client,
-route it through the gateway in `modules/services/ai-proxy/clients.nix` with a
-wrapper like Antigravity's, then confirm a real request's transcript and usage in
-ClickHouse.
+route it through the gateway in `modules/services/ai-proxy/clients.nix`, then
+confirm a real request's transcript and usage in ClickHouse.
 
 The API endpoint is `https://cliproxy.local.bylisa.dev`. Managed machines map it to
 Nook's stable Tailscale address, `100.106.233.104`. Tailscale uses a direct LAN path
@@ -244,22 +244,17 @@ boundaries, partial usage, and preservation of refreshed OAuth credentials.
 Activate Nook before any client change. Verify `cli-proxy-api-plus`,
 `clickhouse`, `ai-usage-schema` and the `ai-usage-ingest.timer`, trusted TLS,
 rejection of missing API keys, and a real request's transcript and usage in
-ClickHouse before switching clients. `ai-gateway-probe` on Vega checks that the
-gateway lists every model its clients send; `ai-gateway-probe --infer` also asks
-each one for a single token, since a listed model can still fail upstream. Restart Antigravity after changing
-provider configuration; it and Cognee fail when the gateway is unavailable
+ClickHouse before switching clients. `ai-gateway-probe` on Vega checks that the gateway lists the configured models;
+`ai-gateway-probe --infer` also asks each one for a single token, since a listed
+model can still fail upstream. Cognee fails when the gateway is unavailable
 rather than falling back to a direct route.
 
 Codex, T3's Codex driver and Nook's `codex` account use Codex's built-in
-`openai` provider (`model_provider = "openai"`), not the gateway. Cognee uses
-its OpenRouter model through the gateway, with a private generated client
-environment file written by `ai-proxy-cognee-env` ([Cognee](cognee.md#models)).
-
-Antigravity CLI uses [Gemini API mode and a custom endpoint](https://antigravity.google/docs/install?tab=cli).
-Its wrapper reads the shared key at runtime, including when launched outside an
-interactive shell. The client selects `Gemini 3.8 Flash (High)` by display
-name; Gemini API mode sends `gemini-3.8-flash`, which the gateway aliases to the
-`gemini-3.8-flash-high` subscription model while retaining the original ID.
+`openai` provider (`model_provider = "openai"`), not the gateway. Antigravity
+CLI signs in directly with Google OAuth so `agy usage` and subscription models
+work natively. Cognee uses its OpenRouter model through the gateway, with a
+private generated client environment file written by `ai-proxy-cognee-env`
+([Cognee](cognee.md#models)).
 
 Standalone Home Manager installations read
 `~/.config/cli-proxy-api-plus/client-api-key`; integrated Vega and Nook

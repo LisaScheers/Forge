@@ -45,7 +45,7 @@
       ["mcp_servers" "cognee" "tools"]
     ];
     claude = [["env" "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"]];
-    antigravity = [];
+    antigravity = [["modelProvider"]];
     zed = [];
   };
   # Every leaf key path Nix sets in a settings file, such as
@@ -434,9 +434,11 @@ in {
       ++ lib.optionals onVega (clientContracts
         ++ expect "Zed must get only nixos and webmcp, and Antigravity must get cognee, nixos and webmcp"
         (zedServers == ["nixos" "webmcp"] && antigravityServers == ["cognee" "nixos" "webmcp"])
-        ++ expect "lisa@vega: Antigravity must read AGENTS.md and run without workspace limits or ask rules"
+        ++ expect "lisa@vega: Antigravity must read AGENTS.md, use direct OAuth, and run without workspace limits or ask rules"
         (vega.context.GEMINI
           == homes."lisa@vega".programs.codex.context
+          && !(vega.settings ? modelProvider)
+          && vega.package == pkgs.antigravity-cli
           && vega.settings.allowNonWorkspaceAccess
           && vega.settings.permissions.ask == []))
       ++ lib.optionals onNook (expect "nook: nginx must route OTLP logs, metrics and traces to the collector"
@@ -446,6 +448,7 @@ in {
     # The home this system builds, so its generated files exist here.
     local = homes.${homeHere};
     # Home Manager's own merge steps, which write the live files at activation.
+    antigravityMerges = local.home.activation ? antigravitySettings;
     zedMerges = local.home.activation ? zedSettingsActivation;
     # Each pstack skill as Claude receives it, to compare with the vendored copy.
     claudePstack = pkgs.writeText "claude-pstack-skills.json" (builtins.toJSON (
@@ -453,6 +456,7 @@ in {
     ));
     merge = pkgs.writeText "agent-settings-merge.sh" (lib.concatMapStringsSep "\n" (step: local.home.activation.${step}.data) (
       ["codexMutableSettings" "claudeCodeSettings"]
+      ++ lib.optional antigravityMerges "antigravitySettings"
       ++ lib.optional zedMerges "zedSettingsActivation"
       ++ ["codexRetireSettings"]
     ));
@@ -516,6 +520,11 @@ in {
           '[mcp_servers.cognee.tools.forget]' 'approval_mode = "prompt"' > "$home/.codex/config.toml"
         echo '{"theme": "dark", "permissions": {"ask": ["Bash(just deploy:*)"]}, "hooks": {"PreToolUse": [{"matcher": "Bash"}]}, "env": {"CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"}}' \
           > "$home/.claude/settings.json"
+        ${lib.optionalString antigravityMerges ''
+          # Antigravity: the retired Gemini API mode setting and an app-owned key.
+          mkdir -p "$home/.gemini/antigravity-cli"
+          echo '{"trustedWorkspaces": ["/tmp"], "modelProvider": "gemini"}' > "$home/.gemini/antigravity-cli/settings.json"
+        ''}
         ${lib.optionalString zedMerges ''
           # Zed: a server Nix declared at the last activation and has since removed.
           mkdir -p "$home/.config/zed" "$home/.local/state/forge-agent-policy"
@@ -547,6 +556,11 @@ in {
         assert claude["permissions"]["ask"] == [] and claude["hooks"]["PreToolUse"] == [], "old ask rules or hooks survived"
         assert "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB" not in claude["env"], "a retired Claude setting survived"
         assert claude["autoMemoryEnabled"] is False and claude["env"]["ENABLE_TOOL_SEARCH"] == "true"
+        agy_path = home / ".gemini/antigravity-cli/settings.json"
+        if agy_path.exists():
+            agy = json.loads(agy_path.read_text())
+            assert agy["trustedWorkspaces"] == ["/tmp"], "the Antigravity merge dropped a key it does not own"
+            assert "modelProvider" not in agy, "a retired Antigravity gateway setting survived"
         zed_path = home / ".config/zed/settings.json"
         if zed_path.exists():
             zed = json.loads(zed_path.read_text())

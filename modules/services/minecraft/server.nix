@@ -1,6 +1,5 @@
 {
   nixos.nook = {
-    config,
     lib,
     pkgs,
     ...
@@ -25,6 +24,11 @@
         description = "FTB Skies 2: Aero 1.14.0";
         launcher = "run.sh";
       };
+      ftb-stoneblock-4 = {
+        directory = "${minecraftRoot}/ftb-stoneblock-4";
+        description = "FTB StoneBlock 4 1.25.0";
+        launcher = "run.sh";
+      };
     };
   in {
     users.groups = lib.mapAttrs (_: _: {}) servers;
@@ -39,10 +43,6 @@
     services.cloudflare-dyndns.domains = ["mc.bylisa.dev" "cutiecraft.bylisa.dev"];
     networking.firewall.allowedTCPPorts = [25565];
     networking.firewall.allowedUDPPorts = [24454];
-
-    # Keep scoped unit activation persistent without replacing Nook's full system.
-    environment.etc."systemd/system.control/atm10-aero.service".source = "${config.systemd.units."atm10-aero.service".unit}/atm10-aero.service";
-    environment.etc."systemd/system.control/cloudflare-dyndns.service".source = "${config.systemd.units."cloudflare-dyndns.service".unit}/cloudflare-dyndns.service";
 
     systemd.services =
       lib.mapAttrs (name: server: {

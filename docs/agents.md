@@ -16,7 +16,7 @@ records why each part is the way it is.
 | T3 Code (Codex, Claude, Antigravity, Grok, Muse drivers) | Vega | `modules/development/t3-code/` | Each driver's own route |
 | Grok Build CLI (`grok`), for T3's Grok driver | Vega | `modules/development/t3-code/` | xAI, direct |
 | Muse Code CLI (`muse`), for T3's Muse driver | Vega | `modules/development/t3-code/` | Meta, direct |
-| Antigravity CLI (`agy`) | Vega | `modules/development/antigravity.nix` | Nook gateway |
+| Antigravity CLI (`agy`) | Vega | `modules/development/antigravity.nix` | Google, direct |
 | Zed agent | Vega, Asterion | `modules/development/zed/` | Codex subscription; OpenRouter for commit messages |
 | GitHub Copilot CLI | Instructions and skills only | `modules/development/ai-skills/default.nix` | GitHub |
 
@@ -46,7 +46,7 @@ flowchart LR
 
   claude -- requests --> anthropic
   codex -- requests --> openai
-  agy -- requests --> gateway --> google
+  agy -- requests --> google
   gateway -- full transcripts --> ch
   claude -- usage, no text --> otel
   codex -- usage, no text --> otel

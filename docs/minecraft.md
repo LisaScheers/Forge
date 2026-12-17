@@ -7,6 +7,7 @@ Nook's Minecraft services use its Kingston SSD and are manual-only:
 | `atm10-8-0` | All the Mods 10 8.1 (original world) | `atm10-8.0` |
 | `atm10-aero` | CutieCraft 0.8.0-cutiecraft.1 (ATM10: Aeronautics) | `cutiecraft-0.8.0` |
 | `ftb-skies-2-aero` | FTB Skies 2: Aero 1.14.0 | `ftb-skies-2-aero-1.13.0` |
+| `ftb-stoneblock-4` | FTB StoneBlock 4 1.25.0 | `ftb-stoneblock-4` |
 
 FTB Skies 2: Aero first started at Lisa's request on 2026-10-20. The original
 ATM10 Aero 0.7.1 installation was never started and remains on disk. Both Aero
@@ -20,16 +21,52 @@ operator identities were retained; no old world or extra mods were copied.
 Do not start either Aero server until Lisa requests it. Start exactly one pack:
 
 ```sh
+ssh nook sudo systemctl start ftb-stoneblock-4.service
+# Previous packs:
 ssh nook sudo systemctl start atm10-aero.service
-# CutieCraft uses the atm10-aero service; alternatively start the old FTB pack:
 ssh nook sudo systemctl start ftb-skies-2-aero.service
-# Original world: ssh nook sudo systemctl start atm10-8-0.service
+ssh nook sudo systemctl start atm10-8-0.service
 ```
 
 FTB Skies 2: Aero generated its new world and reported ready at 14:40:17
 Europe/Brussels on 2026-10-20. Direct Nook and `mc.bylisa.dev:25565` status
 requests returned Minecraft 1.21.1, protocol 767; both ATM10 services were
 stopped. Joining and island generation have not been tested.
+
+## FTB StoneBlock 4, 2026-12-12
+
+Lisa requested replacing CutieCraft (`atm10-aero.service`) with FTB StoneBlock 4
+[1.25.0](https://www.feed-the-beast.com/modpacks/130-ftb-stoneblock-4) (pack
+`130`, version `100668`). Join at `mc.bylisa.dev:25565` (or
+`cutiecraft.bylisa.dev:25565`).
+
+The official FTB Server Installer `v1.0.54` (`serverinstall_130_100668`, SHA256
+`4000f33360e101e86e5e6841898b6ff83a067317757283b7081e00b7f29135d5`) installed
+the pack and NeoForge `21.1.268` into
+`/srv/disks/second-life-cache/minecraft/ftb-stoneblock-4` with
+`-auto -no-java -accept-eula -validate` using Nix Java 21 (`21.0.13.1`). All
+7,279 non-clientonly files in `.manifest.json` matched their expected SHA1
+hashes on disk.
+
+`server.properties` uses the pack's `default-server.properties`
+(`enable-command-block=true`, `allow-nether=false`, `allow-flight=true`,
+`spawn-protection=512`, `difficulty=normal`, `level-type=minecraft\:normal`)
+with online mode enabled and RCON disabled. `user_jvm_args.txt` sets
+`-Xms8G -Xmx15G -XX:+UseG1GC` and retains the installer's
+`-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics`. Existing operators
+(`Lisa_S000`, `eliasbe`) were copied from `cutiecraft-0.8.0/ops.json`.
+
+Nook was deployed with `just deploy nook`, which created the `ftb-stoneblock-4`
+system user, group, and manual-only unit, updated mutual `Conflicts` across all
+four pack units, and removed the obsolete Nov 8 `/etc/systemd/system.control/`
+overrides. `atm10-aero.service` was stopped before installation; its
+`cutiecraft-0.8.0` directory remains untouched on SSD.
+
+`ftb-stoneblock-4.service` started at 22:35:42 CET and reported ready at
+22:36:27 CET with zero restarts. Status pings to `mc.bylisa.dev:25565`,
+`cutiecraft.bylisa.dev:25565`, and `100.106.233.104:25565` all returned
+Minecraft 1.21.1, protocol 767, with zero players; `atm10-8-0`, `atm10-aero`,
+and `ftb-skies-2-aero` remain stopped. A player join has not been tested.
 
 ## CutieCraft, 2026-11-08
 

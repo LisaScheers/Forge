@@ -106,8 +106,8 @@
     "narHash": "sha256-Src+bwvohJVac4dcgHDtWN0RjmIsmOuajHPw6rufD3M=",
     "lastModified": 1797021103,
     "patched": {
-      "path": "/nix/store/9qchsrhzrg85sq10ppfdy26bk241i183-source",
-      "narHash": "sha256-5YtPvEI63+F0REQg5mBiE9gUfBGNurJs8PPwVn30paE=",
+      "path": "/nix/store/ipmjf1xz2l0vafhx0pb5zrsr10cy6n1m-source",
+      "narHash": "sha256-3X3qYdVh8J6UeB0Oqnb2ALanFSuNmsY0WytNTI6pCNI=",
       "lastModified": 1797021103,
       "patches": [
         {
@@ -118,10 +118,10 @@
         {
           "source": "patches/aurora-viewer/m5-hardware-perf.patch",
           "file": "patches/aurora-viewer/m5-hardware-perf.patch",
-          "sha256": "7d296a0dc8f4e1755c0cd237c8b98f9d80b0424ab7e79c2d8772b20f0a2c1d79"
+          "sha256": "013af443a7f46fa8fb3b5c562d9c004d72b173aef87519860f2bcfbe0dcb914b"
         }
       ],
-      "diff": "c69c5895e84f14dda79b1aee387d58975d51723097feafb1af02d67b1775f1ab"
+      "diff": "27102b294b0c3772e4fbc1b8149253e0998483f4b67a19c14cb7b5e2e579367c"
     }
   },
   "authentik-nix": {

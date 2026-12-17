@@ -79,8 +79,7 @@
             {
               enabled = true;
               id = "antigravity";
-              # Vega wraps `agy` in Gemini API mode through Nook's gateway, where
-              # `agy usage` exits 2, so use Google OAuth directly.
+              # Use Google OAuth directly with the client exported by codexbar-antigravity-oauth.
               source = "oauth";
             }
             {

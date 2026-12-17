@@ -16,11 +16,14 @@
 
     # Apple MetalFX Temporal Scaler (antialiasing = 7 + metalfx = true) is ~3x
     # faster than WGSL FSR 3.1 on Apple Silicon and stays crisp at Retina
-    # without CAS (sharpen = 0.0 saves 0.65 ms/f at 3456x2112).
+    # without CAS (sharpen = 0.0 saves 0.65 ms/f at 3456x2112). Keep the
+    # experimental reactive mask off (~0.3 ms/f saved).
     antialiasing = 7;
     metalfx = true;
     metalfx_reactive = false;
+    fsr_fg = false;
     dlss = false;
+    allow_overlays = false;
     sharpen = 0.0;
     specular_aa = true;
     hdr_emissive = true;
@@ -54,9 +57,13 @@
     projector_shadows = false;
     soft_shadows = false;
     bloom = false;
+    dof.enabled = false;
+    motion_blur.enabled = false;
     screen_indirect_light = false;
     volumetric_clouds = false;
     sun_rays = false;
+    far_terrain = false;
+    far_objects = false;
     water_effects.enabled = false;
 
     # Scene, culling, and streaming tuned for unified memory and NVMe SSD.
@@ -88,13 +95,21 @@
     background_fps_cap = true;
     background_fps_limit = 15;
     background_gpu_pause = true;
+    autotune = {
+      continuous = false;
+      keep_continuous = false;
+    };
   };
 
   # Live grid profile: target 60+ FPS in dense 20k+ object regions on Retina.
   m5Live = lib.recursiveUpdate m5Common {
     # MetalFX Balanced (1.7x -> ~2033x1242 internal -> 3456x2112 output):
     # 38% more shaded pixels than 50% logical scale, 65% fewer than native 2x.
+    # Enable macOS 26+ Apple MTLFXFrameInterpolator (UBFNet fused-MXU) to
+    # double displayed FPS up to Vega's 120 Hz ProMotion ceiling; pass
+    # AURORA_METALFX_FG=0 to disable for a single session.
     fsr_quality = 2;
+    fsr_fg = true;
 
     # Hardware ray-traced 512 m sun shadows (ray_tracing.enabled = true,
     # rt_sun_softness = 0.0) with lightweight 1024 px fallback CSM for probes
@@ -112,26 +127,20 @@
     reflection_probes = 2;
     probe_count = 32;
 
-    # Cap non-friend avatar complexity (was unlimited) and crowd draw cost while
-    # keeping complexity_mode = 1 ("Except friends") from settings.json.
+    # Cap non-friend avatar complexity (was unlimited), distant avatar physics,
+    # and crowd/facelight shading cost while keeping complexity_mode = 1
+    # ("Except friends") from settings.json.
     draw_distance = 128.0;
     draw_distance_stepping = true;
     max_avatars = 12;
     max_complexity = 300000;
     max_particles = 2048;
+    local_light_count = 32;
+    others_attached_lights = false;
+    avatar_physics_detail = 0.5;
 
-    # Match Vega's 120 Hz ProMotion ceiling and enable 60 FPS autotune safety
-    # net (only trims distant non-friend avatars / draw distance when FPS dips).
+    # Match Vega's 120 Hz ProMotion ceiling (autotune stays off via m5Common).
     fps_limit = 120;
-    autotune = {
-      target_fps = 60;
-      continuous = true;
-      keep_continuous = true;
-      strategy = "AvatarsAndScene";
-      by_distance = false;
-      impostor_distance = 64.0;
-      min_draw_distance = 64.0;
-    };
   };
 
   # Offline demo profile: hardware RT sun shadows with MetalFX Quality
@@ -142,11 +151,6 @@
     shadow_quality = 1;
     contact_shadows = false;
     fps_limit = 500;
-    autotune = {
-      target_fps = 60;
-      continuous = false;
-      keep_continuous = false;
-    };
   };
 in {
   overlays.aurora-viewer = final: _prev: {

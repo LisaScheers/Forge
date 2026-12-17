@@ -21,7 +21,6 @@
       }
     },
     "model": "Gemini 3.8 Flash (High)",
-    "modelProvider": "gemini",
     "permissions": {
       "allow": [
         "command(git worktree)"

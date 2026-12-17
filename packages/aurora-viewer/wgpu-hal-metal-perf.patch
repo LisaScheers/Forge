@@ -38,7 +38,7 @@ index c9c48c3..a0e8c84 100644
          features
      }
 diff --git a/src/metal/command.rs b/src/metal/command.rs
-index ba41a63..b774eca 100644
+index ba41a63..6a2a569 100644
 --- a/src/metal/command.rs
 +++ b/src/metal/command.rs
 @@ -4,13 +4,13 @@ use objc2::{
@@ -62,7 +62,27 @@ index ba41a63..b774eca 100644
  };
  
  use super::{
-@@ -1142,13 +1142,20 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -157,6 +157,19 @@ impl super::CommandEncoder {
+         self.raw_cmd_buf.as_deref()
+     }
+ 
++    /// Returns the currently open `MTLRenderCommandEncoder`, if inside a render pass.
++    pub fn raw_render_encoder(&self) -> Option<&ProtocolObject<dyn MTLRenderCommandEncoder>> {
++        self.state.render.as_deref()
++    }
++
++    /// Ends any open internal blit or acceleration-structure encoder so that a
++    /// caller can open its own Metal command encoder (for example a compute
++    /// encoder populating an `MTLIndirectCommandBuffer`) on [`Self::raw_command_buffer`].
++    pub fn end_internal_encoders(&mut self) {
++        self.leave_blit();
++        self.leave_acceleration_structure_builder();
++    }
++
+     fn enter_blit(&mut self) -> Retained<ProtocolObject<dyn MTLBlitCommandEncoder>> {
+         if self.state.blit.is_none() {
+             self.leave_acceleration_structure_builder();
+@@ -1142,13 +1155,20 @@ impl crate::CommandEncoder for super::CommandEncoder {
                  group_index,
                  group,
              );
@@ -90,7 +110,7 @@ index ba41a63..b774eca 100644
              }
          }
          if let Some(encoder) = compute_encoder {
-@@ -1173,12 +1180,15 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1173,12 +1193,15 @@ impl crate::CommandEncoder for super::CommandEncoder {
                  group_index,
                  group,
              );
@@ -111,7 +131,7 @@ index ba41a63..b774eca 100644
              }
          }
      }
-@@ -1910,8 +1920,16 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1910,8 +1933,16 @@ impl crate::CommandEncoder for super::CommandEncoder {
          for command_buffer in command_buffers {
              command_buffer.raw.useResidencySet(&residency_set);
          }
@@ -131,7 +151,7 @@ index ba41a63..b774eca 100644
          residency_set.commit();
      }
 diff --git a/src/metal/device.rs b/src/metal/device.rs
-index 650f216..57f21b9 100644
+index 650f216..462b2a4 100644
 --- a/src/metal/device.rs
 +++ b/src/metal/device.rs
 @@ -1,4 +1,4 @@
@@ -158,14 +178,197 @@ index 650f216..57f21b9 100644
      MTLIndirectAccelerationStructureInstanceDescriptor, MTLLanguageVersion, MTLLibrary,
      MTLMeshRenderPipelineDescriptor, MTLMutability, MTLPackedFloat3, MTLPackedFloat4x3,
      MTLPipelineBufferDescriptorArray, MTLPipelineOption, MTLPixelFormat, MTLPrimitiveTopologyClass,
-@@ -29,6 +29,37 @@ use crate::{auxil::map_naga_stage, DropCallback, DropGuard, TlasInstance};
+@@ -29,6 +29,224 @@ use crate::{auxil::map_naga_stage, DropCallback, DropGuard, TlasInstance};
  
  type DeviceResult<T> = Result<T, crate::DeviceError>;
  
-+/// RAII guard for a unique temporary file used to load or serialize an
-+/// `MTLBinaryArchive` (Apple's binary archive API operates on file URLs).
++/// Magic header for `wgpu-hal`'s multi-segment Metal binary archive bundle.
++///
++/// Format: `METAL_ARCHIVE_BUNDLE_MAGIC` (8 bytes) | `segment_count: u32 LE` |
++/// repeated `segment_count` times: `byte_len: u32 LE` | `raw MTLBinaryArchive bytes`.
++const METAL_ARCHIVE_BUNDLE_MAGIC: &[u8; 8] = b"WGPUMBA1";
++
++fn decode_archive_segments(data: &[u8]) -> Option<Vec<&[u8]>> {
++    if data.is_empty() {
++        return Some(Vec::new());
++    }
++    if !data.starts_with(METAL_ARCHIVE_BUNDLE_MAGIC) {
++        // Backwards compatibility with raw single-archive blobs.
++        return Some(vec![data]);
++    }
++    let mut rest = &data[METAL_ARCHIVE_BUNDLE_MAGIC.len()..];
++    if rest.len() < 4 {
++        return None;
++    }
++    let count = u32::from_le_bytes(rest[..4].try_into().ok()?) as usize;
++    rest = &rest[4..];
++    let mut segments = Vec::with_capacity(count.min(256));
++    for _ in 0..count {
++        if rest.len() < 4 {
++            return None;
++        }
++        let len = u32::from_le_bytes(rest[..4].try_into().ok()?) as usize;
++        rest = &rest[4..];
++        if rest.len() < len {
++            return None;
++        }
++        let (seg, tail) = rest.split_at(len);
++        if !seg.is_empty() {
++            segments.push(seg);
++        }
++        rest = tail;
++    }
++    if !rest.is_empty() {
++        return None;
++    }
++    Some(segments)
++}
++
++fn encode_archive_segments(segments: &[super::SealedArchive]) -> Option<Vec<u8>> {
++    if segments.is_empty() {
++        return None;
++    }
++    let mut blobs = Vec::with_capacity(segments.len());
++    let mut total_bytes = METAL_ARCHIVE_BUNDLE_MAGIC.len() + 4;
++    for seg in segments {
++        let bytes = std::fs::read(&seg.backing_file.path).ok()?;
++        if bytes.is_empty() {
++            continue;
++        }
++        total_bytes = total_bytes.checked_add(4 + bytes.len())?;
++        blobs.push(bytes);
++    }
++    if blobs.is_empty() {
++        return None;
++    }
++    let mut out = Vec::with_capacity(total_bytes);
++    out.extend_from_slice(METAL_ARCHIVE_BUNDLE_MAGIC);
++    out.extend_from_slice(&u32::try_from(blobs.len()).ok()?.to_le_bytes());
++    for blob in blobs {
++        out.extend_from_slice(&u32::try_from(blob.len()).ok()?.to_le_bytes());
++        out.extend_from_slice(&blob);
++    }
++    Some(out)
++}
++
++fn archive_lookup_array(
++    state: &super::PipelineCacheState,
++) -> Option<Retained<NSArray<ProtocolObject<dyn MTLBinaryArchive>>>> {
++    let total =
++        state.sealed.len() + usize::from(state.staging_count > 0 && state.staging.is_some());
++    if total == 0 {
++        return None;
++    }
++    let mut refs: Vec<&ProtocolObject<dyn MTLBinaryArchive>> = Vec::with_capacity(total);
++    for seg in &state.sealed {
++        refs.push(seg.archive.as_ref());
++    }
++    if state.staging_count > 0 {
++        if let Some(staging) = state.staging.as_deref() {
++            refs.push(staging);
++        }
++    }
++    Some(NSArray::from_slice(&refs))
++}
++
++fn load_sealed_segment(
++    device: &ProtocolObject<dyn MTLDevice>,
++    label: Option<&str>,
++    data: &[u8],
++) -> Option<super::SealedArchive> {
++    let temp = super::TempArchiveFile::new("load");
++    if let Err(err) = std::fs::write(&temp.path, data) {
++        log::warn!("MTLBinaryArchive segment write failed: {err:?}");
++        return None;
++    }
++    let url = temp.url()?;
++    let archive_desc = MTLBinaryArchiveDescriptor::new();
++    archive_desc.setUrl(Some(&url));
++    match device.newBinaryArchiveWithDescriptor_error(&archive_desc) {
++        Ok(archive) => {
++            if let Some(label) = label {
++                archive.setLabel(Some(&NSString::from_str(label)));
++            }
++            Some(super::SealedArchive {
++                archive,
++                backing_file: temp,
++            })
++        }
++        Err(err) => {
++            log::warn!("MTLBinaryArchive segment load failed: {err:?}");
++            None
++        }
++    }
++}
++
++fn ensure_staging<'a>(
++    device: &ProtocolObject<dyn MTLDevice>,
++    label: Option<&str>,
++    state: &'a mut super::PipelineCacheState,
++) -> Option<&'a ProtocolObject<dyn MTLBinaryArchive>> {
++    if state.staging.is_none() {
++        let empty_desc = MTLBinaryArchiveDescriptor::new();
++        match device.newBinaryArchiveWithDescriptor_error(&empty_desc) {
++            Ok(archive) => {
++                if let Some(label) = label {
++                    archive.setLabel(Some(&NSString::from_str(label)));
++                }
++                state.staging = Some(archive);
++            }
++            Err(err) => {
++                log::warn!("MTLBinaryArchive staging creation failed: {err:?}");
++                return None;
++            }
++        }
++    }
++    state.staging.as_deref()
++}
++
++fn seal_staging(
++    device: &ProtocolObject<dyn MTLDevice>,
++    label: Option<&str>,
++    state: &mut super::PipelineCacheState,
++) {
++    if state.staging_count == 0 {
++        return;
++    }
++    let Some(staging) = state.staging.take() else {
++        state.staging_count = 0;
++        return;
++    };
++    state.staging_count = 0;
++
++    let temp = super::TempArchiveFile::new("seg");
++    let Some(url) = temp.url() else {
++        return;
++    };
++    if let Err(err) = staging.serializeToURL_error(&url) {
++        log::warn!("MTLBinaryArchive serializeToURL failed: {err:?}");
++        return;
++    }
++    // Reload as a fresh read-only archive backed by `temp` so `staging`'s
++    // mutable internal state is released and `temp` stays untouched forever.
++    let archive_desc = MTLBinaryArchiveDescriptor::new();
++    archive_desc.setUrl(Some(&url));
++    match device.newBinaryArchiveWithDescriptor_error(&archive_desc) {
++        Ok(archive) => {
++            if let Some(label) = label {
++                archive.setLabel(Some(&NSString::from_str(label)));
++            }
++            state.sealed.push(super::SealedArchive {
++                archive,
++                backing_file: temp,
++            });
++        }
++        Err(err) => {
++            log::warn!("MTLBinaryArchive sealed segment reload failed: {err:?}");
++        }
++    }
++}
++
 +/// 16-byte validation key binding a Metal binary archive to the physical
-+/// GPU (`registryID`), OS/Metal build string, and `wgpu-hal` version.
++/// GPU (`registryID`), OS/Metal build string, archive bundle format, and
++/// `wgpu-hal` version.
 +fn metal_pipeline_cache_validation_key(device: &ProtocolObject<dyn MTLDevice>) -> [u8; 16] {
 +    fn fnv64(seed: u64, parts: &[&[u8]]) -> u64 {
 +        let mut h = seed;
@@ -184,9 +387,13 @@ index 650f216..57f21b9 100644
 +        .operatingSystemVersionString()
 +        .to_string();
 +    let pkg_ver = env!("CARGO_PKG_VERSION").as_bytes();
-+    let parts: &[&[u8]] = &[&reg_id, os_ver.as_bytes(), pkg_ver];
++    let mode_tag: &[u8] = b"mba1";
++    let parts: &[&[u8]] = &[&reg_id, os_ver.as_bytes(), pkg_ver, mode_tag];
 +    let lo = fnv64(0xcbf29ce484222325, parts);
-+    let hi = fnv64(0xaf63dc4c8601ec8c, &[pkg_ver, os_ver.as_bytes(), &reg_id]);
++    let hi = fnv64(
++        0xaf63dc4c8601ec8c,
++        &[mode_tag, pkg_ver, os_ver.as_bytes(), &reg_id],
++    );
 +    let mut out = [0u8; 16];
 +    out[..8].copy_from_slice(&lo.to_le_bytes());
 +    out[8..].copy_from_slice(&hi.to_le_bytes());
@@ -196,7 +403,7 @@ index 650f216..57f21b9 100644
  /// True on arm64_32 (watchOS ILP32) targets.
  ///
  /// There are no Apple OSes that support both 32-bit applications and Metal,
-@@ -993,6 +1024,10 @@ impl crate::Device for super::Device {
+@@ -993,6 +1211,10 @@ impl crate::Device for super::Device {
      ) -> DeviceResult<super::BindGroup> {
          autoreleasepool(|_| {
              let mut bg = super::BindGroup::default();
@@ -207,7 +414,7 @@ index 650f216..57f21b9 100644
              for (&stage, counter) in super::NAGA_STAGES.iter().zip(bg.counters.iter_mut()) {
                  let stage_bit = map_naga_stage(stage);
                  let mut dynamic_offsets_count = 0u32;
-@@ -1041,8 +1076,7 @@ impl crate::Device for super::Device {
+@@ -1041,8 +1263,7 @@ impl crate::Device for super::Device {
                                  for (idx, tex) in textures.iter().enumerate() {
                                      resource_ids[idx] = tex.view.raw.gpuResourceID();
  
@@ -217,7 +424,7 @@ index 650f216..57f21b9 100644
                                          .entry(tex.view.as_raw().cast())
                                          .or_default();
                                      use_info.stages |= stages;
-@@ -1084,8 +1118,7 @@ impl crate::Device for super::Device {
+@@ -1084,8 +1305,7 @@ impl crate::Device for super::Device {
                                          }
                                      }
  
@@ -227,7 +434,7 @@ index 650f216..57f21b9 100644
                                          .entry(source.buffer.as_raw().cast())
                                          .or_default();
                                      use_info.stages |= stages;
-@@ -1107,8 +1140,7 @@ impl crate::Device for super::Device {
+@@ -1107,8 +1327,7 @@ impl crate::Device for super::Device {
                                  {
                                      resource_ids[idx] = acceleration_structure.raw.gpuResourceID();
  
@@ -237,7 +444,7 @@ index 650f216..57f21b9 100644
                                          .entry(acceleration_structure.as_raw().cast())
                                          .or_default();
                                      use_info.stages |= stages;
-@@ -1255,6 +1287,38 @@ impl crate::Device for super::Device {
+@@ -1255,6 +1474,38 @@ impl crate::Device for super::Device {
                  }
              }
  
@@ -276,14 +483,14 @@ index 650f216..57f21b9 100644
              self.counters.bind_groups.add(1);
  
              Ok(bg)
-@@ -1743,20 +1807,105 @@ impl crate::Device for super::Device {
+@@ -1743,20 +1994,122 @@ impl crate::Device for super::Device {
                  };
              }
  
 -            // Create the pipeline from descriptor
 +            // Create the pipeline from descriptor, consulting and updating the
 +            // Metal binary archive when a pipeline cache was supplied.
-+            let cache_archive = desc.cache.and_then(|c| Some((c, c.archive.as_ref()?)));
++            let cache_state = desc.cache.and_then(|c| Some((c, c.state.as_ref()?)));
              let raw = match descriptor {
 -                MetalGenericRenderPipelineDescriptor::Standard(d) => self
 -                    .shared
@@ -298,37 +505,46 @@ index 650f216..57f21b9 100644
 -                        None,
 -                    ),
 +                MetalGenericRenderPipelineDescriptor::Standard(d) => {
-+                    if let Some((cache, archive)) = cache_archive {
-+                        let archives = NSArray::from_slice(&[archive.as_ref()]);
-+                        d.setBinaryArchives(Some(&archives));
++                    if let Some((cache, state_lock)) = cache_state {
 +                        let hit = {
-+                            let _read_guard = cache.archive_lock.read();
-+                            self.shared
-+                                .device
-+                                .newRenderPipelineStateWithDescriptor_options_reflection_error(
-+                                    &d,
-+                                    MTLPipelineOption::FailOnBinaryArchiveMiss,
-+                                    None,
-+                                )
++                            let state = state_lock.read();
++                            if let Some(archives) = archive_lookup_array(&state) {
++                                d.setBinaryArchives(Some(&archives));
++                                self.shared
++                                    .device
++                                    .newRenderPipelineStateWithDescriptor_options_reflection_error(
++                                        &d,
++                                        MTLPipelineOption::FailOnBinaryArchiveMiss,
++                                        None,
++                                    )
++                                    .ok()
++                            } else {
++                                None
++                            }
 +                        };
 +                        match hit {
-+                            Ok(hit) => Ok(hit),
-+                            Err(_) => {
++                            Some(hit) => Ok(hit),
++                            None => {
 +                                d.setBinaryArchives(None);
 +                                let res = self
 +                                    .shared
 +                                    .device
 +                                    .newRenderPipelineStateWithDescriptor_error(&d);
 +                                if res.is_ok() {
-+                                    let _guard = cache.archive_lock.write();
-+                                    match archive.addRenderPipelineFunctionsWithDescriptor_error(&d)
-+                                    {
-+                                        Ok(()) => cache
-+                                            .dirty
-+                                            .store(true, core::sync::atomic::Ordering::Release),
-+                                        Err(err) => log::debug!(
-+                                            "MTLBinaryArchive addRenderPipelineFunctions failed: {err:?}"
-+                                        ),
++                                    let mut state = state_lock.write();
++                                    if let Some(staging) = ensure_staging(
++                                        &self.shared.device,
++                                        cache.label.as_deref(),
++                                        &mut state,
++                                    ) {
++                                        match staging.addRenderPipelineFunctionsWithDescriptor_error(
++                                            &d,
++                                        ) {
++                                            Ok(()) => state.staging_count += 1,
++                                            Err(err) => log::debug!(
++                                                "MTLBinaryArchive addRenderPipelineFunctions failed: {err:?}"
++                                            ),
++                                        }
 +                                    }
 +                                }
 +                                res
@@ -341,22 +557,26 @@ index 650f216..57f21b9 100644
 +                    }
 +                }
 +                MetalGenericRenderPipelineDescriptor::Mesh(d) => {
-+                    if let Some((cache, archive)) = cache_archive {
-+                        let archives = NSArray::from_slice(&[archive.as_ref()]);
-+                        d.setBinaryArchives(Some(&archives));
++                    if let Some((cache, state_lock)) = cache_state {
 +                        let hit = {
-+                            let _read_guard = cache.archive_lock.read();
-+                            self.shared
-+                                .device
-+                                .newRenderPipelineStateWithMeshDescriptor_options_reflection_error(
-+                                    &d,
-+                                    MTLPipelineOption::FailOnBinaryArchiveMiss,
-+                                    None,
-+                                )
++                            let state = state_lock.read();
++                            if let Some(archives) = archive_lookup_array(&state) {
++                                d.setBinaryArchives(Some(&archives));
++                                self.shared
++                                    .device
++                                    .newRenderPipelineStateWithMeshDescriptor_options_reflection_error(
++                                        &d,
++                                        MTLPipelineOption::FailOnBinaryArchiveMiss,
++                                        None,
++                                    )
++                                    .ok()
++                            } else {
++                                None
++                            }
 +                        };
 +                        match hit {
-+                            Ok(hit) => Ok(hit),
-+                            Err(_) => {
++                            Some(hit) => Ok(hit),
++                            None => {
 +                                d.setBinaryArchives(None);
 +                                let res = self
 +                                    .shared
@@ -367,16 +587,20 @@ index 650f216..57f21b9 100644
 +                                        None,
 +                                    );
 +                                if res.is_ok() {
-+                                    let _guard = cache.archive_lock.write();
-+                                    match archive
-+                                        .addMeshRenderPipelineFunctionsWithDescriptor_error(&d)
-+                                    {
-+                                        Ok(()) => cache
-+                                            .dirty
-+                                            .store(true, core::sync::atomic::Ordering::Release),
-+                                        Err(err) => log::debug!(
-+                                            "MTLBinaryArchive addMeshRenderPipelineFunctions failed: {err:?}"
-+                                        ),
++                                    let mut state = state_lock.write();
++                                    if let Some(staging) = ensure_staging(
++                                        &self.shared.device,
++                                        cache.label.as_deref(),
++                                        &mut state,
++                                    ) {
++                                        match staging
++                                            .addMeshRenderPipelineFunctionsWithDescriptor_error(&d)
++                                        {
++                                            Ok(()) => state.staging_count += 1,
++                                            Err(err) => log::debug!(
++                                                "MTLBinaryArchive addMeshRenderPipelineFunctions failed: {err:?}"
++                                            ),
++                                        }
 +                                    }
 +                                }
 +                                res
@@ -395,7 +619,7 @@ index 650f216..57f21b9 100644
              }
              .map_err(|e| {
                  crate::PipelineError::Linkage(
-@@ -1855,14 +2004,58 @@ impl crate::Device for super::Device {
+@@ -1855,14 +2208,66 @@ impl crate::Device for super::Device {
                  descriptor.setLabel(Some(&NSString::from_str(name)));
              }
  
@@ -407,24 +631,28 @@ index 650f216..57f21b9 100644
 -                    MTLPipelineOption::empty(),
 -                    None,
 -                );
-+            let raw = if let Some((cache, archive)) =
-+                desc.cache.and_then(|c| Some((c, c.archive.as_ref()?)))
++            let raw = if let Some((cache, state_lock)) =
++                desc.cache.and_then(|c| Some((c, c.state.as_ref()?)))
 +            {
-+                let archives = NSArray::from_slice(&[archive.as_ref()]);
-+                descriptor.setBinaryArchives(Some(&archives));
 +                let hit = {
-+                    let _read_guard = cache.archive_lock.read();
-+                    self.shared
-+                        .device
-+                        .newComputePipelineStateWithDescriptor_options_reflection_error(
-+                            &descriptor,
-+                            MTLPipelineOption::FailOnBinaryArchiveMiss,
-+                            None,
-+                        )
++                    let state = state_lock.read();
++                    if let Some(archives) = archive_lookup_array(&state) {
++                        descriptor.setBinaryArchives(Some(&archives));
++                        self.shared
++                            .device
++                            .newComputePipelineStateWithDescriptor_options_reflection_error(
++                                &descriptor,
++                                MTLPipelineOption::FailOnBinaryArchiveMiss,
++                                None,
++                            )
++                            .ok()
++                    } else {
++                        None
++                    }
 +                };
 +                match hit {
-+                    Ok(hit) => Ok(hit),
-+                    Err(_) => {
++                    Some(hit) => Ok(hit),
++                    None => {
 +                        descriptor.setBinaryArchives(None);
 +                        let res = self
 +                            .shared
@@ -435,16 +663,20 @@ index 650f216..57f21b9 100644
 +                                None,
 +                            );
 +                        if res.is_ok() {
-+                            let _guard = cache.archive_lock.write();
-+                            match archive
-+                                .addComputePipelineFunctionsWithDescriptor_error(&descriptor)
-+                            {
-+                                Ok(()) => cache
-+                                    .dirty
-+                                    .store(true, core::sync::atomic::Ordering::Release),
-+                                Err(err) => log::debug!(
-+                                    "MTLBinaryArchive addComputePipelineFunctions failed: {err:?}"
-+                                ),
++                            let mut state = state_lock.write();
++                            if let Some(staging) = ensure_staging(
++                                &self.shared.device,
++                                cache.label.as_deref(),
++                                &mut state,
++                            ) {
++                                match staging
++                                    .addComputePipelineFunctionsWithDescriptor_error(&descriptor)
++                                {
++                                    Ok(()) => state.staging_count += 1,
++                                    Err(err) => log::debug!(
++                                        "MTLBinaryArchive addComputePipelineFunctions failed: {err:?}"
++                                    ),
++                                }
 +                            }
 +                        }
 +                        res
@@ -462,7 +694,7 @@ index 650f216..57f21b9 100644
  
              let raw: Retained<ProtocolObject<dyn MTLComputePipelineState>> =
                  raw.map_err(|e: Retained<NSError>| {
-@@ -1905,14 +2098,103 @@ impl crate::Device for super::Device {
+@@ -1905,14 +2310,66 @@ impl crate::Device for super::Device {
          unimplemented!("Ray tracing pipelines are unsupported on Metal")
      }
  
@@ -483,62 +715,36 @@ index 650f216..57f21b9 100644
 +        autoreleasepool(|_| {
 +            if !available!(macos = 11.0, ios = 14.0, tvos = 14.0, visionos = 1.0) {
 +                return Ok(super::PipelineCache {
-+                    archive: None,
-+                    backing_file: None,
-+                    dirty: core::sync::atomic::AtomicBool::new(false),
-+                    archive_lock: RwLock::new(()),
++                    state: None,
++                    label: desc.label.map(str::to_owned),
 +                });
 +            }
-+            let make_empty = || {
-+                let empty_desc = MTLBinaryArchiveDescriptor::new();
-+                self.shared
-+                    .device
-+                    .newBinaryArchiveWithDescriptor_error(&empty_desc)
-+            };
-+            let (archive, backing_file) = if let Some(data) = desc.data.filter(|d| !d.is_empty()) {
-+                let temp = super::TempArchiveFile::new("load");
-+                let loaded = std::fs::write(&temp.path, data)
-+                    .ok()
-+                    .and_then(|()| temp.url())
-+                    .map(|url| {
-+                        let archive_desc = MTLBinaryArchiveDescriptor::new();
-+                        archive_desc.setUrl(Some(&url));
-+                        self.shared
-+                            .device
-+                            .newBinaryArchiveWithDescriptor_error(&archive_desc)
-+                    });
-+                match loaded {
-+                    Some(Ok(archive)) => (archive, Some(temp)),
-+                    err => {
++            let mut sealed = Vec::new();
++            if let Some(data) = desc.data.filter(|d| !d.is_empty()) {
++                match decode_archive_segments(data) {
++                    Some(segments) => {
++                        for seg in segments {
++                            if let Some(loaded) =
++                                load_sealed_segment(&self.shared.device, desc.label, seg)
++                            {
++                                sealed.push(loaded);
++                            }
++                        }
++                    }
++                    None => {
 +                        log::warn!(
-+                            "MTLBinaryArchive load failed ({err:?}); creating empty archive"
++                            "MTLBinaryArchive bundle data is malformed; starting empty cache"
 +                        );
-+                        (
-+                            make_empty().map_err(|e| {
-+                                log::warn!("MTLBinaryArchive empty creation failed: {e:?}");
-+                                crate::PipelineCacheError::Device(crate::DeviceError::Unexpected)
-+                            })?,
-+                            None,
-+                        )
 +                    }
 +                }
-+            } else {
-+                (
-+                    make_empty().map_err(|e| {
-+                        log::warn!("MTLBinaryArchive empty creation failed: {e:?}");
-+                        crate::PipelineCacheError::Device(crate::DeviceError::Unexpected)
-+                    })?,
-+                    None,
-+                )
-+            };
-+            if let Some(label) = desc.label {
-+                archive.setLabel(Some(&NSString::from_str(label)));
 +            }
 +            Ok(super::PipelineCache {
-+                archive: Some(archive),
-+                backing_file,
-+                dirty: core::sync::atomic::AtomicBool::new(false),
-+                archive_lock: RwLock::new(()),
++                state: Some(RwLock::new(super::PipelineCacheState {
++                    sealed,
++                    staging: None,
++                    staging_count: 0,
++                })),
++                label: desc.label.map(str::to_owned),
 +            })
 +        })
      }
@@ -547,29 +753,253 @@ index 650f216..57f21b9 100644
  
 +    unsafe fn pipeline_cache_get_data(&self, cache: &super::PipelineCache) -> Option<Vec<u8>> {
 +        autoreleasepool(|_| {
-+            let archive = cache.archive.as_ref()?;
-+            let _guard = cache.archive_lock.write();
-+            if !cache.dirty.load(core::sync::atomic::Ordering::Acquire) {
-+                return cache
-+                    .backing_file
-+                    .as_ref()
-+                    .and_then(|f| std::fs::read(&f.path).ok());
-+            }
-+            let temp = super::TempArchiveFile::new("save");
-+            let url = temp.url()?;
-+            if let Err(err) = archive.serializeToURL_error(&url) {
-+                log::warn!("MTLBinaryArchive serializeToURL failed: {err:?}");
-+                return None;
-+            }
-+            std::fs::read(&temp.path).ok()
++            let state_lock = cache.state.as_ref()?;
++            let mut state = state_lock.write();
++            seal_staging(&self.shared.device, cache.label.as_deref(), &mut state);
++            encode_archive_segments(&state.sealed)
 +        })
 +    }
 +
      unsafe fn create_query_set(
          &self,
          desc: &wgt::QuerySetDescriptor<crate::Label>,
+@@ -2173,3 +2630,234 @@ impl crate::Device for super::Device {
+         Ok(())
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn archive_bundle_framing_roundtrip_and_fallback() {
++        assert_eq!(decode_archive_segments(&[]), Some(Vec::new()));
++        // Legacy unframed single-archive blob is returned as one segment.
++        let legacy = b"MTLB_raw_legacy_payload";
++        assert_eq!(
++            decode_archive_segments(legacy),
++            Some(vec![legacy.as_slice()])
++        );
++
++        // Multi-segment bundle roundtrip.
++        let seg0 = b"segment-zero";
++        let seg1 = b"segment-one-longer";
++        let mut bundle = Vec::new();
++        bundle.extend_from_slice(METAL_ARCHIVE_BUNDLE_MAGIC);
++        bundle.extend_from_slice(&2u32.to_le_bytes());
++        bundle.extend_from_slice(&(seg0.len() as u32).to_le_bytes());
++        bundle.extend_from_slice(seg0);
++        bundle.extend_from_slice(&(seg1.len() as u32).to_le_bytes());
++        bundle.extend_from_slice(seg1);
++        assert_eq!(
++            decode_archive_segments(&bundle),
++            Some(vec![seg0.as_slice(), seg1.as_slice()])
++        );
++
++        // Truncated or trailing bytes fail cleanly.
++        assert_eq!(decode_archive_segments(&bundle[..bundle.len() - 1]), None);
++        let mut with_trailing = bundle.clone();
++        with_trailing.push(0);
++        assert_eq!(decode_archive_segments(&with_trailing), None);
++    }
++
++    /// Regression test for the Apple Metal `gpuarchiver` serialization failure
++    /// (`expecting 'fragment' stage in pipeline no. 'N'`) when adding a render
++    /// pipeline whose vertex stage and fragment entry-point name match an
++    /// already-serialized or URL-loaded archive entry (e.g. folded/pruned
++    /// fragment shaders reusing a base vertex shader).
++    #[cfg(target_os = "macos")]
++    #[test]
++    fn metal_binary_archive_incremental_shared_vs_serialize() {
++        use crate::{Adapter as _, Device as _, Instance as _};
++
++        let instance = unsafe {
++            crate::metal::Instance::init(&crate::InstanceDescriptor {
++                name: "metal-archive-test",
++                flags: wgt::InstanceFlags::empty(),
++                memory_budget_thresholds: Default::default(),
++                backend_options: Default::default(),
++                telemetry: None,
++                display: None,
++            })
++        }
++        .expect("init Metal instance");
++        let adapters = unsafe { instance.enumerate_adapters(None) };
++        let Some(exposed) = adapters.into_iter().next() else {
++            return;
++        };
++        if !exposed.features.contains(wgt::Features::PIPELINE_CACHE) {
++            return;
++        }
++        let open = unsafe {
++            exposed.adapter.open(
++                wgt::Features::PIPELINE_CACHE,
++                &wgt::Limits::default(),
++                &wgt::MemoryHints::Performance,
++            )
++        }
++        .expect("open Metal device");
++        let device = open.device;
++
++        let make_wgsl_module = |src: &str| {
++            let module = naga::front::wgsl::parse_str(src).expect("parse wgsl");
++            let info = naga::valid::Validator::new(
++                naga::valid::ValidationFlags::all(),
++                naga::valid::Capabilities::all(),
++            )
++            .validate(&module)
++            .expect("validate wgsl");
++            unsafe {
++                device.create_shader_module(
++                    &crate::ShaderModuleDescriptor {
++                        label: None,
++                        runtime_checks: wgt::ShaderRuntimeChecks::unchecked(),
++                    },
++                    crate::ShaderInput::Naga(crate::NagaShader {
++                        module: alloc::borrow::Cow::Owned(module),
++                        info,
++                        debug_source: None,
++                    }),
++                )
++            }
++            .expect("create shader module")
++        };
++
++        let vs_mod = make_wgsl_module(
++            "@vertex fn vs_main(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {
++                return vec4<f32>(f32(i), 0.0, 0.0, 1.0);
++            }",
++        );
++        let fs_mod_1 = make_wgsl_module(
++            "@fragment fn fs_main() -> @location(0) vec4<f32> { return vec4<f32>(1.0, 0.0, 0.0, 1.0); }",
++        );
++        let fs_mod_2 = make_wgsl_module(
++            "@fragment fn fs_main() -> @location(0) vec4<f32> { return vec4<f32>(0.0, 1.0, 0.0, 1.0); }",
++        );
++        let fs_mod_3 = make_wgsl_module(
++            "@fragment fn fs_main() -> @location(0) vec4<f32> { return vec4<f32>(0.0, 0.0, 1.0, 1.0); }",
++        );
++
++        let layout = unsafe {
++            device.create_pipeline_layout(&crate::PipelineLayoutDescriptor {
++                label: None,
++                flags: crate::PipelineLayoutFlags::empty(),
++                bind_group_layouts: &[],
++                immediate_size: 0,
++            })
++        }
++        .expect("create pipeline layout");
++
++        let empty_constants = Default::default();
++        let make_rp = |fs_mod: Option<&super::super::ShaderModule>,
++                       cache: &super::super::PipelineCache| {
++            let targets = [Some(wgt::ColorTargetState {
++                format: wgt::TextureFormat::Rgba16Float,
++                blend: None,
++                write_mask: wgt::ColorWrites::ALL,
++            })];
++            let desc = crate::RenderPipelineDescriptor {
++                label: Some("test-rp"),
++                layout: &layout,
++                vertex_processor: crate::VertexProcessor::Standard {
++                    vertex_buffers: &[],
++                    vertex_stage: crate::ProgrammableStage {
++                        module: &vs_mod,
++                        entry_point: "vs_main",
++                        constants: &empty_constants,
++                        zero_initialize_workgroup_memory: false,
++                    },
++                },
++                primitive: wgt::PrimitiveState::default(),
++                depth_stencil: Some(wgt::DepthStencilState {
++                    format: wgt::TextureFormat::Depth32Float,
++                    depth_write_enabled: Some(true),
++                    depth_compare: Some(wgt::CompareFunction::Greater),
++                    stencil: wgt::StencilState::default(),
++                    bias: wgt::DepthBiasState::default(),
++                }),
++                multisample: wgt::MultisampleState::default(),
++                fragment_stage: fs_mod.map(|m| crate::ProgrammableStage {
++                    module: m,
++                    entry_point: "fs_main",
++                    constants: &empty_constants,
++                    zero_initialize_workgroup_memory: false,
++                }),
++                color_targets: if fs_mod.is_some() { &targets } else { &[] },
++                multiview_mask: None,
++                cache: Some(cache),
++            };
++            unsafe { device.create_render_pipeline(&desc) }.expect("create render pipeline")
++        };
++
++        // Session 1: startup pipelines (depth-only + fs_mod_1), serialize (segment 0).
++        let cache1 = unsafe {
++            device.create_pipeline_cache(&crate::PipelineCacheDescriptor {
++                label: Some("session1"),
++                data: None,
++            })
++        }
++        .expect("create cache1");
++        let _p_depth = make_rp(None, &cache1);
++        let _p1 = make_rp(Some(&fs_mod_1), &cache1);
++        let data1 = unsafe { device.pipeline_cache_get_data(&cache1) }.expect("serialize seg 0");
++        assert!(data1.starts_with(METAL_ARCHIVE_BUNDLE_MAGIC));
++
++        // Same session, t=15s fold: same VS + same FS entry point name ("fs_main"),
++        // different fragment body -> must seal segment 1 without gpuarchiver error.
++        let _p2 = make_rp(Some(&fs_mod_2), &cache1);
++        let data2 = unsafe { device.pipeline_cache_get_data(&cache1) }.expect("serialize seg 1");
++        assert_eq!(decode_archive_segments(&data2).unwrap().len(), 2);
++
++        // Calling get_data again without new misses must stay 2 segments and succeed.
++        let data2_repeat =
++            unsafe { device.pipeline_cache_get_data(&cache1) }.expect("repeat serialize");
++        assert_eq!(data2, data2_repeat);
++
++        // Session 2: reload 2-segment bundle, verify both hit (staging stays empty),
++        // then add fs_mod_3 (same VS + same FS name) and serialize segment 2.
++        let cache2 = unsafe {
++            device.create_pipeline_cache(&crate::PipelineCacheDescriptor {
++                label: Some("session2"),
++                data: Some(&data2),
++            })
++        }
++        .expect("reload cache2");
++        let _hit_depth = make_rp(None, &cache2);
++        let _hit1 = make_rp(Some(&fs_mod_1), &cache2);
++        let _hit2 = make_rp(Some(&fs_mod_2), &cache2);
++        assert_eq!(
++            cache2.state.as_ref().unwrap().read().staging_count,
++            0,
++            "all previously serialized pipelines must hit via FailOnBinaryArchiveMiss"
++        );
++        let _p3 = make_rp(Some(&fs_mod_3), &cache2);
++        assert_eq!(cache2.state.as_ref().unwrap().read().staging_count, 1);
++        let data3 = unsafe { device.pipeline_cache_get_data(&cache2) }.expect("serialize seg 2");
++        assert_eq!(decode_archive_segments(&data3).unwrap().len(), 3);
++
++        // Session 3: reload 3-segment bundle and verify all 4 pipelines hit.
++        let cache3 = unsafe {
++            device.create_pipeline_cache(&crate::PipelineCacheDescriptor {
++                label: Some("session3"),
++                data: Some(&data3),
++            })
++        }
++        .expect("reload cache3");
++        let _ = make_rp(None, &cache3);
++        let _ = make_rp(Some(&fs_mod_1), &cache3);
++        let _ = make_rp(Some(&fs_mod_2), &cache3);
++        let _ = make_rp(Some(&fs_mod_3), &cache3);
++        assert_eq!(
++            cache3.state.as_ref().unwrap().read().staging_count,
++            0,
++            "all 4 pipelines across 3 segments must hit"
++        );
++    }
++}
 diff --git a/src/metal/mod.rs b/src/metal/mod.rs
-index e227590..0663af0 100644
+index e227590..e2bff02 100644
 --- a/src/metal/mod.rs
 +++ b/src/metal/mod.rs
 @@ -47,9 +47,9 @@ use objc2::{
@@ -585,7 +1015,19 @@ index e227590..0663af0 100644
      MTLLanguageVersion, MTLLibrary, MTLPrimitiveType, MTLReadWriteTextureTier,
      MTLRenderCommandEncoder, MTLRenderPipelineState, MTLRenderStages, MTLResource,
      MTLResourceUsage, MTLSamplerState, MTLSharedEvent, MTLSize, MTLTexture, MTLTextureType,
-@@ -1082,6 +1082,19 @@ impl Default for UseResourceInfo {
+@@ -852,6 +852,11 @@ unsafe impl Sync for Buffer {}
+ impl crate::DynBuffer for Buffer {}
+ 
+ impl Buffer {
++    /// Returns the underlying `MTLBuffer`.
++    pub fn raw_handle(&self) -> &ProtocolObject<dyn MTLBuffer> {
++        &self.raw
++    }
++
+     fn as_raw(&self) -> NonNull<ProtocolObject<dyn MTLBuffer>> {
+         unsafe { NonNull::new_unchecked(Retained::as_ptr(&self.raw) as *mut _) }
+     }
+@@ -1082,6 +1087,19 @@ impl Default for UseResourceInfo {
      }
  }
  
@@ -605,7 +1047,7 @@ index e227590..0663af0 100644
  #[derive(Debug, Default)]
  pub struct BindGroup {
      counters: MultiStageResourceCounters,
-@@ -1090,7 +1103,12 @@ pub struct BindGroup {
+@@ -1090,7 +1108,12 @@ pub struct BindGroup {
      textures: Vec<NonNull<ProtocolObject<dyn MTLTexture>>>,
  
      argument_buffers: Vec<Retained<ProtocolObject<dyn MTLBuffer>>>,
@@ -619,7 +1061,7 @@ index e227590..0663af0 100644
  }
  
  impl crate::DynBindGroup for BindGroup {}
-@@ -1382,10 +1400,59 @@ unsafe impl Send for CommandBuffer {}
+@@ -1382,10 +1405,77 @@ unsafe impl Send for CommandBuffer {}
  unsafe impl Sync for CommandBuffer {}
  
  #[derive(Debug)]
@@ -630,8 +1072,8 @@ index e227590..0663af0 100644
 +
 +impl TempArchiveFile {
 +    pub(super) fn new(tag: &str) -> Self {
-+        static SEQ: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
-+        let id = SEQ.fetch_add(1, core::sync::atomic::Ordering::Relaxed);
++        static SEQ: atomic::AtomicU64 = atomic::AtomicU64::new(0);
++        let id = SEQ.fetch_add(1, atomic::Ordering::Relaxed);
 +        let pid = std::process::id();
 +        let path = std::env::temp_dir().join(format!("wgpu-mtl-archive-{tag}-{pid}-{id}.bin"));
 +        Self { path }
@@ -652,24 +1094,42 @@ index e227590..0663af0 100644
 +}
 +
 +#[derive(Debug)]
-+pub struct PipelineCache {
-+    /// Underlying Metal binary archive, or `None` when binary archives are
-+    /// unavailable on the OS version.
-+    archive: Option<Retained<ProtocolObject<dyn MTLBinaryArchive>>>,
++pub(super) struct SealedArchive {
++    pub(super) archive: Retained<ProtocolObject<dyn MTLBinaryArchive>>,
 +    /// Temporary file passed to `MTLBinaryArchiveDescriptor::setUrl` when
-+    /// loading initial cache data. Must stay alive for the lifetime of
-+    /// `archive` because `MTLBinaryArchive::serializeToURL` references the
-+    /// backing URL when serializing an unmodified or incrementally updated
-+    /// archive.
-+    backing_file: Option<TempArchiveFile>,
-+    /// Whether any new pipeline functions were added to `archive` since it was
-+    /// created or loaded.
-+    dirty: core::sync::atomic::AtomicBool,
-+    /// Synchronizes archive lookups (`FailOnBinaryArchiveMiss`, read lock)
-+    /// against mutations (`add*FunctionsWithDescriptor:error:` and
-+    /// `serializeToURL:error:`, write lock) across concurrent pipeline
-+    /// creation threads.
-+    archive_lock: RwLock<()>,
++    /// loading or sealing this segment. Must stay alive for the lifetime of
++    /// `archive`; this archive is never mutated or passed to `serializeToURL`
++    /// again, so the backing file remains intact for `pipeline_cache_get_data`.
++    pub(super) backing_file: TempArchiveFile,
++}
++
++#[derive(Debug, Default)]
++pub(super) struct PipelineCacheState {
++    /// Immutable binary archive segments loaded from initial cache data or
++    /// sealed by previous `pipeline_cache_get_data` calls. Never mutated:
++    /// Apple's `gpuarchiver` fails to repack an already-serialized or
++    /// URL-loaded `MTLBinaryArchive` when a newly added render pipeline reuses
++    /// a vertex stage (with a matching fragment entry-point name) already in
++    /// the archive, and `serializeToURL` on an unmodified URL-backed archive
++    /// can move/remove its backing URL.
++    pub(super) sealed: Vec<SealedArchive>,
++    /// Fresh empty `MTLBinaryArchive` (`url = None`) accumulating misses since
++    /// the last `pipeline_cache_get_data` call. Serialized at most once, then
++    /// moved into `sealed`.
++    pub(super) staging: Option<Retained<ProtocolObject<dyn MTLBinaryArchive>>>,
++    /// Number of pipeline functions added to `staging`.
++    pub(super) staging_count: usize,
++}
++
++#[derive(Debug)]
++pub struct PipelineCache {
++    /// `None` when binary archives are unavailable on the OS version.
++    /// Synchronizes lookups (`FailOnBinaryArchiveMiss`, shared read lock)
++    /// against staging updates and sealing (`pipeline_cache_get_data`,
++    /// exclusive write lock) across concurrent pipeline creation threads.
++    pub(super) state: Option<RwLock<PipelineCacheState>>,
++    /// Optional debug label forwarded to newly created staging archives.
++    pub(super) label: Option<String>,
 +}
  
  impl crate::DynPipelineCache for PipelineCache {}
