@@ -200,3 +200,12 @@ patches = ["patches/cliproxyapi-plus/capture.patch"]
 
 [inputs.sources.gotify-authentik-plugin]
 url = "github:ckocyigit/gotify-authentik-plugin?rev=2c1671905d7dca0e6081c1e53b2a3a97e71ed04c"
+
+# Local OCF/CoAP-DTLS Home Assistant integration for Samsung appliances.
+[inputs.sources.localthings]
+url = "github:mbillow/localthings"
+tag = "v{version}"
+
+[inputs.sources.smartthings-local]
+url = "github:QuiteYellow/SmartThings-Local"
+tag = "v{version}"

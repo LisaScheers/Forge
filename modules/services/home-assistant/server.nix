@@ -36,7 +36,6 @@ in {
         "cast"
         "homekit_controller"
         "homewizard"
-        "smartthings"
         "thread"
         # Recommended for fast zlib compression
         # https://www.home-assistant.io/integrations/isal

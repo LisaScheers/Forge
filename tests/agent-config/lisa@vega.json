@@ -37,6 +37,7 @@
       "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "1",
       "DISABLE_AUTOUPDATER": "1",
       "ENABLE_TOOL_SEARCH": "true",
+      "FORGE_AI_SSH_AGENT": "1",
       "OTEL_EXPORTER_OTLP_ENDPOINT": "https://otel.local.bylisa.dev",
       "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
       "OTEL_LOGS_EXPORTER": "otlp",
@@ -45,7 +46,8 @@
       "OTEL_LOG_USER_PROMPTS": "0",
       "OTEL_METRICS_EXPORTER": "otlp",
       "OTEL_METRIC_EXPORT_INTERVAL": "10000",
-      "OTEL_TRACES_EXPORTER": "otlp"
+      "OTEL_TRACES_EXPORTER": "otlp",
+      "SSH_AUTH_SOCK": "/Users/lisa/.local/state/ai-ssh-agent/agent.sock"
     },
     "fileSuggestion": {
       "command": "<store>/bin/claude-file-suggestion",
@@ -356,6 +358,12 @@
     },
     "sandbox_mode": "danger-full-access",
     "service_tier": "priority",
+    "shell_environment_policy": {
+      "set": {
+        "FORGE_AI_SSH_AGENT": "1",
+        "SSH_AUTH_SOCK": "/Users/lisa/.local/state/ai-ssh-agent/agent.sock"
+      }
+    },
     "tui": {
       "status_line": [
         "model-with-reasoning",

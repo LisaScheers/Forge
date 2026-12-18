@@ -43,6 +43,7 @@
 
     xdg.configFile."git/allowed_signers".text = ''
       lisa@scheers.tech ${signingKey}
+      lisa@scheers.tech ${lib.trim (builtins.readFile ../security/ssh/public-keys/ai-agent.pub)}
     '';
 
     home.packages = with pkgs; [

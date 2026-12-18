@@ -19,6 +19,7 @@
     "helium": "github:schembriaiden/helium-browser-nix-flake",
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:denful/import-tree",
+    "localthings": "github:mbillow/localthings",
     "modern-web-guidance": "https://registry.npmjs.org/modern-web-guidance/-/modern-web-guidance-{version}.tgz",
     "movie-night": "github:LisaScheers/movie-night",
     "nix-darwin": "https://flakehub.com/f/nix-darwin/nix-darwin/0.1.*",
@@ -32,6 +33,7 @@
     "orca-slicer-dmg": "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/{tag}/OrcaSlicer_Mac_universal_V{version}.dmg",
     "personal-website": "github:LisaScheers/me",
     "pwndbg": "github:pwndbg/pwndbg",
+    "smartthings-local": "github:QuiteYellow/SmartThings-Local",
     "steam-asahi": "github:sm-idk/steam-asahi",
     "systems": "github:nix-systems/default",
     "t3-code-nix": "github:LisaScheers/t3-code-nix",
@@ -264,6 +266,21 @@
     "lastModified": 1788467110,
     "public": true
   },
+  "localthings": {
+    "type": "github",
+    "owner": "mbillow",
+    "repo": "localthings",
+    "rev": "a2fafcdb72c4918569572c9b14d0b17cc4a06ddf",
+    "narHash": "sha256-gE9euTEMf8Xmik2+OP/SkHviVEcuou9WWGVcdggdaOY=",
+    "lastModified": 1797478469,
+    "archive": {
+      "hash": "sha256-VgbZYZXbJpbtfDbTD/7g2hQmE78J8FZwIqqRn03N/UE=",
+      "outHash": "sha256-YiayXf8dcgqeLUM+TtO1L0dxfD7hMs19k8koFeOOiWI="
+    },
+    "public": true,
+    "tag": "v0.42.0",
+    "version": "0.42.0"
+  },
   "modern-web-guidance": {
     "type": "fixed",
     "url": "https://registry.npmjs.org/modern-web-guidance/-/modern-web-guidance-1.0.5.tgz",
@@ -404,6 +421,21 @@
     "public": true,
     "tag": "2026.10.28",
     "version": "2026.10.28"
+  },
+  "smartthings-local": {
+    "type": "github",
+    "owner": "QuiteYellow",
+    "repo": "SmartThings-Local",
+    "rev": "cd873c592acb168ae6f01b4651bbb9f53f807bc7",
+    "narHash": "sha256-QeuRcPWSyWuDlj6NYHYjsGw7CD9vn2BZUmJ01JvxKyY=",
+    "lastModified": 1796933520,
+    "archive": {
+      "hash": "sha256-0DD16UhbRe2XIndT6ZzVECImz5vEQbESn3FtEiJQuak=",
+      "outHash": "sha256-P8uBxz9KW2ll002wB2voWi0xUL0LWKGMghwwsz/ps08="
+    },
+    "public": true,
+    "tag": "v0.1.27",
+    "version": "0.1.27"
   },
   "steam-asahi": {
     "type": "github",

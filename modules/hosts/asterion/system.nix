@@ -132,7 +132,10 @@
       };
     };
     users.users.root.openssh.authorizedKeys.keyFiles = [./vega.pub];
-    users.users.lisa.openssh.authorizedKeys.keyFiles = [./vega.pub];
+    users.users.lisa.openssh.authorizedKeys.keyFiles = [
+      ./vega.pub
+      ../../security/ssh/public-keys/ai-agent.pub
+    ];
 
     nix.settings = {
       experimental-features = ["nix-command" "flakes"];

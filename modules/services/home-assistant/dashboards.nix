@@ -75,12 +75,12 @@
         conditions = [
           {
             condition = "state";
-            entity = "sensor.laundry_room_washer_machine_state";
-            state = "run";
+            entity = "sensor.laundry_room_samsung_washer_machine_state";
+            state = "active";
           }
           {
             condition = "state";
-            entity = "sensor.laundry_room_washer_machine_state";
+            entity = "sensor.laundry_room_samsung_washer_machine_state";
             state = "pause";
           }
         ];
@@ -101,14 +101,14 @@
             ])
             (section [
               (heading "Laundry room" "mdi:washing-machine")
-              (tile "sensor.laundry_room_washer_machine_state" "Washer")
-              (tile "sensor.laundry_room_washer_job_state" "Current job")
-              (tile "sensor.laundry_room_washer_power" "Washer power")
-              (tile "binary_sensor.laundry_room_washer_remote_control" "Remote control")
+              (tile "sensor.laundry_room_samsung_washer_machine_state" "Washer")
+              (tile "sensor.laundry_room_samsung_washer_progress" "Current job")
+              (tile "sensor.laundry_room_samsung_washer_progress_percent" "Progress")
+              (tile "binary_sensor.laundry_room_samsung_washer_smart_control" "Smart Control")
               {
                 type = "conditional";
                 conditions = activeCycle;
-                card = tile "sensor.laundry_room_washer_completion_time" "Finishes at";
+                card = tile "sensor.laundry_room_samsung_washer_estimated_finish" "Finishes at";
               }
               (navigate "Laundry" "mdi:washing-machine" "/home-laundry/overview")
             ])
@@ -161,7 +161,6 @@
                 type = "energy-devices-graph";
                 title = "Appliance energy";
               }
-              (graph "sensor.laundry_room_washer_power" "Washer power" "#8dcaff")
               (navigate "Full Energy dashboard" "mdi:lightning-bolt" "/energy")
             ])
           ])
@@ -174,14 +173,14 @@
           (view "Laundry" [
             (section [
               (heading "Samsung washer" "mdi:washing-machine")
-              (tile "sensor.laundry_room_washer_machine_state" "Washer")
-              (tile "sensor.laundry_room_washer_job_state" "Current job")
-              (tile "binary_sensor.laundry_room_washer_power" "Power")
-              (tile "binary_sensor.laundry_room_washer_child_lock" "Child lock")
+              (tile "sensor.laundry_room_samsung_washer_machine_state" "Washer")
+              (tile "sensor.laundry_room_samsung_washer_progress" "Current job")
+              (tile "binary_sensor.laundry_room_samsung_washer_power" "Power")
+              (tile "binary_sensor.laundry_room_samsung_washer_child_lock" "Child lock")
               {
                 type = "conditional";
                 conditions = activeCycle;
-                card = tile "sensor.laundry_room_washer_completion_time" "Finishes at";
+                card = tile "sensor.laundry_room_samsung_washer_estimated_finish" "Finishes at";
               }
               {
                 type = "entities";
@@ -189,17 +188,22 @@
                 show_header_toggle = false;
                 entities = [
                   {
-                    entity = "select.laundry_room_washer_water_temperature";
+                    entity = "select.laundry_room_samsung_washer_cycle";
+                    name = "Cycle";
+                    type = "simple-entity";
+                  }
+                  {
+                    entity = "select.laundry_room_samsung_washer_wash_temperature";
                     name = "Temperature";
                     type = "simple-entity";
                   }
                   {
-                    entity = "select.laundry_room_washer_spin_level";
+                    entity = "select.laundry_room_samsung_washer_spin_speed";
                     name = "Spin speed";
                     type = "simple-entity";
                   }
                   {
-                    entity = "number.laundry_room_washer_rinse_cycles";
+                    entity = "select.laundry_room_samsung_washer_rinse_cycles";
                     name = "Rinse cycles";
                     type = "simple-entity";
                   }
@@ -207,8 +211,7 @@
               }
             ])
             (section [
-              (heading "Power & energy" "mdi:lightning-bolt")
-              (graph "sensor.laundry_room_washer_power" "Washer power" "#8dcaff")
+              (heading "Energy" "mdi:lightning-bolt")
               {
                 type = "statistics-graph";
                 title = "Daily washer energy";
@@ -216,19 +219,19 @@
                 period = "day";
                 days_to_show = 7;
                 stat_types = ["change"];
-                entities = ["sensor.laundry_room_washer_energy"];
+                entities = ["sensor.laundry_room_samsung_washer_energy"];
               }
             ])
             (section [
               (heading "Controls" "mdi:tune-variant")
-              (tile "binary_sensor.laundry_room_washer_remote_control" "Remote control")
+              (tile "binary_sensor.laundry_room_samsung_washer_smart_control" "Smart Control")
               # Do not offer start/pause/settings while Smart Control is off.
               {
                 type = "conditional";
                 conditions = [
                   {
                     condition = "state";
-                    entity = "binary_sensor.laundry_room_washer_remote_control";
+                    entity = "binary_sensor.laundry_room_samsung_washer_smart_control";
                     state = "off";
                   }
                 ];
@@ -242,7 +245,7 @@
                 conditions = [
                   {
                     condition = "state";
-                    entity = "binary_sensor.laundry_room_washer_remote_control";
+                    entity = "binary_sensor.laundry_room_samsung_washer_smart_control";
                     state = "on";
                   }
                 ];
@@ -252,23 +255,35 @@
                   show_header_toggle = false;
                   entities = [
                     {
-                      entity = "select.laundry_room_washer";
-                      name = "Machine control";
+                      entity = "button.laundry_room_samsung_washer_start";
+                      name = "Start";
                     }
                     {
-                      entity = "select.laundry_room_washer_water_temperature";
+                      entity = "button.laundry_room_samsung_washer_pause";
+                      name = "Pause";
+                    }
+                    {
+                      entity = "button.laundry_room_samsung_washer_stop";
+                      name = "Stop";
+                    }
+                    {
+                      entity = "select.laundry_room_samsung_washer_cycle";
+                      name = "Cycle";
+                    }
+                    {
+                      entity = "select.laundry_room_samsung_washer_wash_temperature";
                       name = "Temperature";
                     }
                     {
-                      entity = "select.laundry_room_washer_spin_level";
+                      entity = "select.laundry_room_samsung_washer_spin_speed";
                       name = "Spin speed";
                     }
                     {
-                      entity = "number.laundry_room_washer_rinse_cycles";
+                      entity = "select.laundry_room_samsung_washer_rinse_cycles";
                       name = "Rinse cycles";
                     }
                     {
-                      entity = "switch.laundry_room_washer_bubble_soak";
+                      entity = "switch.laundry_room_samsung_washer_bubble_soak";
                       name = "Bubble soak";
                     }
                   ];

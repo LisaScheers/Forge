@@ -294,6 +294,27 @@ its instructions:
 - **Network.** Every client keeps network access, so a prompt injection that gets
   a command to run can send what that command can read.
 
+## SSH authentication agent
+
+On Vega, coding agents do not share Lisa's 1Password SSH agent. `modules/security/ssh/ai-agent.nix`
+runs `ai-ssh-agent` (`tools/ai-ssh-agent/`) as a `launchd` user agent listening on
+`~/.local/state/ai-ssh-agent/agent.sock`.
+
+- **Touch ID once per restart.** Private keys stay in 1Password (item UUID
+  `vbx45j7yaxfrios7szhe4otqdq` by default, configured via `forge.ai-ssh-agent.keys`).
+  After the daemon starts or restarts, the first signing request (or `ai-ssh-agent unlock`)
+  loads the key(s) into RAM via 1Password's Touch ID prompt; every later SSH auth or Git
+  commit signature runs without prompts until restart or `ai-ssh-agent lock`. A 15-second
+  cooldown after a cancelled unlock stops retrying agents from spamming Touch ID dialogs.
+- **Scoped routing.** Claude Code, Codex, Antigravity CLI (`agy`), Grok (`grok`), Muse (`muse`),
+  and T3 Code's Antigravity ACP shells route `SSH_AUTH_SOCK`, `~/.ssh/config` (`Match exec`),
+  and Git commit signing (`ai-ssh-agent-git-sign`) to `ai-ssh-agent`. Lisa's interactive shells
+  and personal commits keep using 1Password (`op-ssh-sign`) and her personal keys.
+- **Audit logs.** Every identity list, session bind (remote host key fingerprint), SSH userauth,
+  Git `sshsig` commit signature, unlock, lock, and rejected `ssh-add` mutation is written to
+  `~/Library/Logs/ai-ssh-agent/audit.jsonl` with caller PID, process ancestry, inferred AI actor,
+  and command line. Inspect with `ai-ssh-agent logs` (`-f` to follow) and `ai-ssh-agent status`.
+
 ## Mutable settings
 
 Claude Code, Codex, Antigravity and Zed use mutable settings. Activation merges the

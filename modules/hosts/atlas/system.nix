@@ -44,9 +44,12 @@
         isNormalUser = true;
         description = "Lisa user";
         extraGroups = ["wheel"];
-        openssh.authorizedKeys.keys = [
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICFzIIn0D0sH6Pual0iAlciIDZo6T0qlWWCgRpQhq8U3"
-        ];
+        openssh.authorizedKeys = {
+          keys = [
+            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICFzIIn0D0sH6Pual0iAlciIDZo6T0qlWWCgRpQhq8U3"
+          ];
+          keyFiles = [../../security/ssh/public-keys/ai-agent.pub];
+        };
       };
     };
 

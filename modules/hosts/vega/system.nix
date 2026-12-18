@@ -14,6 +14,7 @@ in {
     };
     users.users.lisa.openssh.authorizedKeys.keyFiles = [
       ../../security/ssh/public-keys/home-server.pub
+      ../../security/ssh/public-keys/ai-agent.pub
     ];
     programs.ssh.knownHosts.vega-local = {
       hostNames = ["localhost"];
