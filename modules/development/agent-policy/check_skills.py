@@ -20,9 +20,18 @@ FRONTMATTER = re.compile(r"\A---\n(.*?)^---$\n?(.*)", re.S | re.M)
 
 
 def problems(skill):
-    source = skill / "SKILL.md"
-    if not source.is_file():
-        return [f"{skill}: no SKILL.md"]
+    if skill.is_file():
+        source = skill
+        expected_name = skill.stem
+        require_name = False
+        root = None
+    else:
+        source = skill / "SKILL.md"
+        expected_name = skill.name
+        require_name = True
+        root = skill
+        if not source.is_file():
+            return [f"{skill}: no SKILL.md"]
     text = source.read_text(encoding="utf-8")
     match = FRONTMATTER.match(text)
     if not match:
@@ -32,22 +41,32 @@ def problems(skill):
     except yaml.YAMLError as error:
         return [f"{source}: invalid YAML frontmatter: {error}"]
     found = []
+    if not NAME.match(expected_name):
+        found.append(f"{source}: skill name {expected_name!r} must match {NAME.pattern}")
     name = meta.get("name")
-    if name != skill.name or not NAME.match(str(name)):
-        found.append(f"{source}: name {name!r} must equal the directory name {skill.name!r}")
+    if name is not None:
+        if name != expected_name or not NAME.match(str(name)):
+            found.append(f"{source}: name {name!r} must equal {expected_name!r}")
+    elif require_name:
+        found.append(f"{source}: name {name!r} must equal the directory name {expected_name!r}")
     description = meta.get("description")
     if not isinstance(description, str) or not description.strip():
         found.append(f"{source}: missing description")
     elif len(description) > 1024:
         found.append(f"{source}: description is {len(description)} characters; clients truncate after 1024")
     for reference in sorted(set(BUNDLED.findall(match[2]))):
-        if not (skill / reference).exists():
+        if root is None or not (root / reference).exists():
             found.append(f"{source}: references missing {reference}")
     return found
 
 
 def main():
-    skills = [path for root in sys.argv[1:] for path in sorted(Path(root).iterdir()) if path.is_dir()]
+    skills = [
+        path
+        for root in sys.argv[1:]
+        for path in sorted(Path(root).iterdir())
+        if path.is_dir() or (path.is_file() and path.suffix == ".md")
+    ]
     found = [problem for skill in skills for problem in problems(skill)]
     for problem in found:
         print(problem, file=sys.stderr)

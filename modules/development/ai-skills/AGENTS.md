@@ -18,33 +18,7 @@ Lisa uses Nix to manage her systems. Prefer declarative Nix and Home Manager ove
 - Bold ideas are welcome when they materially improve the result.
 - Use type safety where it removes real invalid states. Avoid `any`, needless casts, and wrapper functions that exist only to cast.
 - Follow the repository's existing language, design, and testing conventions before introducing a new one.
-- Add comments only for non-obvious behavior or constraints. Keep them synchronized with the code.
-- Run the narrowest direct check that proves the requested result in the relevant environment, plus required repository checks. Add broader checks only when the affected boundary or failure cost warrants them.
-- Add tests for meaningful behavior and regression risks. Avoid tests that only mirror the implementation of a reversible, low-impact change. Once checks pass, repeat or broaden them only after new changes, failures, or unresolved concerns.
-- In zsh, never use special parameters such as `path` or `status` as scratch variables. Use descriptive names such as `file_path` and `command_status`; select the required shell explicitly for shell-specific snippets.
 - For standalone helpers with known external dependencies, use the existing `nix-dependencies` workflow before execution.
-
-## Communication
-
-Lead with the result. Use plain words, active voice, and concrete claims. Default to concise paragraphs; use lists and tables when they improve comparison or scanning. Preserve material caveats. Omit generic praise, filler, stock phrases, process narration, and unnecessary sign-offs. For completed changes, state what changed, what verified it, and any remaining blocker.
-
-## Delegation
-
-Work in the primary agent by default. Use subagents only when Lisa explicitly requests delegation or an applicable skill explicitly requires it. Unless Lisa requests a larger team, use at most two subagents in total for the task, with no nested delegation. Assign exclusive file ownership before parallel edits. Review their artifacts and run the relevant integration checks before accepting them.
-
-## Council
-
-A request for `council` asks for its three-member team. The members are Claude Opus through Claude Code, the latest GPT model through Codex, and the strongest Gemini model T3 Code lists for Antigravity, each at high reasoning effort. "Council 9" or "council 9.5" sets the minimum score every member must give before the work is done. Stop after three scored rounds, or earlier when a round makes no progress, and report the open disagreements instead of starting another round.
-
-## Visual work
-
-Preserve the existing design system first. When a project has no visual direction, default to true black `#000`, white primary text, dense information, minimal copy. Avoid continuous repaint effects such as pulse, shimmer, or blur.
-
-For a non-trivial web interface, web layout, or website copy change with several viable directions, create genuinely different static mocks, publish them with `html-communication` and `postplan`, and stop for a choice before editing product components.
-
-## Pull requests
-
-Use `file-pr` when asked to open a pull request; follow up with `babysit-pr` even when the user has not explicitly asked to monitor one. Those skills own pull request conventions and merge boundaries.
 
 ## Information about me and my life
 

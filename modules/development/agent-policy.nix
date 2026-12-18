@@ -260,13 +260,11 @@ in {
       else loading (builtins.elem name claudeServers) claudeDefers
     } | ${loading (codexServers ? ${name}) (builtins.elem "direct" (codexServer.omit_tools_from or []))} | ${loading (builtins.elem name zedServers) false} | ${antigravityLoading name} |";
     skillCount = client: toString (builtins.length (builtins.attrNames vegaHome.programs.${client}.skills));
-    pstackCount = toString (builtins.length (builtins.attrNames (builtins.readDir ./ai-skills/pstack/skills)));
     catalogue = lib.concatStringsSep "\n" ([
         "<!-- catalogue:start: rendered from Nix; checks.agent-policy prints the current version when this differs -->"
         "| Skills on Vega | Claude | Codex | Antigravity | Copilot |"
         "| --- | ---: | ---: | ---: | ---: |"
         "| Installed | ${skillCount "claude-code"} | ${skillCount "codex"} | ${skillCount "antigravity-cli"} | ${skillCount "github-copilot-cli"} |"
-        "| Of which pstack, manual only | ${pstackCount} | ${pstackCount} | 0 | 0 |"
         ""
         "| MCP server | Claude | Codex | Zed | Antigravity |"
         "| --- | --- | --- | --- | --- |"
@@ -283,32 +281,29 @@ in {
       Copilot = "github-copilot-cli";
     };
     installedSkills = client: builtins.attrNames vegaHome.programs.${client}.skills;
-    tstackNames = ["council" "full-send" "full-stop" "sol-loop"];
+    bundledSkillNames = lib.unique (lib.concatLists (lib.mapAttrsToList (
+      entry: type:
+        if type == "regular" && lib.hasSuffix ".md" entry
+        then [(lib.removeSuffix ".md" entry)]
+        else if type == "directory"
+        then [entry]
+        else []
+    ) (builtins.readDir ./ai-skills/skills)));
     skillEntry = name: let
-      bundled = ./ai-skills/skills + "/${name}";
-      pstack = ./ai-skills/pstack/skills + "/${name}";
-      isTstack = builtins.elem name tstackNames;
+      isBundled = builtins.elem name bundledSkillNames;
       extra = local.forge.ai-skills.extraSkills;
     in {
       inherit name;
       clients = builtins.filter (client: builtins.elem name (installedSkills skillClients.${client})) (builtins.attrNames skillClients);
       source =
-        if builtins.pathExists bundled
+        if isBundled
         then "bundled"
-        else if builtins.pathExists pstack
-        then "pstack"
-        else if isTstack
-        then "tstack"
         else if extra ? ${name}
         then "pinned extra"
         else "REA";
-      # This system's own copy of tstack, so nothing is built for Vega here.
+      # This system's own copy of generated skills, so nothing is built for Vega here.
       dir =
-        if builtins.pathExists bundled
-        then bundled
-        else if builtins.pathExists pstack
-        then pstack
-        else if isTstack
+        if isBundled
         then local.programs.codex.skills.${name}
         else extra.${name} or null;
     };
@@ -320,9 +315,7 @@ in {
     # Each skill name must come from exactly one set; a second copy would
     # silently replace the first in whichever client merges them last.
     skillSets = {
-      bundled = builtins.attrNames (builtins.readDir ./ai-skills/skills);
-      pstack = builtins.attrNames (builtins.readDir ./ai-skills/pstack/skills);
-      tstack = tstackNames;
+      bundled = bundledSkillNames;
       extra = builtins.attrNames local.forge.ai-skills.extraSkills;
       rea = ["reverse-engineer-anything"];
     };
@@ -377,8 +370,8 @@ in {
     standaloneWorks =
       standalone.programs.codex.context
       == ./ai-skills/AGENTS.md
-      && standalone.programs.claude-code.skills ? file-pr
-      && standalone.programs.codex.skills ? principle-fix-root-causes;
+      && standalone.programs.claude-code.skills ? nix-dependencies
+      && standalone.programs.codex.skills ? frontend-design;
 
     # Snapshots of each home's rendered agent settings, kept in tests/agent-config.
     # Store paths become `<store>`, so a Nixpkgs update alone changes nothing.
@@ -450,10 +443,6 @@ in {
     # Home Manager's own merge steps, which write the live files at activation.
     antigravityMerges = local.home.activation ? antigravitySettings;
     zedMerges = local.home.activation ? zedSettingsActivation;
-    # Each pstack skill as Claude receives it, to compare with the vendored copy.
-    claudePstack = pkgs.writeText "claude-pstack-skills.json" (builtins.toJSON (
-      lib.genAttrs (builtins.attrNames (builtins.readDir ./ai-skills/pstack/skills)) (name: "${local.programs.claude-code.skills.${name}}")
-    ));
     merge = pkgs.writeText "agent-settings-merge.sh" (lib.concatMapStringsSep "\n" (step: local.home.activation.${step}.data) (
       ["codexMutableSettings" "claudeCodeSettings"]
       ++ lib.optional antigravityMerges "antigravitySettings"
@@ -471,7 +460,8 @@ in {
       } ''
         cd ${./agent-policy}
         python3 -B -m unittest test_policy_status test_retire_settings test_context_baseline test_skills_catalogue
-        python3 -B check_skills.py ${./ai-skills/skills} ${./ai-skills/pstack/skills}
+        python3 -B -m unittest discover -s ${./ai-skills} -p 'test_*.py'
+        python3 -B check_skills.py ${./ai-skills/skills}
         python3 -B skills_catalogue.py references ${./ai-skills/AGENTS.md} ${agentSkillNames}
         # `@` completion ranks the fuzzy match first and includes untracked files.
         project="$TMPDIR/project"
@@ -480,20 +470,6 @@ in {
         first=$(echo '{"query": "comp butt"}' | CLAUDE_PROJECT_DIR="$project" ${local.programs.claude-code.settings.fileSuggestion.command} | head -n 1)
         [ "$first" = src/components/Button.tsx ] || { echo "file suggestion returned '$first'" >&2; exit 1; }
         [ "$(echo '{"query": ""}' | CLAUDE_PROJECT_DIR="$project" ${local.programs.claude-code.settings.fileSuggestion.command} | grep -c .git/)" = 0 ]
-        # Claude's pstack copies gain the manual-only flag in their frontmatter,
-        # exactly when Codex's policy says so, and nothing else changes.
-        python3 -B - ${./ai-skills/pstack/skills} ${claudePstack} <<'PY'
-        import json, pathlib, sys
-        vendored = pathlib.Path(sys.argv[1])
-        for name, copy in json.loads(pathlib.Path(sys.argv[2]).read_text()).items():
-            policy = vendored / name / "agents/openai.yaml"
-            manual = policy.is_file() and "allow_implicit_invocation: false" in policy.read_text()
-            _, front, body = (vendored / name / "SKILL.md").read_text().split("---\n", 2)
-            _, claude_front, claude_body = (pathlib.Path(copy) / "SKILL.md").read_text().split("---\n", 2)
-            expected = "disable-model-invocation: true\n" + front if manual else front
-            assert claude_front == expected and claude_body == body, f"{name}: Claude's copy differs from the vendored skill beyond the manual-only flag"
-        print("Claude's pstack copies match their invocation policy")
-        PY
         # The status line shows what Claude reports and skips what it leaves out.
         line=$(echo '{"model": {"display_name": "Opus 5.5"}, "effort": {"level": "high"}, "context_window": {"used_percentage": 23.4}, "rate_limits": {"five_hour": {"used_percentage": 41}}}' \
           | ${local.programs.claude-code.settings.statusLine.command})

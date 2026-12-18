@@ -82,7 +82,7 @@ def render(entries, agents_text):
         "",
         "Every skill installed for Lisa's agents on Vega, with the clients that load",
         "it and the first sentence of its description. [Coding agents](agents.md)",
-        "explains where each set comes from. pstack skills run only when named.",
+        "explains where each set comes from.",
         "",
         "| Skill | Set | " + " | ".join(CLIENTS) + " | What it does |",
         "| --- | --- | " + " | ".join(":-:" for _ in CLIENTS) + " | --- |",

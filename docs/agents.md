@@ -116,8 +116,7 @@ lists every skill with its clients and what it does, generated the same way.
 <!-- catalogue:start: rendered from Nix; checks.agent-policy prints the current version when this differs -->
 | Skills on Vega | Claude | Codex | Antigravity | Copilot |
 | --- | ---: | ---: | ---: | ---: |
-| Installed | 67 | 68 | 14 | 14 |
-| Of which pstack, manual only | 49 | 49 | 0 | 0 |
+| Installed | 5 | 6 | 5 | 5 |
 
 | MCP server | Claude | Codex | Zed | Antigravity |
 | --- | --- | --- | --- | --- |
@@ -131,17 +130,13 @@ lists every skill with its clients and what it does, generated the same way.
 
 | Skill set | Source | Claude | Codex | Antigravity, Copilot |
 | --- | --- | --- | --- | --- |
-| Bundled skills | `ai-skills/skills/` | yes | yes | yes |
-| tstack (`council`, `full-send`, `full-stop`, `sol-loop`) | flake input `tstack` | yes | yes | no |
-| `anatomy` | flake input `anatomy` | yes | yes | yes |
-| `ui-sdk` ([ui-sdk.dev](https://ui-sdk.dev/)) | flake input `ui-sdk`, `packages/core/skills/ui-sdk` | yes | yes | yes |
-| Google Chrome's `modern-web-guidance` and `chrome-extensions` ([Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance)) | fixed pin `modern-web-guidance` (the npm release), built by `packages/modern-web-guidance` | yes | yes | yes |
-| pstack | vendored, provenance in `ai-skills/pstack/IMPORT.md` | yes, manual only | yes, manual only | no |
+| Bundled skills | `ai-skills/skills/` (`<name>.md` or `<name>/`) | yes | yes | yes |
+| `ui-sdk` ([ui-sdk.dev](https://ui-sdk.dev/)) | tack pin `ui-sdk`, `packages/core/skills/ui-sdk` | yes | yes | yes |
+| Google Chrome's `modern-web-guidance` ([Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance)) | fixed pin `modern-web-guidance` (the npm release), built by `packages/modern-web-guidance` | yes | yes | yes |
 | REA's `reverse-engineer-anything` | REA package | no | yes | no |
 
-The two inputs move with `.tack/pins.lock.json`, so the daily lock-update pull
+Pinned inputs move with `.tack/pins.lock.json`, so the daily lock-update pull
 request, which CI builds and Lisa merges, also brings their new revisions.
-pstack is vendored and updated by hand, as `IMPORT.md` describes.
 
 Modern Web Guidance's pin follows the npm registry rather than GitHub, because
 only the npm release ships the search CLI and index with the skill text; tack
@@ -151,16 +146,17 @@ store instead of `npx -y modern-web-guidance@latest`, so it needs no network,
 and the wrapper sets `DISABLE_TELEMETRY=1` unless the environment already sets
 it.
 
-All 49 pstack skills set `allow_implicit_invocation: false` in
-`agents/openai.yaml`, so Codex never loads them on its own. Claude reads the same
-policy from frontmatter, so its copies gain `disable-model-invocation: true` at
-build time: they run only when named and add nothing to the model's context.
-`checks.agent-policy` validates every bundled and pstack `SKILL.md`: its
-frontmatter, a name equal to its directory, a description within the
-1,024-character limit, and the reference files it names. It also fails when two
-sets ship a skill with the same name, which would silently replace one with the
-other. [Skills](skills.md#context-budget) estimates what the skill index costs
-each session.
+Single-file bundled skills (`ai-skills/skills/<name>.md`) and directory skills
+without `agents/openai.yaml` are built into `<name>/SKILL.md` plus a generated
+`agents/openai.yaml` at build time; setting `disable-model-invocation: true` in
+frontmatter carries `allow_implicit_invocation: false` into Codex's
+`agents/openai.yaml`.
+`checks.agent-policy` validates every bundled skill: its frontmatter, a name
+matching its filename or directory, a description within the 1,024-character
+limit, and any reference files it names. It also fails when two sets ship a
+skill with the same name, which would silently replace one with the other.
+[Skills](skills.md#context-budget) estimates what the skill index costs each
+session.
 
 ## MCP servers
 

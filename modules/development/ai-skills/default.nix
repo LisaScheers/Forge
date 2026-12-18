@@ -1,4 +1,4 @@
-{inputs, ...}: {
+_: {
   home.ai-environment = {
     config,
     lib,
@@ -7,52 +7,52 @@
   }: let
     cfg = config.forge.ai-skills;
     skillType = lib.types.either lib.types.lines lib.types.path;
-    # scan the skills directory for all skills, and make them available to the user
-    bundledSkills = builtins.listToAttrs (map (skill: {
-      name = skill;
-      value =
-        if skill == "visualize"
-        then "${import ../../../packages/visualize-skill/package.nix {
-          inherit pkgs;
-          src = ./skills/visualize;
-        }}"
-        else ./skills/${skill};
-    }) (builtins.attrNames (builtins.readDir ./skills)));
-    pstackSkills = builtins.listToAttrs (map (skill: {
-      name = skill;
-      value = ./pstack/skills/${skill};
-    }) (builtins.attrNames (builtins.readDir ./pstack/skills)));
-    # Codex reads a skill's invocation policy from agents/openai.yaml; Claude
-    # reads it from the SKILL.md frontmatter. Carry the manual-only policy over.
-    manualOnly = path: lib.hasInfix "allow_implicit_invocation: false" (builtins.readFile (path + "/agents/openai.yaml"));
-    claudePstackSkills =
-      lib.mapAttrs (
-        name: path:
-          if manualOnly path
-          then
-            pkgs.runCommandLocal "claude-skill-${name}" {} ''
-              cp -r ${path} "$out"
-              chmod -R u+w "$out"
-              sed -i '0,/^---$/s//---\ndisable-model-invocation: true/' "$out/SKILL.md"
-            ''
-          else path
+    skillBuilder = pkgs.python3.withPackages (ps: [ps.pyyaml]);
+    buildSkill = name: src:
+      pkgs.runCommandLocal "skill-${name}" {nativeBuildInputs = [skillBuilder];} ''
+        python3 -B ${./build_skill.py} ${lib.escapeShellArg name} ${src} "$out"
+      '';
+    # A bundled skill can be a single `<name>.md` file or a `<name>/` directory
+    # (for skills with bundled references/scripts). Nix builds the `<name>/SKILL.md`
+    # and `<name>/agents/openai.yaml` structure automatically when needed.
+    bundledSkillSpecs = lib.concatLists (lib.mapAttrsToList (
+        entry: type:
+          if type == "regular" && lib.hasSuffix ".md" entry
+          then let
+            name = lib.removeSuffix ".md" entry;
+          in [
+            {
+              inherit name;
+              value = buildSkill name (./skills + "/${entry}");
+            }
+          ]
+          else if type == "directory"
+          then let
+            src = ./skills + "/${entry}";
+          in [
+            {
+              name = entry;
+              value =
+                if builtins.pathExists (src + "/agents/openai.yaml")
+                then src
+                else buildSkill entry src;
+            }
+          ]
+          else []
       )
-      pstackSkills;
-    inherit (inputs) tstack;
-    # Bundled file-pr and babysit-pr replace tstack's versions, which full-send calls by name.
-    tstackSkills = lib.genAttrs ["council" "full-send" "full-stop" "sol-loop"] (skill: "${tstack}/skills/${skill}");
+      (builtins.readDir ./skills));
+    bundledSkillNames = map (spec: spec.name) bundledSkillSpecs;
+    duplicateBundledSkills = lib.unique (builtins.filter (name: builtins.length (builtins.filter (other: other == name) bundledSkillNames) > 1) bundledSkillNames);
+    bundledSkills = assert lib.assertMsg (duplicateBundledSkills == [])
+    "Duplicate bundled skills in modules/development/ai-skills/skills (both <name>.md and <name>/ exist): ${lib.concatStringsSep ", " duplicateBundledSkills}";
+      builtins.listToAttrs bundledSkillSpecs;
     effectiveSkills =
       lib.optionalAttrs cfg.enableBundledSkills bundledSkills
       // cfg.extraSkills;
-    effectiveAgentSkills =
-      lib.optionalAttrs cfg.enableTstackSkills tstackSkills
-      // effectiveSkills;
-    effectiveCodexSkills =
-      effectiveAgentSkills
-      // lib.optionalAttrs cfg.enablePstackSkills pstackSkills;
-    effectiveClaudeSkills =
-      effectiveAgentSkills
-      // lib.optionalAttrs cfg.enablePstackSkills claudePstackSkills;
+    effectiveAgentSkills = effectiveSkills;
+    effectiveAntigravitySkills = effectiveAgentSkills;
+    effectiveCodexSkills = effectiveAgentSkills;
+    effectiveClaudeSkills = effectiveAgentSkills;
   in {
     options.forge.ai-skills = {
       enable = (lib.mkEnableOption "the declarative ai skills environment") // {default = true;};
@@ -68,18 +68,6 @@
         type = lib.types.bool;
         default = true;
         description = "Whether to install the draft skills bundled with this module.";
-      };
-
-      enablePstackSkills = lib.mkOption {
-        type = lib.types.bool;
-        default = true;
-        description = "Whether to install the separately maintained pstack skills in Codex and Claude Code.";
-      };
-
-      enableTstackSkills = lib.mkOption {
-        type = lib.types.bool;
-        default = true;
-        description = "Whether to install Theo's council, full-send, full-stop, and sol-loop skills in Codex and Claude Code.";
       };
 
       extraSkills = lib.mkOption {
@@ -106,7 +94,7 @@
 
         antigravity-cli = {
           context.GEMINI = cfg.agentsFile;
-          skills = effectiveSkills;
+          skills = effectiveAntigravitySkills;
         };
 
         github-copilot-cli = {

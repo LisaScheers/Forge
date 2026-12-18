@@ -1,7 +1,6 @@
 {
   "$declared": {
     "agenix": "github:ryantm/agenix",
-    "anatomy": "github:wheresryan22/anatomy",
     "antigravity-cli": "github:selfhost-it/antigravity-cli-nix",
     "asahi-installer": "github:AsahiLinux/asahi-installer?rev=e93743d52178b3e26e428fa05174ef549abf30cb",
     "asterion-m1n1": "github:omacom/m1n1?rev=ba130ffbeeadaa35215ed88b07ebcee3199d0be7",
@@ -37,7 +36,6 @@
     "systems": "github:nix-systems/default",
     "t3-code-nix": "github:LisaScheers/t3-code-nix",
     "tack": "github:manic-systems/tack",
-    "tstack": "github:t3dotgg/tstack",
     "ui-sdk": "github:vercel-labs/ui",
     "zed": "github:zed-industries/zed"
   },
@@ -50,26 +48,13 @@
     "lastModified": 1795823210,
     "public": true
   },
-  "anatomy": {
-    "type": "github",
-    "owner": "wheresryan22",
-    "repo": "anatomy",
-    "rev": "1482e8469b0a9e0d8cc18ea2740a01423d29ae80",
-    "narHash": "sha256-v6g6CBGc5p95wdyLJ+UeBuUtX4PMZza31mCz8tvhBjM=",
-    "lastModified": 1792354824,
-    "archive": {
-      "hash": "sha256-NX5gRo8/5XMTuWg69Gt0wCfVV9v60GPmkVaxZQWDW6E=",
-      "outHash": "sha256-5ksFmqH45H7XJYx2slbKwWovg65/QYJo39iwPPuJcf8="
-    },
-    "public": true
-  },
   "antigravity-cli": {
     "type": "github",
     "owner": "selfhost-it",
     "repo": "antigravity-cli-nix",
-    "rev": "fef70d2d65e415429f902817036ec9a5fd342de5",
-    "narHash": "sha256-zYtyDR86AqoD4asLHWeCBsIdOJHt0cigYgv8OGPTfQ8=",
-    "lastModified": 1796900416,
+    "rev": "8712cec8657be0853d4ca0d427882497d6f5b97f",
+    "narHash": "sha256-q7a+e/QMuTKf9UbYuucbjkY+yGUochXQnRQFu+XnU5A=",
+    "lastModified": 1797526828,
     "public": true
   },
   "asahi-installer": {
@@ -189,9 +174,9 @@
     "type": "github",
     "owner": "sadjow",
     "repo": "codex-cli-nix",
-    "rev": "b5d28681bdf1f080d5da2d5186425f2ee26502c3",
-    "narHash": "sha256-KY1ilKrYf33pOm4GTZJryA6lRYY60lWO8QRIiz3lTQA=",
-    "lastModified": 1796933437,
+    "rev": "dbc8583e9c36485ce9ffed56653649f141db68d3",
+    "narHash": "sha256-zse2D+kbeIkct/HmN3JmO23p+xRlrJycw3l4lcgrayQ=",
+    "lastModified": 1797553350,
     "public": true
   },
   "comic-code-fonts": {
@@ -281,11 +266,11 @@
   },
   "modern-web-guidance": {
     "type": "fixed",
-    "url": "https://registry.npmjs.org/modern-web-guidance/-/modern-web-guidance-1.0.4.tgz",
-    "sha256": "sha256-D3KNLsgfz22c8r1t9g8fO+nwDpcshfIj7F61RU6HcuY=",
+    "url": "https://registry.npmjs.org/modern-web-guidance/-/modern-web-guidance-1.0.5.tgz",
+    "sha256": "sha256-0KoZTQdCrFZJo3St70J/BaLPrCkPgB6dToyEyt9Tp1Q=",
     "unpack": "tarball",
-    "tag": "modern-web-guidance-1.0.4.tgz",
-    "version": "1.0.4"
+    "tag": "modern-web-guidance-1.0.5.tgz",
+    "version": "1.0.5"
   },
   "movie-night": {
     "type": "github",
@@ -442,9 +427,9 @@
     "type": "github",
     "owner": "LisaScheers",
     "repo": "t3-code-nix",
-    "rev": "7b62fdbf9166ba8291131729de593809dd7faa03",
-    "narHash": "sha256-RUxno8TpzjRdOWDR/H8okXsinrnbvCcunT+qbRJSMCE=",
-    "lastModified": 1796961649,
+    "rev": "b5ea0bd3657d9bad543d0904cae3e98ee6eb4784",
+    "narHash": "sha256-b8oYAwpcWtwAZU1T9hLOwDfDbe0FN4/ZJXl4E7gPx3c=",
+    "lastModified": 1797543826,
     "public": true
   },
   "tack": {
@@ -456,29 +441,16 @@
     "lastModified": 1796864130,
     "public": true
   },
-  "tstack": {
-    "type": "github",
-    "owner": "t3dotgg",
-    "repo": "tstack",
-    "rev": "1b7c50ecfdd85154180fa0282a75a7f635ea451e",
-    "narHash": "sha256-hQeuN/IfiODEwztirkLDSPbmUAFebtrigd49pSAtgiQ=",
-    "lastModified": 1796957908,
-    "archive": {
-      "hash": "sha256-VrczipsucGWuvcy4X4zejcSwXtermC4rlDtkQ1Gkd/c=",
-      "outHash": "sha256-/ZxuI/hg8s/it09pxGYXznv2KFMOYxISD6hOUtBzZnk="
-    },
-    "public": true
-  },
   "ui-sdk": {
     "type": "github",
     "owner": "vercel-labs",
     "repo": "ui",
-    "rev": "123792385d262fed6243714fc47d47025ed40097",
-    "narHash": "sha256-jXfbZZ6lePkR9DdXB/nPg8+YZQumk0RvX0bMz5nVon4=",
-    "lastModified": 1796923701,
+    "rev": "c6507be6c850ecf69147101ec01d8b8aeff181c6",
+    "narHash": "sha256-por6oZEDvzy7/fLtqZ2Vy5lDjJYJ9p6rxkrdnXJk0C0=",
+    "lastModified": 1797558388,
     "archive": {
-      "hash": "sha256-6d1NAo/h7yOXPneX9zF6Kv/GX05j0YEbVlnc/uiQYCo=",
-      "outHash": "sha256-9FHq3CYrAcENLqd557/Kjv0aeGv29NSlCAElbX9xdjs="
+      "hash": "sha256-oKYeSR/I4E2MgWC/NS4yGnl/UdlGYFDX9Ag5SzQVD/s=",
+      "outHash": "sha256-11JxiVvBrrEWJVQ4Rn3Lr33S1Ta3UDEZTjb4KrdGpvg="
     },
     "public": true
   },

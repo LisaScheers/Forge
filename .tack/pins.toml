@@ -144,15 +144,6 @@ url = "github:sadjow/codex-cli-nix"
 [inputs.ai-clients.t3-code-nix]
 url = "github:LisaScheers/t3-code-nix"
 
-# Agent skills; pins, so the daily lock-update pull request also updates them.
-
-[inputs.ai-skills.tstack]
-url = "github:t3dotgg/tstack"
-type = "fetch"
-
-[inputs.ai-skills.anatomy]
-url = "github:wheresryan22/anatomy"
-type = "fetch"
 
 # Google Chrome's Modern Web Guidance. Only the npm release ships the search
 # CLI and index the skill calls, so the pin follows the registry's tarballs.
@@ -192,10 +183,7 @@ url = "github:omacom/m1n1?rev=ba130ffbeeadaa35215ed88b07ebcee3199d0be7"
 # (docs/aurora-viewer.md).
 [inputs.sources.aurora-viewer]
 url = "github:Aurora-Viewer/Aurora-Viewer?rev=2b41d6f6cbf90891a2880b59f11de9b55d7c0680"
-patches = [
-  "patches/aurora-viewer/control.patch",
-  "patches/aurora-viewer/m5-hardware-perf.patch",
-]
+patches = ["patches/aurora-viewer/control.patch", "patches/aurora-viewer/m5-hardware-perf.patch"]
 
 [inputs.sources.brotli]
 url = "github:google/brotli"
