@@ -404,10 +404,11 @@ in {
           t3.providerInstances = home.programs.t3code.userSettings.providerInstances;
         });
     snapshotFile = name: ../../tests/agent-config + "/${name}.json";
-    staleSnapshots = builtins.filter (name:
-      !(builtins.pathExists (snapshotFile name))
-      || builtins.fromJSON (builtins.readFile (snapshotFile name)) != builtins.fromJSON (builtins.toJSON (renderedConfig name)))
-    [homeHere];
+    staleSnapshots =
+      builtins.filter (name:
+        !(builtins.pathExists (snapshotFile name))
+        || builtins.fromJSON (builtins.readFile (snapshotFile name)) != builtins.fromJSON (builtins.toJSON (renderedConfig name)))
+      [homeHere];
     snapshots = pkgs.runCommand "agent-config-snapshots" {nativeBuildInputs = [pkgs.python3];} ''
       mkdir "$out"
       ${lib.concatMapStrings (name: ''
@@ -452,98 +453,99 @@ in {
   in {
     packages.agent-skills-catalogue = skillsCatalogue;
     packages.agent-config-snapshots = snapshots;
-    checks.agent-policy = assert lib.assertMsg (failures == []) "Agent configuration no longer matches agent-policy.nix:\n${lib.concatStringsSep "\n" failures}";
-    assert lib.assertMsg (staleSnapshots == []) "Rendered agent settings changed for ${toString staleSnapshots}; review the change, then: nix build .#agent-config-snapshots && cp result/*.json tests/agent-config/";
-    assert !onVega || lib.assertMsg catalogueCurrent "docs/agents.md's catalogue differs from Nix; replace it with:\n${catalogue}";
-      pkgs.runCommand "agent-policy" {
-        nativeBuildInputs = [(pkgs.python3.withPackages (ps: [ps.pyyaml ps.tomli-w])) pkgs.gnused];
-      } ''
-        cd ${./agent-policy}
-        python3 -B -m unittest test_policy_status test_retire_settings test_context_baseline test_skills_catalogue
-        python3 -B -m unittest discover -s ${./ai-skills} -p 'test_*.py'
-        python3 -B check_skills.py ${./ai-skills/skills}
-        python3 -B skills_catalogue.py references ${./ai-skills/AGENTS.md} ${agentSkillNames}
-        # `@` completion ranks the fuzzy match first and includes untracked files.
-        project="$TMPDIR/project"
-        mkdir -p "$project/src/components" "$project/.git"
-        touch "$project/src/components/Button.tsx" "$project/src/main.py" "$project/notes.md" "$project/.git/HEAD"
-        first=$(echo '{"query": "comp butt"}' | CLAUDE_PROJECT_DIR="$project" ${local.programs.claude-code.settings.fileSuggestion.command} | head -n 1)
-        [ "$first" = src/components/Button.tsx ] || { echo "file suggestion returned '$first'" >&2; exit 1; }
-        [ "$(echo '{"query": ""}' | CLAUDE_PROJECT_DIR="$project" ${local.programs.claude-code.settings.fileSuggestion.command} | grep -c .git/)" = 0 ]
-        # The status line shows what Claude reports and skips what it leaves out.
-        line=$(echo '{"model": {"display_name": "Opus 5.5"}, "effort": {"level": "high"}, "context_window": {"used_percentage": 23.4}, "rate_limits": {"five_hour": {"used_percentage": 41}}}' \
-          | ${local.programs.claude-code.settings.statusLine.command})
-        [ "$line" = "Opus 5.5 high · context 23% · 5h 41%" ] || { echo "status line printed '$line'" >&2; exit 1; }
-        [ "$(echo '{"model": {"display_name": "Opus 5.5"}, "context_window": {"used_percentage": null}}' | ${local.programs.claude-code.settings.statusLine.command})" = "Opus 5.5" ]
+    checks.agent-policy =
+      assert lib.assertMsg (failures == []) "Agent configuration no longer matches agent-policy.nix:\n${lib.concatStringsSep "\n" failures}";
+      assert lib.assertMsg (staleSnapshots == []) "Rendered agent settings changed for ${toString staleSnapshots}; review the change, then: nix build .#agent-config-snapshots && cp result/*.json tests/agent-config/";
+      assert !onVega || lib.assertMsg catalogueCurrent "docs/agents.md's catalogue differs from Nix; replace it with:\n${catalogue}";
+        pkgs.runCommand "agent-policy" {
+          nativeBuildInputs = [(pkgs.python3.withPackages (ps: [ps.pyyaml ps.tomli-w])) pkgs.gnused];
+        } ''
+          cd ${./agent-policy}
+          python3 -B -m unittest test_policy_status test_retire_settings test_context_baseline test_skills_catalogue
+          python3 -B -m unittest discover -s ${./ai-skills} -p 'test_*.py'
+          python3 -B check_skills.py ${./ai-skills/skills}
+          python3 -B skills_catalogue.py references ${./ai-skills/AGENTS.md} ${agentSkillNames}
+          # `@` completion ranks the fuzzy match first and includes untracked files.
+          project="$TMPDIR/project"
+          mkdir -p "$project/src/components" "$project/.git"
+          touch "$project/src/components/Button.tsx" "$project/src/main.py" "$project/notes.md" "$project/.git/HEAD"
+          first=$(echo '{"query": "comp butt"}' | CLAUDE_PROJECT_DIR="$project" ${local.programs.claude-code.settings.fileSuggestion.command} | head -n 1)
+          [ "$first" = src/components/Button.tsx ] || { echo "file suggestion returned '$first'" >&2; exit 1; }
+          [ "$(echo '{"query": ""}' | CLAUDE_PROJECT_DIR="$project" ${local.programs.claude-code.settings.fileSuggestion.command} | grep -c .git/)" = 0 ]
+          # The status line shows what Claude reports and skips what it leaves out.
+          line=$(echo '{"model": {"display_name": "Opus 5.5"}, "effort": {"level": "high"}, "context_window": {"used_percentage": 23.4}, "rate_limits": {"five_hour": {"used_percentage": 41}}}' \
+            | ${local.programs.claude-code.settings.statusLine.command})
+          [ "$line" = "Opus 5.5 high · context 23% · 5h 41%" ] || { echo "status line printed '$line'" >&2; exit 1; }
+          [ "$(echo '{"model": {"display_name": "Opus 5.5"}, "context_window": {"used_percentage": null}}' | ${local.programs.claude-code.settings.statusLine.command})" = "Opus 5.5" ]
 
-        # The exported module writes the shared instructions for Codex on its own.
-        cmp ${standalone.home.file.".codex/AGENTS.md".source} ${./ai-skills/AGENTS.md}
-        ${lib.optionalString onVega ''
-          if ! diff -u ${../../docs/skills.md} ${skillsCatalogue}; then
-            echo "docs/skills.md is out of date: nix build .#agent-skills-catalogue && cp result docs/skills.md" >&2
+          # The exported module writes the shared instructions for Codex on its own.
+          cmp ${standalone.home.file.".codex/AGENTS.md".source} ${./ai-skills/AGENTS.md}
+          ${lib.optionalString onVega ''
+            if ! diff -u ${../../docs/skills.md} ${skillsCatalogue}; then
+              echo "docs/skills.md is out of date: nix build .#agent-skills-catalogue && cp result docs/skills.md" >&2
+              exit 1
+            fi
+          ''}
+
+          # A home left from the earlier approval policy: a sandbox, ask rules,
+          # a hook, an npx server and the retired gateway provider.
+          home="$TMPDIR/home"
+          mkdir -p "$home/.codex" "$home/.claude"
+          printf '%s\n' 'approval_policy = "on-request"' 'sandbox_mode = "workspace-write"' 'app_owned = "kept"' \
+            '[mcp_servers.webmcp]' 'command = "npx"' '[mcp_servers.node_repl]' 'command = "node"' \
+            '[model_providers.nook]' 'base_url = "https://gateway"' \
+            '[mcp_servers.clerk_mcp]' 'default_tools_approval_mode = "prompt"' \
+            '[mcp_servers.cognee.tools.forget]' 'approval_mode = "prompt"' > "$home/.codex/config.toml"
+          echo '{"theme": "dark", "permissions": {"ask": ["Bash(just deploy:*)"]}, "hooks": {"PreToolUse": [{"matcher": "Bash"}]}, "env": {"CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"}}' \
+            > "$home/.claude/settings.json"
+          ${lib.optionalString antigravityMerges ''
+            # Antigravity: the retired Gemini API mode setting and an app-owned key.
+            mkdir -p "$home/.gemini/antigravity-cli"
+            echo '{"trustedWorkspaces": ["/tmp"], "modelProvider": "gemini"}' > "$home/.gemini/antigravity-cli/settings.json"
+          ''}
+          ${lib.optionalString zedMerges ''
+            # Zed: a server Nix declared at the last activation and has since removed.
+            mkdir -p "$home/.config/zed" "$home/.local/state/forge-agent-policy"
+            echo '{"app_owned": "kept", "context_servers": {"retired": {"command": "old"}}}' > "$home/.config/zed/settings.json"
+            echo '[["context_servers", "retired", "command"]]' > "$home/.local/state/forge-agent-policy/zed-managed.json"
+          ''}        # `!` would not stop the script under errexit, so the old home must fail explicitly.
+          if python3 -B policy_status.py ${policyFile pkgs} "$home" ${ownedCodexServers pkgs local.programs.codex.settings} 2> "$TMPDIR/drift"; then
+            echo "policy_status passed settings left from the approval policy" >&2
             exit 1
           fi
-        ''}
-
-        # A home left from the earlier approval policy: a sandbox, ask rules,
-        # a hook, an npx server and the retired gateway provider.
-        home="$TMPDIR/home"
-        mkdir -p "$home/.codex" "$home/.claude"
-        printf '%s\n' 'approval_policy = "on-request"' 'sandbox_mode = "workspace-write"' 'app_owned = "kept"' \
-          '[mcp_servers.webmcp]' 'command = "npx"' '[mcp_servers.node_repl]' 'command = "node"' \
-          '[model_providers.nook]' 'base_url = "https://gateway"' \
-          '[mcp_servers.clerk_mcp]' 'default_tools_approval_mode = "prompt"' \
-          '[mcp_servers.cognee.tools.forget]' 'approval_mode = "prompt"' > "$home/.codex/config.toml"
-        echo '{"theme": "dark", "permissions": {"ask": ["Bash(just deploy:*)"]}, "hooks": {"PreToolUse": [{"matcher": "Bash"}]}, "env": {"CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"}}' \
-          > "$home/.claude/settings.json"
-        ${lib.optionalString antigravityMerges ''
-          # Antigravity: the retired Gemini API mode setting and an app-owned key.
-          mkdir -p "$home/.gemini/antigravity-cli"
-          echo '{"trustedWorkspaces": ["/tmp"], "modelProvider": "gemini"}' > "$home/.gemini/antigravity-cli/settings.json"
-        ''}
-        ${lib.optionalString zedMerges ''
-          # Zed: a server Nix declared at the last activation and has since removed.
-          mkdir -p "$home/.config/zed" "$home/.local/state/forge-agent-policy"
-          echo '{"app_owned": "kept", "context_servers": {"retired": {"command": "old"}}}' > "$home/.config/zed/settings.json"
-          echo '[["context_servers", "retired", "command"]]' > "$home/.local/state/forge-agent-policy/zed-managed.json"
-        ''}        # `!` would not stop the script under errexit, so the old home must fail explicitly.
-        if python3 -B policy_status.py ${policyFile pkgs} "$home" ${ownedCodexServers pkgs local.programs.codex.settings} 2> "$TMPDIR/drift"; then
-          echo "policy_status passed settings left from the approval policy" >&2
-          exit 1
-        fi
-        grep -q "sandbox_mode is 'workspace-write'" "$TMPDIR/drift"
-        # Run the real merge against it, then require the policy and the kept keys.
-        sed "s#${local.home.homeDirectory}#$home#g" ${merge} > "$TMPDIR/merge.sh"
-        bash -c 'errorEcho() { echo "$@" >&2; }; run() { "$@"; }; set -eu; source "$1"' merge "$TMPDIR/merge.sh"
-        python3 -B policy_status.py ${policyFile pkgs} "$home" ${ownedCodexServers pkgs local.programs.codex.settings}
-        python3 -B - "$home" <<'PY'
-        import json, pathlib, sys, tomllib
-        home = pathlib.Path(sys.argv[1])
-        codex = tomllib.loads((home / ".codex/config.toml").read_text())
-        claude = json.loads((home / ".claude/settings.json").read_text())
-        assert codex["app_owned"] == "kept" and claude["theme"] == "dark", "the merge dropped a key the app owns"
-        assert codex["mcp_servers"]["node_repl"]["command"] == "node", "an app-owned server was retired"
-        assert "model_providers" not in codex, "a retired gateway provider survived"
-        assert "default_tools_approval_mode" not in codex["mcp_servers"]["clerk_mcp"], "a retired nested key survived"
-        assert "tools" not in codex["mcp_servers"]["cognee"], "a retired nested table survived"
-        assert "npx" not in codex["mcp_servers"]["webmcp"]["command"]
-        assert codex["mcp_servers"]["rea"]["omit_tools_from"] == ["direct"]
-        assert codex["otel"]["log_user_prompt"] is False
-        assert claude["permissions"]["ask"] == [] and claude["hooks"]["PreToolUse"] == [], "old ask rules or hooks survived"
-        assert "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB" not in claude["env"], "a retired Claude setting survived"
-        assert claude["autoMemoryEnabled"] is False and claude["env"]["ENABLE_TOOL_SEARCH"] == "true"
-        agy_path = home / ".gemini/antigravity-cli/settings.json"
-        if agy_path.exists():
-            agy = json.loads(agy_path.read_text())
-            assert agy["trustedWorkspaces"] == ["/tmp"], "the Antigravity merge dropped a key it does not own"
-            assert "modelProvider" not in agy, "a retired Antigravity gateway setting survived"
-        zed_path = home / ".config/zed/settings.json"
-        if zed_path.exists():
-            zed = json.loads(zed_path.read_text())
-            assert zed["app_owned"] == "kept", "the Zed merge dropped a key it does not own"
-            assert sorted(zed["context_servers"]) == ["nixos", "webmcp"], "a removed Zed server survived"
-        PY
-        touch "$out"
-      '';
+          grep -q "sandbox_mode is 'workspace-write'" "$TMPDIR/drift"
+          # Run the real merge against it, then require the policy and the kept keys.
+          sed "s#${local.home.homeDirectory}#$home#g" ${merge} > "$TMPDIR/merge.sh"
+          bash -c 'errorEcho() { echo "$@" >&2; }; run() { "$@"; }; set -eu; source "$1"' merge "$TMPDIR/merge.sh"
+          python3 -B policy_status.py ${policyFile pkgs} "$home" ${ownedCodexServers pkgs local.programs.codex.settings}
+          python3 -B - "$home" <<'PY'
+          import json, pathlib, sys, tomllib
+          home = pathlib.Path(sys.argv[1])
+          codex = tomllib.loads((home / ".codex/config.toml").read_text())
+          claude = json.loads((home / ".claude/settings.json").read_text())
+          assert codex["app_owned"] == "kept" and claude["theme"] == "dark", "the merge dropped a key the app owns"
+          assert codex["mcp_servers"]["node_repl"]["command"] == "node", "an app-owned server was retired"
+          assert "model_providers" not in codex, "a retired gateway provider survived"
+          assert "default_tools_approval_mode" not in codex["mcp_servers"]["clerk_mcp"], "a retired nested key survived"
+          assert "tools" not in codex["mcp_servers"]["cognee"], "a retired nested table survived"
+          assert "npx" not in codex["mcp_servers"]["webmcp"]["command"]
+          assert codex["mcp_servers"]["rea"]["omit_tools_from"] == ["direct"]
+          assert codex["otel"]["log_user_prompt"] is False
+          assert claude["permissions"]["ask"] == [] and claude["hooks"]["PreToolUse"] == [], "old ask rules or hooks survived"
+          assert "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB" not in claude["env"], "a retired Claude setting survived"
+          assert claude["autoMemoryEnabled"] is False and claude["env"]["ENABLE_TOOL_SEARCH"] == "true"
+          agy_path = home / ".gemini/antigravity-cli/settings.json"
+          if agy_path.exists():
+              agy = json.loads(agy_path.read_text())
+              assert agy["trustedWorkspaces"] == ["/tmp"], "the Antigravity merge dropped a key it does not own"
+              assert "modelProvider" not in agy, "a retired Antigravity gateway setting survived"
+          zed_path = home / ".config/zed/settings.json"
+          if zed_path.exists():
+              zed = json.loads(zed_path.read_text())
+              assert zed["app_owned"] == "kept", "the Zed merge dropped a key it does not own"
+              assert sorted(zed["context_servers"]) == ["nixos", "webmcp"], "a removed Zed server survived"
+          PY
+          touch "$out"
+        '';
   };
 }

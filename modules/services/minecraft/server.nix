@@ -26,7 +26,7 @@
       };
       ftb-stoneblock-4 = {
         directory = "${minecraftRoot}/ftb-stoneblock-4";
-        description = "FTB StoneBlock 4 1.25.0";
+        description = "FTB StoneBlock 4 1.26.0";
         launcher = "run.sh";
       };
     };

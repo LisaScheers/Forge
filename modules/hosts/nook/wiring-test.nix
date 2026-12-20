@@ -37,8 +37,8 @@
     "cloudflare-dyndns is disabled" = lib.optional (!dyndns.enable) "cloudflare-dyndns";
     "virtual hosts whose certificate nothing requests" = lib.attrNames (lib.filterAttrs (_: vhost: !(certs ? ${vhost.certificate})) vhosts);
     "served names missing from their virtual host's certificate" = lib.concatLists (lib.mapAttrsToList (_: vhost:
-      lib.optionals (certs ? ${vhost.certificate}) (lib.subtractLists (certNames certs.${vhost.certificate}) vhost.names))
-    vhosts);
+        lib.optionals (certs ? ${vhost.certificate}) (lib.subtractLists (certNames certs.${vhost.certificate}) vhost.names))
+      vhosts);
     "public certificate names missing from cloudflare-dyndns" = lib.subtractLists dyndns.domains publicNames;
   };
 

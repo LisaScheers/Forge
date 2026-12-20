@@ -228,13 +228,10 @@ in {
     pkgs,
     ...
   }: let
-    inherit
-      (import ../../../packages/asterion-gpu {
-        inherit pkgs;
-        m1n1Source = inputs.asterion-m1n1;
-      })
-      m1n1
-      ;
+    inherit (import ../../../packages/asterion-gpu {
+      inherit pkgs;
+      m1n1Source = inputs.asterion-m1n1;
+    }) m1n1;
     proxySource = pkgs.runCommand "m1n1-asterion-gpu-proxyclient" {} ''
       cp -r ${m1n1.src} "$out"
       chmod -R u+w "$out"

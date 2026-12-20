@@ -116,7 +116,7 @@ lists every skill with its clients and what it does, generated the same way.
 <!-- catalogue:start: rendered from Nix; checks.agent-policy prints the current version when this differs -->
 | Skills on Vega | Claude | Codex | Antigravity | Copilot |
 | --- | ---: | ---: | ---: | ---: |
-| Installed | 5 | 6 | 5 | 5 |
+| Installed | 12 | 13 | 12 | 12 |
 
 | MCP server | Claude | Codex | Zed | Antigravity |
 | --- | --- | --- | --- | --- |

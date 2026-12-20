@@ -75,26 +75,27 @@ in {
   config.flake.ciVmTests =
     lib.genAttrs kvmSystems (system:
       linkChecks "ci-vm-tests" system (lib.filterAttrs (_: isVmTest) (remainingChecks system)));
-  config.flake.ciMatrix.include = assert lib.assertMsg (unknownChecks == []) "ci.targets name unknown checks: ${toString unknownChecks}";
-  assert lib.assertMsg (unmappedSystems == []) "checks for systems without a CI runner: ${toString unmappedSystems}";
-  # The job reads the check list as one space-separated string.
-  assert lib.assertMsg (unsafeCheckNames == []) "ci.targets check names with whitespace, quotes, backslashes or glob characters: ${toString unsafeCheckNames}";
-    map (entry: {
-      inherit (entry) target;
-      runner = runners.${entry.system};
-      checks = lib.concatMapStringsSep " " (name: "checks.${entry.system}.\"${name}\"") entry.checks;
-    })
-    ordered
-    ++ map (system: {
-      target = "ciChecks.${system}";
-      runner = runners.${system};
-      checks = "";
-    })
-    checkSystems
-    ++ map (system: {
-      target = "ciVmTests.${system}";
-      runner = runners.${system};
-      checks = "";
-    })
-    kvmSystems;
+  config.flake.ciMatrix.include =
+    assert lib.assertMsg (unknownChecks == []) "ci.targets name unknown checks: ${toString unknownChecks}";
+    assert lib.assertMsg (unmappedSystems == []) "checks for systems without a CI runner: ${toString unmappedSystems}";
+    # The job reads the check list as one space-separated string.
+    assert lib.assertMsg (unsafeCheckNames == []) "ci.targets check names with whitespace, quotes, backslashes or glob characters: ${toString unsafeCheckNames}";
+      map (entry: {
+        inherit (entry) target;
+        runner = runners.${entry.system};
+        checks = lib.concatMapStringsSep " " (name: "checks.${entry.system}.\"${name}\"") entry.checks;
+      })
+      ordered
+      ++ map (system: {
+        target = "ciChecks.${system}";
+        runner = runners.${system};
+        checks = "";
+      })
+      checkSystems
+      ++ map (system: {
+        target = "ciVmTests.${system}";
+        runner = runners.${system};
+        checks = "";
+      })
+      kvmSystems;
 }

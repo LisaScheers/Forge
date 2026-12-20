@@ -121,8 +121,8 @@
       names = builtins.attrNames blueprints;
     in
       lib.listToAttrs (lib.imap0 (index: name:
-        lib.nameValuePair (unitName name)
-        (unit blueprints.${name} (lib.optional (index > 0) "${unitName (builtins.elemAt names (index - 1))}.service")))
-      names);
+          lib.nameValuePair (unitName name)
+          (unit blueprints.${name} (lib.optional (index > 0) "${unitName (builtins.elemAt names (index - 1))}.service")))
+        names);
   };
 }

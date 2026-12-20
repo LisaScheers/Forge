@@ -24,12 +24,13 @@
   staleAddresses = lib.subtractLists ["127.0.0.1" config.network.nook.lan config.network.nook.tailscale] catalogAddresses;
 in {
   perSystem = {pkgs, ...}: {
-    checks.home-dashboard = assert lib.assertMsg parsesHosts "home-dashboard catalog URL parsing is broken";
-    assert lib.assertMsg (staleAddresses == []) "home-dashboard catalog.json has addresses not in network.nook: ${toString staleAddresses}";
-      pkgs.runCommand "home-dashboard-tests" {} ''
-        ${pkgs.python3}/bin/python3 -B -m unittest discover -s ${tree} -v
-        touch "$out"
-      '';
+    checks.home-dashboard =
+      assert lib.assertMsg parsesHosts "home-dashboard catalog URL parsing is broken";
+      assert lib.assertMsg (staleAddresses == []) "home-dashboard catalog.json has addresses not in network.nook: ${toString staleAddresses}";
+        pkgs.runCommand "home-dashboard-tests" {} ''
+          ${pkgs.python3}/bin/python3 -B -m unittest discover -s ${tree} -v
+          touch "$out"
+        '';
   };
   nixos.atlas = {pkgs, ...}: let
     upstream = "http://unix:/run/home-dashboard/api.sock:";

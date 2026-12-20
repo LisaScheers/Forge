@@ -45,28 +45,28 @@
     };
     freecad = groups:
       lib.concatStrings (lib.mapAttrsToList (name: value:
-        if value ? type && value ? value
-        then
-          element freecadTypes.${value.type}
-          ({Name = name;}
-            // lib.optionalAttrs (value.type != "text") {
-              Value =
-                if value.type == "bool"
-                then
-                  (
-                    if value.value
-                    then "1"
-                    else "0"
-                  )
-                else stringValue value.value;
-            })
-          (
-            if value.type == "text"
-            then lib.escapeXML value.value
-            else ""
-          )
-        else element "FCParamGroup" {Name = name;} (freecad value))
-      groups);
+          if value ? type && value ? value
+          then
+            element freecadTypes.${value.type}
+            ({Name = name;}
+              // lib.optionalAttrs (value.type != "text") {
+                Value =
+                  if value.type == "bool"
+                  then
+                    (
+                      if value.value
+                      then "1"
+                      else "0"
+                    )
+                  else stringValue value.value;
+              })
+            (
+              if value.type == "text"
+              then lib.escapeXML value.value
+              else ""
+            )
+          else element "FCParamGroup" {Name = name;} (freecad value))
+        groups);
     serialize = format: settings:
       if format == "llsd"
       then element "llsd" {} (llsd settings)

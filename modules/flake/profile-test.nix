@@ -36,10 +36,11 @@
     && !(builtins.tryEval (lookup "network" "nook")).success;
 in {
   perSystem = {pkgs, ...}: {
-    checks.profiles = assert lib.assertMsg valid "Profiles must preserve their module class and public exports";
-    assert lib.assertMsg lookupWorks "flake.lib.profileFiles must list exactly the files that bind a profile";
-      pkgs.runCommand "profile-classes" {} ''
-        touch "$out"
-      '';
+    checks.profiles =
+      assert lib.assertMsg valid "Profiles must preserve their module class and public exports";
+      assert lib.assertMsg lookupWorks "flake.lib.profileFiles must list exactly the files that bind a profile";
+        pkgs.runCommand "profile-classes" {} ''
+          touch "$out"
+        '';
   };
 }

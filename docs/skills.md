@@ -10,10 +10,17 @@ explains where each set comes from.
 | --- | --- | :-: | :-: | :-: | :-: | --- |
 | `reverse-engineer-anything` | REA |  | yes |  |  | Shipped by its package; see the package's own documentation. |
 | `aurora-viewer-control` | bundled | yes | yes | yes | yes | Control a local Aurora Viewer through its native API or MCP tools: inspect the world, change settings, move, interact with HUDs and objects, manage inventory and scripts, or operate the UI. |
+| `catch-up` | bundled | yes | yes | yes | yes | Trigger this if the user says 'catch up' or 'catch me up'. |
+| `council` | bundled | yes | yes | yes | yes | Trigger this if the user says 'council'. |
+| `file-pr` | bundled | yes | yes | yes | yes | File a concise pull request. |
 | `frontend-design` | bundled | yes | yes | yes | yes | Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. |
+| `full-stop` | bundled | yes | yes | yes | yes | Trigger this if the user says 'full stop', even as a closing "Full stop." that reads like emphasis. |
+| `leaving-pr-comments` | bundled | yes | yes | yes | yes | Use whenever leaving comments on GitHub or other platforms. |
+| `modernize` | bundled | yes | yes | yes | yes | For getting old prs up to date. |
 | `nix-dependencies` | bundled | yes | yes | yes | yes | Use when a standalone helper has known external requirements, or a local command is blocked by a missing executable, system library, Python module, or interpreter-version mismatch that may be supplied temporarily from nixpkgs. |
+| `takeover` | bundled | yes | yes | yes | yes | Take over existing work. |
 | `modern-web-guidance` | pinned extra | yes | yes | yes | yes | Search tool for modern web development best practices. |
-| `ui-sdk` | pinned extra | yes | yes | yes | yes | Builds interfaces with ui-sdk in React, Vue, Svelte, Solid or web components. |
+| `ui-sdk` | pinned extra | yes | yes | yes | yes | Builds interfaces with ui-sdk in React, Vue, Svelte, Solid, web components or Angular. |
 
 ## Context budget
 
@@ -25,6 +32,6 @@ description; manual-only skills and deferred MCP tools add nothing up front.
 | Part | Claude | Codex | Antigravity | Copilot |
 | --- | ---: | ---: | ---: | ---: |
 | Shared instructions (`AGENTS.md`) | 938 | 938 | 938 | 938 |
-| Skills the model may load on its own | 5 | 6 | 5 | 5 |
-| Their index: names and descriptions | 562 | 568 | 562 | 562 |
+| Skills the model may load on its own | 12 | 13 | 12 | 12 |
+| Their index: names and descriptions | 714 | 720 | 714 | 714 |
 | MCP tool schemas up front | none: tool search | none: tool search | `mcp-nixos` and webmcp | none |

@@ -231,10 +231,10 @@ class EndToEndAgentTests(unittest.TestCase):
         self.thread = threading.Thread(target=self.server.serve, daemon=True)
         self.thread.start()
         deadline = time.monotonic() + 5.0
-        while not self.sock_path.exists() and self.thread.is_alive() and time.monotonic() < deadline:
+        while self.server._server_sock is None and self.thread.is_alive() and time.monotonic() < deadline:
             time.sleep(0.02)
         self.assertTrue(self.thread.is_alive(), "agent server thread exited unexpectedly")
-        self.assertTrue(self.sock_path.exists(), "agent socket did not start")
+        self.assertIsNotNone(self.server._server_sock, "agent socket did not start")
 
     def tearDown(self) -> None:
         self.server._stop.set()
@@ -428,9 +428,9 @@ class EndToEndAgentTests(unittest.TestCase):
         th.start()
         try:
             deadline = time.monotonic() + 5.0
-            while not sock.exists() and th.is_alive() and time.monotonic() < deadline:
+            while srv._server_sock is None and th.is_alive() and time.monotonic() < deadline:
                 time.sleep(0.02)
-            self.assertTrue(sock.exists())
+            self.assertIsNotNone(srv._server_sock)
             # Before first unlock: no cached public keys yet.
             _, status = agent.call_extension(sock, agent.EXT_STATUS)
             self.assertEqual(status["keys"], [])

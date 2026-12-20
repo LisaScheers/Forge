@@ -35,16 +35,17 @@
     activationTimeout = 600;
     confirmTimeout = 60;
 
-    nodes = lib.mapAttrs (host: node:
-      {
-        inherit (node) hostname sshUser;
-        profiles.system = {
-          user = "root";
-          path = activate host;
-        };
-      }
-      // lib.optionalAttrs node.interactiveSudo {inherit (node) interactiveSudo;})
-    hosts;
+    nodes =
+      lib.mapAttrs (host: node:
+        {
+          inherit (node) hostname sshUser;
+          profiles.system = {
+            user = "root";
+            path = activate host;
+          };
+        }
+        // lib.optionalAttrs node.interactiveSudo {inherit (node) interactiveSudo;})
+      hosts;
   };
 
   # Per-host closure and deploy-rs checks; scripts/deploy.sh builds them before

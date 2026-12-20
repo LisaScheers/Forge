@@ -28,7 +28,8 @@ in {
   # Features bind themselves to profiles, so no file lists what a host gets;
   # `just features` prints the files that bind a profile, from this function.
   config.flake.lib.profileFiles = class: profile:
-    assert lib.assertMsg (builtins.elem class ["nixos" "darwin" "home"]) "profileFiles: class must be nixos, darwin or home, not ${class}"; let
+    assert lib.assertMsg (builtins.elem class ["nixos" "darwin" "home"]) "profileFiles: class must be nixos, darwin or home, not ${class}";
+    let
       relative = file: let
         inStore = builtins.match "${builtins.storeDir}/[^/]+/(.*)" (toString file);
       in

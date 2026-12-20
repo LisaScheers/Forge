@@ -7,7 +7,7 @@ Nook's Minecraft services use its Kingston SSD and are manual-only:
 | `atm10-8-0` | All the Mods 10 8.1 (original world) | `atm10-8.0` |
 | `atm10-aero` | CutieCraft 0.8.0-cutiecraft.1 (ATM10: Aeronautics) | `cutiecraft-0.8.0` |
 | `ftb-skies-2-aero` | FTB Skies 2: Aero 1.14.0 | `ftb-skies-2-aero-1.13.0` |
-| `ftb-stoneblock-4` | FTB StoneBlock 4 1.25.0 | `ftb-stoneblock-4` |
+| `ftb-stoneblock-4` | FTB StoneBlock 4 1.26.0 | `ftb-stoneblock-4` |
 
 FTB Skies 2: Aero first started at Lisa's request on 2026-10-20. The original
 ATM10 Aero 0.7.1 installation was never started and remains on disk. Both Aero
@@ -32,6 +32,54 @@ FTB Skies 2: Aero generated its new world and reported ready at 14:40:17
 Europe/Brussels on 2026-10-20. Direct Nook and `mc.bylisa.dev:25565` status
 requests returned Minecraft 1.21.1, protocol 767; both ATM10 services were
 stopped. Joining and island generation have not been tested.
+
+## FTB StoneBlock 4 update, 2026-12-19
+
+Updated FTB StoneBlock 4 from 1.25.0 to the latest official release,
+[1.26.0](https://www.feed-the-beast.com/modpacks/130-ftb-stoneblock-4)
+(pack `130`, version `100682`), using the official FTB Server Installer
+`v1.0.54` (`serverinstall_130_100682`, SHA256
+`4000f33360e101e86e5e6841898b6ff83a067317757283b7081e00b7f29135d5`) with
+`-pack 130 -version 100682 -auto -no-java -accept-eula -validate` and Nix
+Java 21 (`21.0.13.1`). Minecraft (`1.21.1`) and NeoForge (`21.1.268`) are
+unchanged.
+
+The service keeps its existing `ftb-stoneblock-4` installation path. The
+updated installation was prepared in a staged copy and moved into place; no
+whole-system NixOS activation was needed. The Nix service description is
+updated for the next deployment; the currently loaded unit description still
+says 1.25.0 while the installed `.manifest.json` records 1.26.0.
+
+Zero players were online before stopping (`eliasbe` had disconnected at
+16:31:40 CET). `world/level.dat` was saved on shutdown at 16:37:27 CET and all
+processes were stopped before backup. The full archive passed GNU tar content
+and metadata comparison; its SHA256
+(`f5bb01ac9eadba75c8b0fa517ce7aff832dc3103287b64132ad81e03e5396872`) is
+recorded beside it:
+
+`/srv/disks/western-digital-hdd/minecraft/backups/ftb-stoneblock-4-before-1.26.0-2026-12-19/server-1.25.0.tar`
+
+An additional untouched rollback installation remains on the SSD at
+`ftb-stoneblock-4-before-update-2026-12-19`. Stop the service before restoring
+either backup; never run both world copies.
+
+The installer appended `-Xmx8192M` to `user_jvm_args.txt`; the previous
+8–15 GiB heap settings (`-Xms8G -Xmx15G -XX:+UseG1GC
+-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics`) were restored before
+startup. Before startup, all 7,301 non-clientonly files in `.manifest.json`
+were present and matched their expected SHA1 hashes (with all 31 quest reward
+table files now lowercase, resolving `#14233`), and SHA256 comparison confirmed
+all 610 files outside the pack manifest and generated launcher/library files
+were unchanged, including the world, `ftbbackups3/`, server properties,
+operators, and JVM arguments. The installer log and verification summary are
+retained beside the archive.
+
+`ftb-stoneblock-4.service` started at 16:39:25 CET and reported ready at
+16:40:10 CET with zero restarts. Status pings to `mc.bylisa.dev:25565`,
+`cutiecraft.bylisa.dev:25565`, and `100.106.233.104:25565` all returned
+Minecraft 1.21.1, protocol 767, with zero players; `atm10-8-0`, `atm10-aero`,
+and `ftb-skies-2-aero` remain stopped. A player join has not been tested;
+clients must also update to FTB StoneBlock 4 1.26.0.
 
 ## FTB StoneBlock 4, 2026-12-12
 

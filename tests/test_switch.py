@@ -31,7 +31,7 @@ case "${0##*/}" in
 esac
 ''')
         mock.chmod(0o755)
-        for command in ("uname", "hostname", "sudo", "sudo-wrapper", "open"):
+        for command in ("uname", "hostname", "sudo", "sudo-wrapper", "nix", "open"):
             (self.root / command).symlink_to(mock)
         self.bash_env = self.root / "bash-env"
         self.bash_env.write_text('''# Intercept the privileged boundary without running real sudo.
@@ -64,6 +64,8 @@ function /run/wrappers/bin/sudo() {
         result, commands = self.run_switch("Darwin", "vega")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(commands, [
+            "nix", "build", "--no-link",
+            f"{self.checkout}#darwinConfigurations.vega.system",
             "open", "-b", "com.apple.Terminal",
             str(self.checkout / "scripts/switch-vega.command"),
         ])
