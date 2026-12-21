@@ -138,6 +138,10 @@
       docker-authentik-ldap-outpost.restartTriggers = [config.age.secrets.authentik-ldap-outpost-env.file];
     };
 
+    # Resolve auth.bylisa.dev locally so nginx -t (e.g. watch.bylisa.dev's
+    # outpost proxy_pass) does not depend on tailscaled/DNS during a switch.
+    networking.hosts."127.0.0.1" = ["auth.bylisa.dev"];
+
     networking.firewall.allowedTCPPorts = [636];
   };
 }
