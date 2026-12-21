@@ -466,6 +466,13 @@ class AuditLogger:
                 src.replace(dst)
         self.path.replace(self.path.with_name(f"{self.path.name}.1"))
 
+    def _ensure_parent_dir(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.chmod(self.path.parent, 0o700)
+        except OSError:
+            pass
+
     def record(self, event: str, **fields: Any) -> None:
         entry = {
             "ts": utc_now_iso(),
@@ -475,6 +482,7 @@ class AuditLogger:
         }
         line = json.dumps(entry, sort_keys=True, separators=(",", ":")) + "\n"
         with self._lock:
+            self._ensure_parent_dir()
             self._rotate_if_needed()
             fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
             try:

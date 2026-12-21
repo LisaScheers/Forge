@@ -444,6 +444,20 @@ class EndToEndAgentTests(unittest.TestCase):
             srv._stop.set()
             th.join(timeout=5.0)
 
+    def test_audit_logger_recreates_removed_parent_directory(self) -> None:
+        audit_dir = self.tmpdir / "removed-logs"
+        audit_path = audit_dir / "audit.jsonl"
+        logger = agent.AuditLogger(audit_path)
+        shutil.rmtree(audit_dir)
+        self.assertFalse(audit_dir.exists())
+
+        logger.record("list_identities", count=1)
+        self.assertTrue(audit_path.exists())
+        self.assertEqual(stat.S_IMODE(audit_dir.stat().st_mode), 0o700)
+        entry = json.loads(audit_path.read_text(encoding="utf-8").strip())
+        self.assertEqual(entry["event"], "list_identities")
+        self.assertEqual(entry["count"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
