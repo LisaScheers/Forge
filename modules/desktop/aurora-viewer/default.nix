@@ -8,10 +8,10 @@
   # working set, Metal via wgpu) graphics and performance overrides layered
   # over the exported settings dumps.
   m5Common = {
-    # Match upstream 2b41d6f6 (SETTINGS_VERSION = 52) so activation does not
-    # downgrade the live file back to v28 and re-trigger v29-v52 migrations
+    # Match upstream aa29b051e (SETTINGS_VERSION = 56) so activation does not
+    # downgrade the live file back to v28 and re-trigger v29-v56 migrations
     # (which would overwrite blend_order, render_scale_auto, and camera limits).
-    settings_version = 52;
+    settings_version = 56;
     bar_scale = 1.0;
 
     # Apple MetalFX Temporal Scaler (antialiasing = 7 + metalfx = true) is ~3x
@@ -20,6 +20,7 @@
     # experimental reactive mask off (~0.3 ms/f saved).
     antialiasing = 7;
     metalfx = true;
+    metalfx_fg = false;
     metalfx_reactive = false;
     fsr_fg = false;
     dlss = false;
@@ -51,6 +52,13 @@
     };
     rt_sun_softness = 0.0;
     rt_quality = 0;
+    rt_half_res_shadows = true;
+    rt_checkerboard = true;
+    rt_translucent_shadows = false;
+    rt_skeleton_pacing = true;
+    rt_csm_cache = true;
+    shader_f16 = true;
+    hover_pick_throttle = true;
     mirrors = 0;
     ssr = false;
     normal_precision = 0;
@@ -84,7 +92,7 @@
     max_texture_resolution = 2048;
     anisotropy = 8;
     cache_size_mb = 20480;
-    bandwidth_kbps = 4000;
+    bandwidth_kbps = 3000;
     download_connections = "Automatic";
 
     # On Metal, vsync = false selects PresentMode::Immediate (displaySyncEnabled
@@ -105,11 +113,11 @@
   m5Live = lib.recursiveUpdate m5Common {
     # MetalFX Balanced (1.7x -> ~2033x1242 internal -> 3456x2112 output):
     # 38% more shaded pixels than 50% logical scale, 65% fewer than native 2x.
-    # Enable macOS 26+ Apple MTLFXFrameInterpolator (UBFNet fused-MXU) to
-    # double displayed FPS up to Vega's 120 Hz ProMotion ceiling; pass
-    # AURORA_METALFX_FG=0 to disable for a single session.
+    # Enable upstream macOS 26+ Apple MetalFX Frame Interpolation (#6360,
+    # metalfx_fg = true) to double displayed FPS up to Vega's 120 Hz ProMotion
+    # ceiling; pass AURORA_METALFX_FG=0 to disable for a single session.
     fsr_quality = 2;
-    fsr_fg = true;
+    metalfx_fg = true;
 
     # Hardware ray-traced 512 m sun shadows (ray_tracing.enabled = true,
     # rt_sun_softness = 0.0) with lightweight 1024 px fallback CSM for probes

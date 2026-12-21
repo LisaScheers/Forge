@@ -4,7 +4,7 @@
     "antigravity-cli": "github:selfhost-it/antigravity-cli-nix",
     "asahi-installer": "github:AsahiLinux/asahi-installer?rev=e93743d52178b3e26e428fa05174ef549abf30cb",
     "asterion-m1n1": "github:omacom/m1n1?rev=ba130ffbeeadaa35215ed88b07ebcee3199d0be7",
-    "aurora-viewer": "github:Aurora-Viewer/Aurora-Viewer?rev=2b41d6f6cbf90891a2880b59f11de9b55d7c0680",
+    "aurora-viewer": "github:Aurora-Viewer/Aurora-Viewer?rev=aa29b051e5b362a992cba7e06aa1d05ca6728b6d",
     "authentik-nix": "github:nix-community/authentik-nix",
     "brotli": "github:google/brotli",
     "catppuccin": "github:catppuccin/nix",
@@ -89,13 +89,13 @@
     "type": "github",
     "owner": "Aurora-Viewer",
     "repo": "Aurora-Viewer",
-    "rev": "2b41d6f6cbf90891a2880b59f11de9b55d7c0680",
-    "narHash": "sha256-Src+bwvohJVac4dcgHDtWN0RjmIsmOuajHPw6rufD3M=",
-    "lastModified": 1797021103,
+    "rev": "aa29b051e5b362a992cba7e06aa1d05ca6728b6d",
+    "narHash": "sha256-XWk4RoVavmhwMnHjicfTaFq2NXqvrsFLZrqyvrYARAU=",
+    "lastModified": 1797805747,
     "patched": {
-      "path": "/nix/store/ipmjf1xz2l0vafhx0pb5zrsr10cy6n1m-source",
-      "narHash": "sha256-3X3qYdVh8J6UeB0Oqnb2ALanFSuNmsY0WytNTI6pCNI=",
-      "lastModified": 1797021103,
+      "path": "/nix/store/64jprmlyc6kn0rnw1hpg4304clg3sgsq-source",
+      "narHash": "sha256-vdbIMCzxox7KY6a4JshDP0x1wVc1RGJ0TkiRa937mGo=",
+      "lastModified": 1797805747,
       "patches": [
         {
           "source": "patches/aurora-viewer/control.patch",
@@ -105,10 +105,10 @@
         {
           "source": "patches/aurora-viewer/m5-hardware-perf.patch",
           "file": "patches/aurora-viewer/m5-hardware-perf.patch",
-          "sha256": "013af443a7f46fa8fb3b5c562d9c004d72b173aef87519860f2bcfbe0dcb914b"
+          "sha256": "ced2749d420827686bb4f030f943b938f4d58975e8fe9fbb3f4ad5b8a2191ad6"
         }
       ],
-      "diff": "27102b294b0c3772e4fbc1b8149253e0998483f4b67a19c14cb7b5e2e579367c"
+      "diff": "943c497a45f9c9f57780b1bd2799723b64ae86b80ac0722a05dc75804227f271"
     }
   },
   "authentik-nix": {

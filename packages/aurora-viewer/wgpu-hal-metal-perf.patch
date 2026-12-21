@@ -38,7 +38,7 @@ index c9c48c3..a0e8c84 100644
          features
      }
 diff --git a/src/metal/command.rs b/src/metal/command.rs
-index ba41a63..6a2a569 100644
+index ba41a63..b774eca 100644
 --- a/src/metal/command.rs
 +++ b/src/metal/command.rs
 @@ -4,13 +4,13 @@ use objc2::{
@@ -62,27 +62,7 @@ index ba41a63..6a2a569 100644
  };
  
  use super::{
-@@ -157,6 +157,19 @@ impl super::CommandEncoder {
-         self.raw_cmd_buf.as_deref()
-     }
- 
-+    /// Returns the currently open `MTLRenderCommandEncoder`, if inside a render pass.
-+    pub fn raw_render_encoder(&self) -> Option<&ProtocolObject<dyn MTLRenderCommandEncoder>> {
-+        self.state.render.as_deref()
-+    }
-+
-+    /// Ends any open internal blit or acceleration-structure encoder so that a
-+    /// caller can open its own Metal command encoder (for example a compute
-+    /// encoder populating an `MTLIndirectCommandBuffer`) on [`Self::raw_command_buffer`].
-+    pub fn end_internal_encoders(&mut self) {
-+        self.leave_blit();
-+        self.leave_acceleration_structure_builder();
-+    }
-+
-     fn enter_blit(&mut self) -> Retained<ProtocolObject<dyn MTLBlitCommandEncoder>> {
-         if self.state.blit.is_none() {
-             self.leave_acceleration_structure_builder();
-@@ -1142,13 +1155,20 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1142,13 +1142,20 @@ impl crate::CommandEncoder for super::CommandEncoder {
                  group_index,
                  group,
              );
@@ -110,7 +90,7 @@ index ba41a63..6a2a569 100644
              }
          }
          if let Some(encoder) = compute_encoder {
-@@ -1173,12 +1193,15 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1173,12 +1180,15 @@ impl crate::CommandEncoder for super::CommandEncoder {
                  group_index,
                  group,
              );
@@ -131,7 +111,7 @@ index ba41a63..6a2a569 100644
              }
          }
      }
-@@ -1910,8 +1933,16 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1910,8 +1920,16 @@ impl crate::CommandEncoder for super::CommandEncoder {
          for command_buffer in command_buffers {
              command_buffer.raw.useResidencySet(&residency_set);
          }

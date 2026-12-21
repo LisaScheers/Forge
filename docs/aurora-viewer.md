@@ -105,7 +105,7 @@ python3 "$(nix build --no-link --print-out-paths path:.#aurora-control)/lib/auro
 
 ## Port and package
 
-The source is currently pinned to upstream `main` (`2b41d6f6`, past `v0.9.14`)
+The source is currently pinned to upstream `main` (`aa29b051e`, past `v0.9.14`)
 through the `aurora-viewer` tack pin; the package takes its revision and date
 from `.tack/pins.lock.json` via `packages/tack-pin.nix`. Tack applies the
 source patches in `.tack/patches/aurora-viewer/` to the pin, so an update stops
@@ -116,12 +116,20 @@ source.
 Upstream `main` past `v0.9.14` includes the macOS browser integration,
 media-pack selection, binding-array page-limit fixes, world render scaling,
 masked-pixel rejection, lean folded scene shaders on M4/M5 (`#5549`, `#6256`,
-which also fix the Apple Metal compiler encode failure `#4785` and supersede
-the former `metal-outlined-debug-view.patch`, `wgpu-hal-outlined-functions.patch`,
-and `metal-shader-cost.patch`), Apple MetalFX Temporal Scaler (`#5856`, `#5988`),
-2× faster FSR and display upscaling on M5 (`#6140`, `#6141`), 4K ray-traced GI /
-lights / shadows optimizations (`#5689`, `#6293`), the pass-by-pass Metal GPU
-timer (`#5532`), and macOS Resource Monitor CPU/memory/thread metrics (`#5535`).
+`#6451` — including `FOLD_AVATAR_DRY` and folded sorted blend pipelines, which
+supersede our earlier avatar wet/snow gating and `blend_depth` fold slots as
+well as the former `metal-outlined-debug-view.patch`,
+`wgpu-hal-outlined-functions.patch`, and `metal-shader-cost.patch`), Apple
+MetalFX Temporal Scaler (`#5856`, `#5988`) and Frame Interpolation (`#6360` —
+wired to `metalfx_fg` via stock `wgpu`'s `as_hal_mut`, superseding our local
+`metalfx2` / `push_hal_command` wrapper), 2× faster FSR and display upscaling
+on M5 (`#6140`, `#6141`), Apple GPU GTAO upsample (`#6282`), M5 Pro RT GPU
+timer fixes (`#6359`), compute shader modules without loop bounding (`#6361`),
+reflection probe `REFRESH_CAPTURES_PER_SEC` pacing (`#6383`, superseding our
+local `scene/probes.rs` cadence patch), hybrid P-core reservation (`#6463`),
+4K ray-traced GI / lights / shadows optimizations (`#5689`, `#6293`, `#6485`),
+adaptive texture and mesh loading (`#6812`), the pass-by-pass Metal GPU timer
+(`#5532`), and macOS Resource Monitor CPU/memory/thread metrics (`#5535`).
 The former `journal-texture-staging.patch` was dropped at `0.9.14`, and
 `metal-outlined-debug-view.patch`, `wgpu-hal-outlined-functions.patch`, and
 `metal-shader-cost.patch` were dropped with this `main` pin.
@@ -145,51 +153,51 @@ Two tack patches remain on the viewer source:
   workgroups for 100% simdgroup occupancy, replaces small dynamically indexed
   `var` local arrays in `common.wgsl`, `post.wgsl`, `taa.wgsl`,
   `contact_shadows.wgsl`, `rt_gi.wgsl`, and `rt_lights.wgsl` with scalar locals
-  so Apple GPUs do not spill to thread-private memory, folds sorted blend
-  pipelines and prunes solid-only/studio/RT-CSM paths in folded scene shaders,
-  skips unused display-depth and MetalFX/DLSS alpha upscaling passes, paces
-  steady-state reflection probe refreshes to 6 faces/s with a 10-frame minimum
-  interval (keeping 1 face/frame for initial fill and `refresh()`), throttles
-  GPU hover-pick readbacks (250 ms moving / 750 ms stationary on posed or
-  jittered targets / 1 s stationary static, keeping clicks immediate),
-  eliminates the post sRGB roundtrip, fast-paths sharp RT sun
-  shadows (`cs_trace_sharp`, skipping temporal reuse/SVGF denoise/filter when
-  `rt_sun_softness == 0` and `ray_tracing.lights` is off), traces Low-quality
-  (`rt_quality = 0` / `LampQuality::LOW`) sharp RT sun shadows at half
-  resolution without glass transmittance (`cs_trace_sharp_half` +
-  `sun_ray_sharp_solid`, with `SOLID`-only `scene_tlas` mask and 2-frame
-  checkerboard temporal reuse via zero-spill `cs_reproject_sharp_half` +
-  indirect `cs_trace_sharp_misses`, toggleable via `AURORA_RT_CHECKER=0`)
-  followed by an `f16` edge-aware depth/normal bilateral
-  upsample (`rt_shadows_upsample.wgsl`, uniform-block fast path; Medium/High
-  and offline photos keep 1:1 full-res), clamps RT sun ray reach from draw
-  distance (`(far * 1.25).clamp(128, 512)`), paces and staggers already-built
-  skeleton BLAS rebuilds at Low RT quality (distance-tiered drift caps, max 3
-  paced skeletons/frame for moderate drift ≤8 cm, immediate rebuild on unbuilt
-  or fast motion), skips separate translucent-layer receiver/trace passes
-  (`rt_layer_direct`) and collapses the 3-pass `occlusion depth` sequence into
-  1 pass + blit at Low RT quality without screen-space contact/soft shadows,
-  folds unused projector, rez, and portal branches in `frame.light_mode.w`
+  so Apple GPUs do not spill to thread-private memory, prunes solid-only,
+  studio, and RT-CSM paths in folded scene shaders, skips unused display-depth
+  and MetalFX/DLSS alpha upscaling passes, throttles GPU hover-pick readbacks
+  (250 ms moving / 750 ms stationary on posed or jittered targets / 1 s
+  stationary static, keeping clicks immediate), eliminates the post sRGB
+  roundtrip, fast-paths sharp RT sun shadows (`cs_trace_sharp`, skipping
+  temporal reuse/SVGF denoise/filter when `rt_sun_softness == 0` and
+  `ray_tracing.lights` is off), traces Low-quality (`rt_quality = 0` /
+  `LampQuality::LOW`) sharp RT sun shadows at half resolution without glass
+  transmittance (`cs_trace_sharp_half` + `sun_ray_sharp_solid`, with
+  `SOLID`-only `scene_tlas` mask and 2-frame checkerboard temporal reuse via
+  zero-spill `cs_reproject_sharp_half` + indirect `cs_trace_sharp_misses`,
+  toggleable via `AURORA_RT_CHECKER=0`) followed by an `f16` edge-aware
+  depth/normal bilateral upsample (`rt_shadows_upsample.wgsl`, uniform-block
+  fast path; Medium/High and offline photos keep 1:1 full-res), clamps RT sun
+  ray reach from draw distance (`(far * 1.25).clamp(128, 512)`), paces and
+  staggers already-built skeleton BLAS rebuilds at Low RT quality
+  (distance-tiered drift caps, max 3 paced skeletons/frame for moderate drift
+  ≤8 cm, immediate rebuild on unbuilt or fast motion), skips separate
+  translucent-layer receiver/trace passes (`rt_layer_direct`) and collapses
+  the 3-pass `occlusion depth` sequence into 1 pass + blit at Low RT quality
+  without screen-space contact/soft shadows, eliminates 304-byte `DrawRecord`
+  stack value copies across `object.wgsl` fragment paths and folds unused
+  projector, rez, and portal branches in `frame.light_mode.w`
   (`NO_PROJECTORS`/`NO_REZ`/`NO_PORTAL` via O(1) `RecordStore` refcounts),
   deduplicates `sample_probes_pair` across `shade_pbr` and `legacy_light` on
   EEP skies, deduplicates `shadow_factor`/`cascade_shadow` call sites (capping
   fallback CSM PCF to 2×2 hardware bilinear compare taps when RT sun is active)
   and gates traced-layer state for `shader_prune`, specializes sun-only RT
-  reuse without local-light ReSTIR registers, removes redundant `hit_of` and
-  `surface_at` work from RT shadow/glass candidates, early-outs solidly
-  back-facing smooth normals in `rt_shadows.wgsl`, trims Low GTAO (`quality(0)`
-  XeGTAO 1×2 slices/steps, 1 bent-normal blur pass, and 2×2-block half-res
-  upsample without local arrays), requests `Features::SHADER_F16` and adds
-  native `f16` shader variants for `gtao.wgsl`, `rt_denoise.wgsl`, `glow.wgsl`,
-  and `post.wgsl`/`sun_shafts.rs`, folds `blend_depth` pipelines (`17` required
-  folded slots), caches/skips redundant 3-cascade fallback CSM draws while RT
-  shadows are active (30-frame / 4 m cadence at Low RT quality, preserving
-  projector spots via `LoadOp::Load` + `shadow_tile_clear`), skips redundant
-  `ao_depth` blended prepasses when AO/contact/RT/soft are all off, and adds
-  runtime-detected macOS 26+ Apple MetalFX 2 wrappers (`MTLFXFrameInterpolator`
-  wired into `FrameGen` via `fsr_fg` / `AURORA_METALFX_FG=1` and
-  `MTLFXTemporalDenoisedScaler` ready for future G-buffer denoising, with zero
-  compile-time macOS 26 SDK dependency).
+  reuse without local-light ReSTIR registers, adds alpha-only/glass-only ray
+  candidate helpers (`base_alpha`, `glass_base_color`, `strand_stops_alpha`,
+  non-curved `shadows_at` fast path), early-outs solidly back-facing smooth
+  normals in `rt_shadows.wgsl`, trims Low GTAO (`quality(0)` XeGTAO 1×2
+  slices/steps, 1 bent-normal blur pass, and 2×2-block half-res upsample
+  without local arrays), requests `Features::SHADER_F16` and adds native `f16`
+  shader variants for `gtao.wgsl`, `rt_denoise.wgsl`, `glow.wgsl`, and
+  `post.wgsl`/`sun_shafts.rs`, caches/skips redundant 3-cascade fallback CSM
+  draws while RT shadows are active (30-frame / 4 m cadence at Low RT quality,
+  preserving projector spots via `LoadOp::Load` + `shadow_tile_clear`), and
+  skips redundant `ao_depth` blended prepasses when AO/contact/RT/soft are all
+  off. All 7 visual/behavioral knobs (`rt_half_res_shadows`, `rt_checkerboard`,
+  `rt_translucent_shadows`, `rt_skeleton_pacing`, `rt_csm_cache`, `shader_f16`,
+  and `hover_pick_throttle`) are exposed as live-switchable toggles in
+  Preferences › Graphics (Ray tracing and Smoothness › Hardware optimizations),
+  with `AURORA_RT_CHECKER=0|1` still available as a launch override.
 
 Three package patches (`wgpu-hal-metal-perf.patch`, `wgpu-core-metal-perf.patch`,
 and `wgpu-metal-perf.patch`, from local `Aurora-Viewer/wgpu` branch
@@ -204,9 +212,6 @@ and `wgpu-metal-perf.patch`, from local `Aurora-Viewer/wgpu` branch
   synchronization (plus `wgpu::util::pipeline_cache_key` support for
   `Backend::Metal`), avoiding the Apple `gpuarchiver` repack error on
   incrementally folded fragment shaders (`pipeline no. '211'`).
-- Expose `CommandEncoder::push_hal_command` and `RenderPass::push_hal_command`
-  so macOS 26+ `MTLFXFrameInterpolator` encodes inline on the frame's Metal
-  command buffer without splitting submissions.
   (Note: Metal `AGXMetalG17X` rejects `supportIndirectCommandBuffers = YES` on
   fragment shaders with direct `[[texture(n)]]`/`[[sampler(n)]]` bindings, so
   Metal ICB GPU culling awaits upstream `naga`/`wgpu-hal` full bind-group
@@ -224,9 +229,12 @@ layers M5 Pro performance overrides onto the exported `settings.json` and
 `demo-settings.json` dumps: Apple MetalFX temporal upscaling (Balanced 1.7× for
 live, Quality 1.5× for demo) with `sharpen = 0.0` (avoiding the 0.65 ms/f Retina
 CAS pass) and `metalfx_reactive = false`, macOS 26+ Apple MetalFX Frame
-Interpolation (`fsr_fg = true` on the live profile; pass `AURORA_METALFX_FG=0`
+Interpolation (`metalfx_fg = true` on the live profile; pass `AURORA_METALFX_FG=0`
 to disable per session), hardware ray-traced 512 m sun shadows
 (`ray_tracing.enabled = true`, `rt_sun_softness = 0.0`, `rt_quality = 0`,
+`rt_half_res_shadows = true`, `rt_checkerboard = true`,
+`rt_translucent_shadows = false`, `rt_skeleton_pacing = true`,
+`rt_csm_cache = true`, `shader_f16 = true`, `hover_pick_throttle = true`,
 `shadows = true`, `shadow_quality = 1`, `contact_shadows = false`), standard
 sorted blending (`blend_order = 0`), half-res GTAO Low (`gtao_quality = 0`),
 RT local lights/indirect/reflections, SSR/mirrors/planar reflections,
@@ -240,7 +248,7 @@ unthrottled), and autotune disabled.
 The package builds upstream's release profile with fat LTO and 16 codegen units
 in place of thin LTO; the tests run in the dev profile. It identifies itself
 as the pin's version plus the commit, for example
-`0.9.14-unstable-2026-12-11+macos.2b41d6f6`. The app bundle includes an icon
+`0.9.14-unstable-2026-12-20+macos.aa29b051`. The app bundle includes an icon
 and microphone usage description. Earlier performance measurements below
 describe the October build; they have not been repeated for this source revision.
 

@@ -171,16 +171,19 @@ url = "github:AsahiLinux/asahi-installer?rev=e93743d52178b3e26e428fa05174ef549ab
 url = "github:omacom/m1n1?rev=ba130ffbeeadaa35215ed88b07ebcee3199d0be7"
 
 # Pinned to upstream main past v0.9.14 for Apple Silicon Metal fixes: lean folded
-# scene shaders on M4/M5 (#5549, #6256), Apple MetalFX Temporal Scaler (#5856,
-# #5988), 2x faster FSR/display upscale (#6140, #6141), 4K RT GI/lights/shadows
-# fixes (#5689, #6293), pass-by-pass Metal GPU timer (#5532) and macOS Resource
-# Monitor (#5535). control adds the local control bridge behind
+# scene shaders on M4/M5 (#5549, #6256, #6451), Apple MetalFX Temporal Scaler
+# (#5856, #5988) and Frame Interpolation (#6360), 2x faster FSR/display upscale
+# (#6140, #6141), Apple GPU GTAO upsample (#6282), M5 Pro RT GPU timer (#6359),
+# unbounded-loop-free compute modules (#6361), probe pacing (#6383), hybrid
+# P-core reservation (#6463), adaptive texture/mesh loading (#6812), and macOS
+# Resource Monitor (#5535). control adds the local control bridge behind
 # AURORA_CONTROL_DIR, and m5-hardware-perf adds Apple Silicon QoS/P-core
 # scheduling, unified-memory staging, memoryless attachments, NEON mip/BC7
-# paths, subgroup/simdgroup compute tuning and scalar-local shader fixes
+# paths, subgroup/simdgroup compute tuning, SHADER_F16/zero-spill shaders,
+# half-res checkerboard Low RT shadows, and fallback CSM caching
 # (docs/aurora-viewer.md).
 [inputs.sources.aurora-viewer]
-url = "github:Aurora-Viewer/Aurora-Viewer?rev=2b41d6f6cbf90891a2880b59f11de9b55d7c0680"
+url = "github:Aurora-Viewer/Aurora-Viewer?rev=aa29b051e5b362a992cba7e06aa1d05ca6728b6d"
 patches = ["patches/aurora-viewer/control.patch", "patches/aurora-viewer/m5-hardware-perf.patch"]
 
 [inputs.sources.brotli]
