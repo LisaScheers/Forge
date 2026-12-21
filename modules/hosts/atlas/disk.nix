@@ -4,7 +4,7 @@
       disk = {
         disk1 = {
           type = "disk";
-          device = lib.mkDefault "/dev/sda";
+          device = lib.mkDefault "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_106359010";
           content = {
             type = "gpt";
             partitions = {
