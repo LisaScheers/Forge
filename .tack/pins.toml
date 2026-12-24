@@ -172,18 +172,21 @@ url = "github:omacom/m1n1?rev=ba130ffbeeadaa35215ed88b07ebcee3199d0be7"
 
 # Pinned to upstream main past v0.9.14 for Apple Silicon Metal fixes: lean folded
 # scene shaders on M4/M5 (#5549, #6256, #6451), Apple MetalFX Temporal Scaler
-# (#5856, #5988) and Frame Interpolation (#6360), 2x faster FSR/display upscale
-# (#6140, #6141), Apple GPU GTAO upsample (#6282), M5 Pro RT GPU timer (#6359),
-# unbounded-loop-free compute modules (#6361), probe pacing (#6383), hybrid
-# P-core reservation (#6463), adaptive texture/mesh loading (#6812), and macOS
-# Resource Monitor (#5535). control adds the local control bridge behind
-# AURORA_CONTROL_DIR, and m5-hardware-perf adds Apple Silicon QoS/P-core
-# scheduling, unified-memory staging, memoryless attachments, NEON mip/BC7
-# paths, subgroup/simdgroup compute tuning, SHADER_F16/zero-spill shaders,
-# half-res checkerboard Low RT shadows, and fallback CSM caching
+# (#5856, #5988) and Frame Interpolation (#6360, #6874, #6953, #7033), 2x faster
+# FSR/display upscale (#6140, #6141), Apple GPU GTAO upsample (#6282), M5 Pro RT
+# GPU timer (#6359), unbounded-loop-free compute modules (#6361), probe pacing
+# (#6383), hybrid P-core reservation (#6463), adaptive texture/mesh loading
+# (#6812), mesh-body RT/GTAO skin fixes (#6887), superseded pipeline cancellation
+# (#6983), Quasar Mesh Processing + default mesh lightening (#7043, #7059),
+# shadow-plane ledge shadows (#7044), and macOS Resource Monitor (#5535).
+# control adds the local control bridge behind AURORA_CONTROL_DIR, and
+# m5-hardware-perf adds Apple Silicon QoS/P-core scheduling, unified-memory
+# staging, memoryless attachments, NEON mip/BC7 paths, subgroup/simdgroup
+# compute tuning, SHADER_F16/zero-spill shaders, half-res checkerboard Low RT
+# shadows, fallback CSM caching, and live Preferences toggles
 # (docs/aurora-viewer.md).
 [inputs.sources.aurora-viewer]
-url = "github:Aurora-Viewer/Aurora-Viewer?rev=aa29b051e5b362a992cba7e06aa1d05ca6728b6d"
+url = "github:Aurora-Viewer/Aurora-Viewer?rev=d4d4db1c5add43808737060e1d8cfc8c4443e275"
 patches = ["patches/aurora-viewer/control.patch", "patches/aurora-viewer/m5-hardware-perf.patch"]
 
 [inputs.sources.brotli]

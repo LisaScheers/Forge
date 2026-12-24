@@ -10,7 +10,7 @@ diff --git a/crates/aurora-i18n/locales/en-GB.ftl b/crates/aurora-i18n/locales/e
 diff --git a/crates/aurora-i18n/locales/en.ftl b/crates/aurora-i18n/locales/en.ftl
 --- a/crates/aurora-i18n/locales/en.ftl
 +++ b/crates/aurora-i18n/locales/en.ftl
-@@ -6418,6 +6418,16 @@
+@@ -6439,6 +6439,16 @@
  ui-options-gi-probes-help = Probes spread through the scene that keep the light of several bounces and the sky they see: closed rooms stay dark, light goes round corners. About 0.8 ms on the graphics card.
  ui-options-ray-traced-reflections = Ray-traced reflections
  ui-options-ray-traced-reflections-help = Reflections of what the screen does not show, in place of the screen-space reflections, which must be on.
@@ -27,7 +27,7 @@ diff --git a/crates/aurora-i18n/locales/en.ftl b/crates/aurora-i18n/locales/en.f
  ui-options-ray-tracing-unsupported = This graphics card or its driver has no ray tracing
  ui-options-ray-tracing-vr = Unavailable in a session started for VR
  ui-options-tab-ray-tracing = Ray tracing
-@@ -7884,6 +7894,12 @@
+@@ -7911,6 +7921,12 @@
  ui-options-graphics-card-choice = Card to use
  ui-options-graphics-card-no-discrete = Only the integrated graphics is visible to the viewer. On a PC with an NVIDIA card, set “Preferred graphics processor” to the NVIDIA card for aurora-viewer.exe in the NVIDIA Control Panel, then restart the PC if the card still does not show.
  ui-options-graphics-card-cannot-present = The dedicated card cannot draw the viewer’s window: plug the monitor into the dedicated card’s outputs, not the motherboard’s.
@@ -43,7 +43,7 @@ diff --git a/crates/aurora-i18n/locales/en.ftl b/crates/aurora-i18n/locales/en.f
 diff --git a/crates/aurora-i18n/locales/fr.ftl b/crates/aurora-i18n/locales/fr.ftl
 --- a/crates/aurora-i18n/locales/fr.ftl
 +++ b/crates/aurora-i18n/locales/fr.ftl
-@@ -6427,6 +6427,16 @@
+@@ -6448,6 +6448,16 @@
  ui-options-gi-probes-help = Des sondes réparties dans la scène gardent la lumière de plusieurs rebonds et le ciel qu’elles voient : les pièces fermées restent sombres, la lumière passe les angles. Environ 0,8 ms sur la carte graphique
  ui-options-ray-traced-reflections = Reflets par lancer de rayons
  ui-options-ray-traced-reflections-help = Les reflets de ce que l’écran ne montre pas, à la place des reflets écran, qui doivent être activés
@@ -60,7 +60,7 @@ diff --git a/crates/aurora-i18n/locales/fr.ftl b/crates/aurora-i18n/locales/fr.f
  ui-options-ray-tracing-unsupported = Cette carte graphique ou son pilote n’a pas de lancer de rayons
  ui-options-ray-tracing-vr = Indisponible dans une session démarrée pour la VR
  ui-options-tab-ray-tracing = Ray tracing
-@@ -7895,6 +7905,12 @@
+@@ -7922,6 +7932,12 @@
  ui-options-graphics-card-choice = Carte à utiliser
  ui-options-graphics-card-no-discrete = Seule la carte graphique intégrée est visible par le viewer. Sur un PC avec une carte NVIDIA, choisissez la carte NVIDIA comme « Processeur graphique préféré » pour aurora-viewer.exe dans le panneau de configuration NVIDIA, puis redémarrez le PC si elle n'apparaît toujours pas.
  ui-options-graphics-card-cannot-present = La carte dédiée ne peut pas dessiner la fenêtre du viewer : branchez l'écran sur les sorties de la carte dédiée, pas sur celles de la carte mère.
@@ -76,7 +76,7 @@ diff --git a/crates/aurora-i18n/locales/fr.ftl b/crates/aurora-i18n/locales/fr.f
 diff --git a/crates/aurora-i18n/locales/ja.ftl b/crates/aurora-i18n/locales/ja.ftl
 --- a/crates/aurora-i18n/locales/ja.ftl
 +++ b/crates/aurora-i18n/locales/ja.ftl
-@@ -6323,6 +6323,16 @@
+@@ -6344,6 +6344,16 @@
  ui-options-gi-probes-help = シーン全体に置いたプローブが、何度も跳ね返った光と見えている空を保持します。閉じた部屋は暗いまま、光は角の向こうにも回り込みます。グラフィックカードで約０．８ミリ秒かかります
  ui-options-ray-traced-reflections = 反射のレイトレーシング
  ui-options-ray-traced-reflections-help = 画面に映っていないものの反射を、スクリーンスペース反射の代わりに描きます。スクリーンスペース反射がオンである必要があります
@@ -93,7 +93,7 @@ diff --git a/crates/aurora-i18n/locales/ja.ftl b/crates/aurora-i18n/locales/ja.f
  ui-options-ray-tracing-unsupported = このグラフィックカードまたはドライバはレイトレーシングに対応していません
  ui-options-ray-tracing-vr = ＶＲ用に開始したセッションでは利用できません
  ui-options-tab-ray-tracing = レイトレーシング
-@@ -7776,6 +7786,12 @@
+@@ -7803,6 +7813,12 @@
  ui-options-graphics-card-choice = 使用するカード
  ui-options-graphics-card-no-discrete = ビューアから見えるのは内蔵グラフィックスのみです。NVIDIAのカードを搭載したＰＣでは、NVIDIAコントロールパネルで aurora-viewer.exe の「優先するグラフィックスプロセッサ」をNVＩＤIAのカードに設定し、それでも表示されない場合はＰＣを再起動してください。
  ui-options-graphics-card-cannot-present = 専用カードではビューアのウィンドウを描画できません：モニターをマザーボードではなく専用カードの出力端子に接続してください。
@@ -109,7 +109,7 @@ diff --git a/crates/aurora-i18n/locales/ja.ftl b/crates/aurora-i18n/locales/ja.f
 diff --git a/crates/aurora-render/src/arena.rs b/crates/aurora-render/src/arena.rs
 --- a/crates/aurora-render/src/arena.rs
 +++ b/crates/aurora-render/src/arena.rs
-@@ -818,6 +818,10 @@
+@@ -963,6 +963,10 @@
      /// The records that changed, for `take_changed`.
      touched: Touched,
      live: u32,
@@ -120,7 +120,7 @@ diff --git a/crates/aurora-render/src/arena.rs b/crates/aurora-render/src/arena.
      /// Set when the buffer was reallocated (bind group must be rebuilt).
      pub generation: u64,
      /// Bytes sent by the last `flush` (AURORA_PROFILE summary).
-@@ -843,6 +847,8 @@
+@@ -988,6 +992,8 @@
              dirty: DirtyChunks::default(),
              touched: Touched::default(),
              live: 0,
@@ -129,7 +129,7 @@ diff --git a/crates/aurora-render/src/arena.rs b/crates/aurora-render/src/arena.
              generation: 0,
              uploaded: 0,
              grown: 0,
-@@ -904,6 +910,35 @@
+@@ -1049,6 +1055,35 @@
          self.live
      }
  
@@ -165,7 +165,7 @@ diff --git a/crates/aurora-render/src/arena.rs b/crates/aurora-render/src/arena.
      /// Record ids in use or freed (ids are below this).
      pub fn slot_count(&self) -> usize {
          self.mirror.len()
-@@ -937,6 +972,12 @@
+@@ -1082,6 +1117,12 @@
              self.fresh.push(id);
              return id;
          }
@@ -178,7 +178,7 @@ diff --git a/crates/aurora-render/src/arena.rs b/crates/aurora-render/src/arena.
          let id = self.mirror.len() as u32;
          self.coverage.push(RiggedCoverage::of(&rec));
          self.mirror.push(rec);
-@@ -997,6 +1038,7 @@
+@@ -1142,6 +1183,7 @@
  
      pub fn set(&mut self, id: u32, mut rec: DrawRecord) {
          if let Some(slot) = self.mirror.get_mut(id as usize) {
@@ -186,7 +186,7 @@ diff --git a/crates/aurora-render/src/arena.rs b/crates/aurora-render/src/arena.
              if slot.flags[1..3] != rec.flags[1..3] || rec.flags[0] & crate::types::flags::SKINNED == 0 {
                  self.skin_products.detach(slot);
              }
-@@ -1003,6 +1045,7 @@
+@@ -1148,6 +1190,7 @@
              rec.identity[2] = (slot.identity[2] & !DrawRecord::FOLIAGE) | (rec.identity[2] & DrawRecord::FOLIAGE);
              self.coverage[id as usize] = RiggedCoverage::of(&rec);
              *slot = rec;
@@ -194,7 +194,7 @@ diff --git a/crates/aurora-render/src/arena.rs b/crates/aurora-render/src/arena.
              self.mark(id as usize);
          }
      }
-@@ -1050,7 +1093,14 @@
+@@ -1195,7 +1238,14 @@
          if let Some(slot) = self.mirror.get_mut(id as usize)
              && slot.rez != rez
          {
@@ -209,7 +209,7 @@ diff --git a/crates/aurora-render/src/arena.rs b/crates/aurora-render/src/arena.
              self.mark(id as usize);
          }
      }
-@@ -1073,8 +1123,15 @@
+@@ -1218,8 +1268,15 @@
                  (slot.flags[0] & !crate::types::flags::PORTAL_CLIP) | if clip.is_some() { crate::types::flags::PORTAL_CLIP } else { 0 };
              let data = clip.map_or([0.0; 4], |clip| clip.data);
              if slot.portal_clip != data || slot.flags[0] != flags {
@@ -225,7 +225,7 @@ diff --git a/crates/aurora-render/src/arena.rs b/crates/aurora-render/src/arena.
                  self.mark(id as usize);
              }
          }
-@@ -1099,6 +1156,16 @@
+@@ -1244,6 +1301,16 @@
          if let Some(slot) = self.mirror.get_mut(id as usize) {
              self.skin_products.detach(slot);
              self.coverage[id as usize] = RiggedCoverage::Opaque;
@@ -1084,7 +1084,7 @@ diff --git a/crates/aurora-render/src/gtao.rs b/crates/aurora-render/src/gtao.rs
          },
          1 => Quality {
              slices: 2,
-@@ -653,8 +656,6 @@
+@@ -672,8 +675,6 @@
      /// At half resolution: the blur's last turn writes a half-resolution
      /// result, which this takes to `result` at the scene's size.
      upsample: Option<wgpu::BindGroup>,
@@ -1093,7 +1093,7 @@ diff --git a/crates/aurora-render/src/gtao.rs b/crates/aurora-render/src/gtao.rs
      history: History,
      /// This frame's history target, when it accumulates (set by `write`).
      accumulate: Option<usize>,
-@@ -724,11 +725,27 @@
+@@ -743,11 +744,27 @@
  /// of each pixel (zw, `screen_motion` in common.wgsl).
  pub(crate) const NORMAL_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
  
@@ -1123,7 +1123,7 @@ diff --git a/crates/aurora-render/src/gtao.rs b/crates/aurora-render/src/gtao.rs
          });
          let make = |entry: &'static str, entries: &[wgpu::BindGroupLayoutEntry]| {
              let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-@@ -891,6 +908,43 @@
+@@ -910,6 +927,43 @@
          }
      }
  
@@ -1167,7 +1167,7 @@ diff --git a/crates/aurora-render/src/gtao.rs b/crates/aurora-render/src/gtao.rs
      /// Keeps the depth levels `t` just computed, the whole photo's drawn
      /// small before its tiles (`PhotoContext::Record`): the targets made
      /// from now on bind them. Encoded after `encode`.
-@@ -1077,8 +1131,9 @@
+@@ -1096,8 +1150,9 @@
          // bent normal's own turns come before the last, which writes the
          // result
          let passes = q.denoise_passes.max(1);
@@ -1178,7 +1178,7 @@ diff --git a/crates/aurora-render/src/gtao.rs b/crates/aurora-render/src/gtao.rs
              .chain(std::iter::once(Blur::Final))
              .collect();
          let chain = |first: &wgpu::TextureView, work: [&wgpu::TextureView; 2]| -> Vec<(wgpu::BindGroup, Blur)> {
-@@ -1156,7 +1211,6 @@
+@@ -1175,7 +1230,6 @@
              denoise,
              denoise_temporal,
              upsample,
@@ -1186,7 +1186,7 @@ diff --git a/crates/aurora-render/src/gtao.rs b/crates/aurora-render/src/gtao.rs
              history: History::default(),
              accumulate: None,
              drawn: false,
-@@ -1283,16 +1337,17 @@
+@@ -1303,16 +1357,17 @@
              pass.set_bind_group(0, bg, &[]);
              dispatch(&mut pass, groups(t.size));
          }
@@ -1207,7 +1207,16 @@ diff --git a/crates/aurora-render/src/gtao.rs b/crates/aurora-render/src/gtao.rs
          }
      }
  }
-@@ -1787,7 +1842,7 @@
+@@ -1559,7 +1614,7 @@
+         // nothing read where the history lacks nothing: a still view costs
+         // and looks as before
+         assert!(temporal.contains("if (lack > 0.0) {\n        fresh = surface_occlusion(px, cur, zc, tilt, lack);"));
+-        assert!(temporal.contains("let alpha = max(1.0 / (count + 1.0), floor_w);"));
++        assert!(temporal.contains("let alpha = h1(max(1.0 / (count + 1.0), floor_w));"));
+         assert!(temporal.contains("mix(hist, fresh, alpha)") && !temporal.contains("mix(hist, cur, alpha)"));
+         // the surface around: the pixel's depth, within its slope over the
+         // texels between
+@@ -1904,7 +1959,7 @@
          };
          let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).expect("GPU device");
          let production = include_str!("shaders/gtao.wgsl");
@@ -1216,7 +1225,7 @@ diff --git a/crates/aurora-render/src/gtao.rs b/crates/aurora-render/src/gtao.rs
          let loops = format!("{}{UPSAMPLE_IN_LOOPS}", &production[..at]);
          assert!(
              production[at..].contains("fn upsample_il("),
-@@ -1925,7 +1980,7 @@
+@@ -2042,7 +2097,7 @@
          queue.submit([encoder.finish()]);
  
          // one entry point of one source: its result's bytes
@@ -1225,7 +1234,7 @@ diff --git a/crates/aurora-render/src/gtao.rs b/crates/aurora-render/src/gtao.rs
              let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
                  label: Some(entry),
                  source: wgpu::ShaderSource::Wgsl(source.into()),
-@@ -1984,7 +2039,7 @@
+@@ -2101,7 +2156,7 @@
                  let mut pass = encoder.begin_compute_pass(&Default::default());
                  pass.set_pipeline(&pipeline);
                  pass.set_bind_group(0, &bind, &[]);
@@ -1234,7 +1243,7 @@ diff --git a/crates/aurora-render/src/gtao.rs b/crates/aurora-render/src/gtao.rs
              }
              encoder.copy_texture_to_buffer(
                  out.as_image_copy(),
-@@ -2009,13 +2064,28 @@
+@@ -2126,13 +2181,28 @@
              ("upsample", (7, &ao_in), 19, wgpu::TextureFormat::Rgba8Unorm, 4),
              ("upsample_il", (10, &il_in), 20, wgpu::TextureFormat::Rgba16Float, 8),
          ] {
@@ -1267,7 +1276,7 @@ diff --git a/crates/aurora-render/src/gtao.rs b/crates/aurora-render/src/gtao.rs
          }
      }
  
-@@ -2056,4 +2126,35 @@
+@@ -2173,4 +2243,35 @@
              assert_eq!(d, 1, "{:?} -> {:?}", w[0], w[1]);
          }
      }
@@ -1318,7 +1327,7 @@ diff --git a/crates/aurora-render/src/helpers.rs b/crates/aurora-render/src/help
 diff --git a/crates/aurora-render/src/lib.rs b/crates/aurora-render/src/lib.rs
 --- a/crates/aurora-render/src/lib.rs
 +++ b/crates/aurora-render/src/lib.rs
-@@ -104,6 +104,12 @@
+@@ -106,6 +106,12 @@
  pub fn metalfx_reactive_supported() -> bool {
      metalfx::reactive_supported()
  }
@@ -1331,7 +1340,7 @@ diff --git a/crates/aurora-render/src/lib.rs b/crates/aurora-render/src/lib.rs
  /// MetalFX reads FSR's reactive mask: the setting
  /// (`RenderSettings::metalfx_reactive`), unless `AURORA_METALFX_REACTIVE`
  /// overrides it for this launch, where the system has it (metalfx.rs).
-@@ -1609,7 +1615,7 @@
+@@ -1632,7 +1638,7 @@
          for entry in ["fs_mask", "fs_mask_g"] {
              let lines = fn_lines(src, entry);
              has_line(&lines, "let m = eval_material(in, front);", entry);
@@ -1376,7 +1385,7 @@ diff --git a/crates/aurora-render/src/main_thread.rs b/crates/aurora-render/src/
          textures: textures.bind_group.clone(),
          vertices: geometry.vertex_buffer.clone(),
          skin: geometry.skin_buffer.clone(),
-@@ -977,6 +982,7 @@
+@@ -980,6 +985,7 @@
              dlss_folder: crate::dlss::folder_named(),
              metalfx: crate::metalfx::support_on(&device),
              metalfx_fg: crate::metalfx_fg::support_on(&device),
@@ -1384,7 +1393,7 @@ diff --git a/crates/aurora-render/src/main_thread.rs b/crates/aurora-render/src/
          };
  
          // ---- the scene's stores; what they write at creation is replayed
-@@ -1003,7 +1009,8 @@
+@@ -1006,7 +1012,8 @@
          // chunks where the CPU can map little video memory (no Resizable
          // BAR), which the large pool would fill alone (#2171)
          let mappable_mb = crate::vram::mappable_mb(&adapter);
@@ -1394,7 +1403,7 @@ diff --git a/crates/aurora-render/src/main_thread.rs b/crates/aurora-render/src/
          let uploads = UploadQueue::sized(&device, pool_size);
          log::info!(
              "staging pool: {} MB, largest chunk {} MB (mappable video memory: {})",
-@@ -2373,6 +2380,7 @@
+@@ -2399,6 +2406,7 @@
                      rt_far,
                      rt_shifted,
                      crate::rt_shadows::posed_ceiling(&self.device.limits()),
@@ -1402,7 +1411,7 @@ diff --git a/crates/aurora-render/src/main_thread.rs b/crates/aurora-render/src/
                      &mut self.rt_poses,
                      &mut faces,
                  );
-@@ -2998,6 +3006,17 @@
+@@ -3024,6 +3032,17 @@
      if afeat.contains(wgpu::Features::MULTI_DRAW_INDIRECT_COUNT) {
          features |= wgpu::Features::MULTI_DRAW_INDIRECT_COUNT;
      }
@@ -1578,7 +1587,7 @@ diff --git a/crates/aurora-render/src/pipeline_fold.rs b/crates/aurora-render/sr
 diff --git a/crates/aurora-render/src/preview.rs b/crates/aurora-render/src/preview.rs
 --- a/crates/aurora-render/src/preview.rs
 +++ b/crates/aurora-render/src/preview.rs
-@@ -980,7 +980,7 @@
+@@ -1037,7 +1037,7 @@
      /// What it draws to: the picture, the samples before it (with
      /// anti-aliasing), the depth.
      fn surfaces(device: &wgpu::Device, size: [u32; 2], samples: u32) -> (wgpu::TextureView, Option<wgpu::TextureView>, wgpu::TextureView) {
@@ -1587,7 +1596,7 @@ diff --git a/crates/aurora-render/src/preview.rs b/crates/aurora-render/src/prev
              device
                  .create_texture(&wgpu::TextureDescriptor {
                      label: Some(label),
-@@ -993,21 +993,28 @@
+@@ -1050,21 +1050,28 @@
                      sample_count: samples,
                      dimension: wgpu::TextureDimension::D2,
                      format,
@@ -1658,7 +1667,7 @@ diff --git a/crates/aurora-render/src/probes.rs b/crates/aurora-render/src/probe
 diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/renderer.rs
 --- a/crates/aurora-render/src/renderer.rs
 +++ b/crates/aurora-render/src/renderer.rs
-@@ -440,6 +440,137 @@
+@@ -442,6 +442,137 @@
      }
  }
  
@@ -1796,7 +1805,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
  /// Where `PostU::auto_exposure` sits in the post uniforms.
  const POST_AUTO_EXPOSURE_OFFSET: u64 = std::mem::offset_of!(PostU, auto_exposure) as u64;
  
-@@ -492,6 +623,7 @@
+@@ -494,6 +625,7 @@
          queue: &wgpu::Queue,
          post_layouts: [&wgpu::BindGroupLayout; 2],
          surface_format: wgpu::TextureFormat,
@@ -1804,7 +1813,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
      ) -> Smaa {
          let usage = wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST;
          let (area_t, area) = make_view(device, "smaa area", 160, 560, wgpu::TextureFormat::Rg8Unorm, 1, usage);
-@@ -587,16 +719,7 @@
+@@ -589,16 +721,7 @@
          );
          let weights = make_pipeline(device, &module, &pl, desc("smaa weights", "vs_smaa", "fs_smaa_weights", Self::LDR));
          let blend = make_pipeline(device, &module, &pl, desc("smaa blend", "vs_smaa", "fs_smaa_blend", surface_format));
@@ -1822,7 +1831,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          Smaa {
              layout,
              post_ldr,
-@@ -610,6 +733,50 @@
+@@ -612,6 +735,50 @@
          }
      }
  
@@ -1873,7 +1882,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
      fn make_targets(
          &self,
          device: &wgpu::Device,
-@@ -814,6 +981,7 @@
+@@ -816,6 +983,7 @@
  struct Glow {
      /// [0] / [1] blur ping-pong (the result ends in [1]), [2] extraction.
      views: [wgpu::TextureView; 3],
@@ -1881,7 +1890,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
      extract: wgpu::RenderPipeline,
      blur: wgpu::RenderPipeline,
      /// Blur sources: ([2], h), ([0], v), ([1], h); passes use 0, 1, 2, 1.
-@@ -827,7 +995,7 @@
+@@ -829,7 +997,7 @@
      /// RenderGlowStrength.
      const STRENGTH: f32 = 0.325;
  
@@ -1890,7 +1899,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          let usage = wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING;
          let fmt = wgpu::TextureFormat::Rgba8Unorm;
          let views = [0, 1, 2].map(|i| make_view(device, &format!("glow {i}"), Self::SIZE, Self::SIZE, fmt, 1, usage).1);
-@@ -881,6 +1049,23 @@
+@@ -883,6 +1051,23 @@
              })
          };
          let blur_bgs = [bg(&views[2], &h), bg(&views[0], &v), bg(&views[1], &h)];
@@ -1914,7 +1923,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          let desc = |label: &'static str, vs: &'static str, fs: &'static str| PipeDesc {
              label,
              vs,
-@@ -903,9 +1088,10 @@
+@@ -905,9 +1090,10 @@
              polygon_line: false,
              unclipped_depth: false,
          };
@@ -1926,7 +1935,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          });
          let post_pl = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
              label: Some("glow extract"),
-@@ -915,20 +1101,19 @@
+@@ -917,20 +1103,19 @@
          let extract = make_pipeline(device, &post_module, &post_pl, desc("glow extract", "vs_post", "fs_glow_extract"));
          let blur_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
              label: Some("glow blur"),
@@ -1954,17 +1963,17 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
      }
  
      /// Extraction from the scene image (`post_bg`), then the blur passes.
-@@ -1877,6 +2062,9 @@
-     /// Terrain casters with the terrain's alpha test (`fs_shadow_terrain`):
-     /// the other casters keep `fs_shadow` without the terrain's inputs.
+@@ -1943,6 +2128,9 @@
      shadow_terrain: wgpu::RenderPipeline,
+     /// The same without the slope's bias: the sun's cascades.
+     shadow_terrain_exact: wgpu::RenderPipeline,
 +    /// Depth-only fullscreen triangle clearing one spot sub-tile to 1.0 when
 +    /// cached fallback CSM cascades are preserved via `LoadOp::Load`.
 +    shadow_tile_clear: wgpu::RenderPipeline,
      /// The rain's shelter map: `shadow` and `shadow_terrain` without the
      /// depth bias. It is a height map, not a shadow: the slope's bias set
      /// each slope's surface lower than it is, by twice its rise over a
-@@ -3191,6 +3379,9 @@
+@@ -3257,6 +3445,9 @@
      st_init: StInit,
      ssao: Ssao,
      gtao: crate::gtao::Gtao,
@@ -1974,7 +1983,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
      water_effects: crate::water_effects::WaterGpu,
      /// The night sky's stars (stars.rs), made once.
      stars: wgpu::Buffer,
-@@ -3308,6 +3499,8 @@
+@@ -3376,6 +3567,8 @@
      /// when (kept in the atlas, which nothing else draws then; drawn again
      /// when it follows the camera, or after `SHELTER_REFRESH`).
      shelter_drawn: Option<(Mat4, Instant)>,
@@ -1983,7 +1992,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
      /// Deep snow's base map as it was last drawn: the shelter map it read,
      /// its corner, and when (drawn again after `SHELTER_REFRESH`).
      snow_base_drawn: Option<(Option<(Mat4, Instant)>, [f32; 2], Instant)>,
-@@ -5797,8 +5990,9 @@
+@@ -5919,8 +6112,9 @@
      post: &crate::dof::PostInputs,
      size: (u32, u32),
      lost: bool,
@@ -1994,7 +2003,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
      if s.has_targets(size) {
          return true;
      }
-@@ -6113,7 +6307,9 @@
+@@ -6238,7 +6432,9 @@
                  sample_count: 1,
                  dimension: wgpu::TextureDimension::D2,
                  format: DEPTH_FORMAT,
@@ -2005,7 +2014,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                  view_formats: &[],
              })
              .create_view(&Default::default());
-@@ -7509,6 +7705,7 @@
+@@ -7652,6 +7848,7 @@
          // (asking starts DLSS, which the main thread's stack may not hold)
          let rr =
              start.rr_guides() && crate::render_thread::on_render_stack(|| rr_wanted(&device, &lost, external, &start)).unwrap_or(false);
@@ -2013,15 +2022,15 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          let impostor_layout = Impostors::layout(&device);
          let make = |paths| {
              Self::make_pipelines(
-@@ -7525,6 +7722,7 @@
+@@ -7668,6 +7865,7 @@
                  gbuf_drawn(gbuf_pipelines, rr),
                  rr,
                  paths,
 +                shader_f16,
+                 pipeline_batch::Schedule::Immediate,
              )
-         };
-         let failed_before = pipelines_failed();
-@@ -7540,7 +7738,7 @@
+             .expect("immediate pipelines cannot be cancelled")
+@@ -7685,7 +7883,7 @@
              (pipelines, impostor_pipelines) = make(shader_paths);
          }
          let ssao = Self::make_ssao(&device);
@@ -2030,7 +2039,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          lost_at_start(&lost, &surface)?;
          let water_effects = crate::water_effects::WaterGpu::new(&device, 1, false);
          let contact = crate::contact_shadows::ContactShadows::new(&device, &adapter.get_info());
-@@ -7547,8 +7745,8 @@
+@@ -7692,8 +7890,8 @@
          // (made when the settings turn ray tracing on: `follow_ray_tracing`)
          let rt = None;
          lost_at_start(&lost, &surface)?;
@@ -2041,7 +2050,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          let refuse = crate::gpu_alloc::targets_refused();
          let ((targets, rr_refused), refused) = crate::gpu_alloc::scoped(&device, || {
              Self::make_targets(
-@@ -7753,6 +7951,7 @@
+@@ -7899,6 +8097,7 @@
              st_init,
              ssao,
              gtao,
@@ -2049,7 +2058,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
              water_effects,
              stars,
              milky_way,
-@@ -7813,6 +8012,7 @@
+@@ -7960,6 +8159,7 @@
              shadow_count: 2,
              shelter_slot: 2,
              shelter_drawn: None,
@@ -2057,7 +2066,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
              snow_base_drawn: None,
              shelter_centre: None,
              shadow_merge,
-@@ -8253,6 +8453,51 @@
+@@ -8402,6 +8602,51 @@
          }
      }
  
@@ -2109,18 +2118,18 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
      #[allow(clippy::too_many_arguments)]
      fn make_pipelines(
          device: &wgpu::Device,
-@@ -8268,6 +8513,7 @@
+@@ -8417,6 +8662,7 @@
          gbuf: Option<wgpu::TextureFormat>,
          albedo: bool,
          paths: ShaderPaths,
 +        shader_f16: bool,
-     ) -> (Pipelines, ImpostorPipelines) {
-         let ssr = gbuf.is_some();
-         // (without the stochastic transparency's passes: its own module,
-@@ -9724,6 +9970,41 @@
-             slope_scale: 0.0,
-             clamp: 0.0,
-         };
+         schedule: pipeline_batch::Schedule<'_>,
+     ) -> Option<(Pipelines, ImpostorPipelines)> {
+         if schedule.cancelled() {
+@@ -9894,6 +10140,41 @@
+                 ..exact_desc("shadow terrain exact", Some("fs_shadow_terrain"))
+             },
+         );
 +        let shadow_tile_clear_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
 +            label: Some("shadow tile clear"),
 +            source: wgpu::ShaderSource::Wgsl(SHADOW_TILE_CLEAR_WGSL.into()),
@@ -2159,7 +2168,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          let shelter = batch.add(
              &module,
              &shadow_pl,
-@@ -9801,7 +10082,10 @@
+@@ -9971,7 +10252,10 @@
          );
          let post_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
              label: Some("post"),
@@ -2171,15 +2180,15 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          });
          let post_pl = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
              label: Some("post"),
-@@ -9949,6 +10233,7 @@
-             shadow_depth: shadow_depth.resolve(&mut done),
+@@ -10121,6 +10405,7 @@
              shadow_depth_sided: shadow_depth_sided.resolve(&mut done),
              shadow_terrain: shadow_terrain.resolve(&mut done),
+             shadow_terrain_exact: shadow_terrain_exact.resolve(&mut done),
 +            shadow_tile_clear: shadow_tile_clear.resolve(&mut done),
              shelter: shelter.resolve(&mut done),
              shelter_terrain: shelter_terrain.resolve(&mut done),
              canopy: canopy.resolve(&mut done),
-@@ -10066,6 +10351,10 @@
+@@ -10238,6 +10523,10 @@
      ) -> (Targets, bool) {
          let (w, h) = (width.max(1), height.max(1));
          let att = wgpu::TextureUsages::RENDER_ATTACHMENT;
@@ -2190,7 +2199,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          let sampled = wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING;
          // (AURORA_GPU_OOM_TARGETS)
          let hdr_usage = if refuse {
-@@ -10115,7 +10404,7 @@
+@@ -10287,7 +10576,7 @@
          // (of the format the pipelines in use were compiled for)
          let gbuffer = |format: wgpu::TextureFormat| {
              (
@@ -2199,7 +2208,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                  Some(make_view(device, "gbuffer", w, h, format, 1, sampled).1),
              )
          };
-@@ -10146,7 +10435,7 @@
+@@ -10318,7 +10607,7 @@
                      };
                  (
                      gbuf.is_none().then(|| gbuffer(GBUF_STANDARD)),
@@ -2208,7 +2217,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                      Some(make_view(device, "albedo", w, h, ALBEDO_FORMAT, 1, sampled).1),
                      Some(RrInputs {
                          depth: make_view(device, "dlss rr depth", w, h, DEPTH_FORMAT, 1, copied),
-@@ -10199,7 +10488,16 @@
+@@ -10371,7 +10660,16 @@
                  let rh = ((h as f32 * scale.min(1.0)) as u32).max(16);
                  ReflTarget {
                      color: make_view(device, label, rw, rh, HDR_FORMAT, 1, sampled).1,
@@ -2226,23 +2235,23 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                      width: rw,
                      height: rh,
                  }
-@@ -11184,6 +11482,7 @@
+@@ -11372,6 +11670,7 @@
              gbuf,
              false,
              paths,
 +            self.shader_f16,
-         );
-         self.rr_compiled = false;
-         // (makes the targets again, `rebuild_targets`)
-@@ -11759,6 +12058,7 @@
+             pipeline_batch::Schedule::Immediate,
+         )
+         .expect("immediate pipelines cannot be cancelled");
+@@ -11935,6 +12234,7 @@
                      gbuf_drawn(gbuf, albedo),
                      albedo,
                      paths,
 +                    self.shader_f16,
-                 );
-                 self.shader_paths = paths;
-                 self.rr_compiled = albedo;
-@@ -11801,6 +12101,7 @@
+                     pipeline_batch::Schedule::Immediate,
+                 )
+                 .expect("immediate pipelines cannot be cancelled");
+@@ -11995,6 +12295,7 @@
              self.impostors.layout.clone(),
          ];
          let format = self.config.format;
@@ -2250,15 +2259,15 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          // this renderer's cache, kept by the worker: one that outlives it (a
          // lost device, `Backend::drop`) never takes the next renderer's (#5387)
          let cache = crate::pipeline_cache::capture(&device);
-@@ -11822,6 +12123,7 @@
+@@ -12020,6 +12321,7 @@
                  gbuf_drawn(gbuf, albedo),
                  albedo,
                  paths,
 +                shader_f16,
-             );
-             // (refused when other settings came meanwhile: the set is dropped)
-             let _ = tx.send((scene, impostors, pipelines_failed() != failed_before));
-@@ -11965,6 +12267,7 @@
+                 schedule,
+             ) else {
+                 return;
+@@ -12167,6 +12469,7 @@
              self.impostors.layout.clone(),
          ];
          let format = self.config.format;
@@ -2266,15 +2275,15 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          let (samples, gbuf, albedo, paths) = (self.msaa_samples, self.gbuf_pipelines, self.rr_compiled, self.shader_paths);
          // (this renderer's own, `start_pipeline_build`)
          let cache = crate::pipeline_cache::capture(&device);
-@@ -12019,6 +12322,7 @@
+@@ -12221,6 +12524,7 @@
                              drawn,
                              albedo,
                              paths,
 +                            shader_f16,
-                         );
-                         Reloaded {
-                             scene,
-@@ -12175,6 +12479,7 @@
+                             pipeline_batch::Schedule::Immediate,
+                         )
+                         .expect("immediate pipelines cannot be cancelled");
+@@ -12379,6 +12683,7 @@
              self.shadow_count = count;
              self.shelter_slot = shelter;
              self.shelter_drawn = None;
@@ -2282,7 +2291,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
              let (width, height) = crate::projector_shadows::atlas_size(res, maps);
              log::info!(
                  "projector shadow budget: requested {}, effective {count}, shelter map {shelter}, map {} px, atlas {width}x{height} ({} MiB)",
-@@ -12194,6 +12499,36 @@
+@@ -12398,6 +12703,36 @@
          // sizes and the targets do not change with it)
          let model_changed = (s.dlss_model, s.dlss_rr_model) != (self.settings.dlss_model, self.settings.dlss_rr_model);
          let rr_model_changed = s.dlss_rr_model != self.settings.dlss_rr_model;
@@ -2319,7 +2328,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          self.settings = s;
          self.previews.set_anti_aliasing(self.settings.aa);
          self.follow_ray_tracing();
-@@ -12374,12 +12709,17 @@
+@@ -12578,12 +12913,17 @@
          if self.rt_build.is_some() || self.rt_failed {
              return;
          }
@@ -2339,7 +2348,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                  Some(parts) => Box::new(move || RtMade::Parts(Box::new(parts()))),
                  None => return,
              },
-@@ -12420,8 +12760,9 @@
+@@ -12624,8 +12964,9 @@
      /// What was made for ray tracing, in `spent` ms, takes its place.
      fn take_ray_tracing(&mut self, made: RtMade, spent: u128) {
          match made {
@@ -2350,7 +2359,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                  self.rt = Some(*rt);
              }
              RtMade::Parts(parts) => {
-@@ -12428,6 +12769,7 @@
+@@ -12632,6 +12973,7 @@
                  log::info!("ray tracer: the effects turned on made in {spent} ms on a worker");
                  if let Some(rt) = &mut self.rt {
                      rt.take(*parts);
@@ -2358,7 +2367,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                  }
              }
          }
-@@ -14627,6 +14969,7 @@
+@@ -14857,6 +15199,7 @@
              // settings make the full atlas again before the remake)
              self.shadow_view = Self::make_shadow_atlas(&device, 512, 0);
              self.shadow_dims = crate::projector_shadows::atlas_size(512, 0);
@@ -2366,7 +2375,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
              self.shadow_merge.atlas_changed(&device, &self.shadow_view, 512, SHADOW_FORMAT);
              let _ = self.make_targets_now(false, Some((1, 1)));
          });
-@@ -15573,7 +15916,6 @@
+@@ -15832,7 +16175,6 @@
          let textures = f.tex_anim_at.map_or(effects, |at| self.anim_clock.now(at));
          self.anim_now = [effects[0], effects[1], textures[0], textures[1]];
          self.shadow_path = crate::shadow_cull::current_path();
@@ -2374,7 +2383,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          let unjittered_vp = f.proj * f.view;
          let jittered;
          // where the scene's depth has a pixel of the image, in pixels (y down)
-@@ -15817,6 +16159,74 @@
+@@ -16076,6 +16418,74 @@
          } else {
              self.snow_trail.plan = TrailPlan::default();
          }
@@ -2449,7 +2458,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          let mut main = self.frame_uniforms(fu, fu.view, Some(fu.camera_pos), &cascades, &splits);
          main.cam_up[3] = camera_water_level;
          // the optional shader paths the passes below take (`paths_used`);
-@@ -15977,8 +16387,6 @@
+@@ -16245,8 +16655,6 @@
          // the view shown instead of the image (debug_view in common.wgsl):
          // the cascade each pixel reads and its shadow (AURORA_DEBUG_SHADOWS
          // too), or the ambient occlusion
@@ -2458,7 +2467,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          main.light_sets.mode[2] = match (cascades_asked || f.debug.shadows, f.debug.ambient_occlusion) {
              (true, _) => 1,
              (false, true) => 2,
-@@ -16021,9 +16429,16 @@
+@@ -16288,9 +16696,16 @@
          self.blend_ao_depth = blend_ao == BlendAo::New;
          // The RT mask replaces the contact mask. A solid texel of a blended
          // face can receive it even when screen-space contact shadows are off.
@@ -2475,7 +2484,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
              main.light_sets.mode[3] |= 0x400;
          }
          // AURORA_LEGACY_GLARE=0: the blended legacy faces without the glare
-@@ -16169,6 +16584,17 @@
+@@ -16436,6 +16851,17 @@
          if rt_gi_now {
              main.light_sets.mode[3] |= 0x200;
          }
@@ -2493,7 +2502,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          // (common.wgsl LOCAL_TRACED, TRACED_LIGHTS_SHIFT, PROJECTORS_TRACED)
          if rt_lights_now {
              let tuning = self.settings.rt_tuning;
-@@ -16188,7 +16614,6 @@
+@@ -16455,7 +16881,6 @@
          // cut-out photo (no sky), nor with the sky hidden. A photo, a tile of one or any other still
          // is traced once in full (clouds.rs `StillSpec`), with no history.
          // Until the noise is made the sky shader keeps the Legacy layer.
@@ -2501,7 +2510,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          let still = rt_still.then(|| {
              let photo = self.gtao.photo.unwrap_or((self.config.width, self.config.height));
              crate::clouds::StillSpec {
-@@ -16274,6 +16699,7 @@
+@@ -16541,6 +16966,7 @@
              tex_lod_x: main.tex_lod[0],
              mirror_normal: [main.mirror_plane[0], main.mirror_plane[1], main.mirror_plane[2]],
              probes_enabled: 0,
@@ -2509,7 +2518,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          };
          let fu_sun_color = main.sun_color;
          let fu_sky = [main.sky_zenith, main.sky_horizon, main.ground_color];
-@@ -16594,8 +17020,12 @@
+@@ -16861,8 +17287,12 @@
          let shelter_map = self.rain_shelter_map(f);
          let spot_vp: [Option<Mat4>; SPOT_SHADOWS] =
              spot_shadow_views(f, self.shadow_count as usize, shelter_map, self.traced_projectors()).map(|v| v.map(|(_, m)| m));
@@ -2522,7 +2531,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
              let u = ShadowU {
                  vp: m.to_cols_array_2d(),
                  anim_clock: self.anim_now,
-@@ -16723,16 +17153,30 @@
+@@ -16994,16 +17424,30 @@
          // what the traced reflections read after the scene copy
          let rt_clip_from_world = fu.proj * fu.view;
          let fu_camera = fu.camera_pos;
@@ -2554,7 +2563,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
              );
              rt.write_texture_clock(&self.queue, [self.anim_now[2], self.anim_now[3]]);
          }
-@@ -16797,7 +17241,7 @@
+@@ -17068,7 +17512,7 @@
          let shadow_path = self.shadow_path;
          let gpu = lists.gpu.filter(|_| self.gpu_cull);
          let mut receivers = None;
@@ -2563,16 +2572,16 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
              let (near, far) = crate::shadow_cull::cascade_reach(splits, shadow_path & crate::shadow_cull::path::PIXEL_SPLITS != 0);
              // the receivers of the whole photo, which every tile's cascades
              // cover: the view's volume is centred on its axis, a tile's
-@@ -16841,7 +17285,7 @@
+@@ -17112,7 +17556,7 @@
          // cascade, which takes their depth from that finer map
          // (shadow_merge.rs): both pairs of cascades, or none.
          let merges: [Option<crate::shadow_cull::Merge>; crate::shadow_merge::STEPS] =
 -            if f.shadows && shadow_depth_only && shadow_path & crate::shadow_cull::path::MERGE != 0 {
 +            if draw_sun_cascades && shadow_depth_only && shadow_path & crate::shadow_cull::path::MERGE != 0 {
-                 std::array::from_fn(|i| crate::shadow_cull::merge_of(&cascades, i + 1, self.shadow_size, self.shadow_merge.scratch_size()))
-             } else {
-                 [None; crate::shadow_merge::STEPS]
-@@ -16859,7 +17303,7 @@
+                 let slope_bias = if shadow_texels { crate::shadow_cull::SLOPE_BIAS } else { 0.0 };
+                 std::array::from_fn(|i| {
+                     crate::shadow_cull::merge_of(&cascades, i + 1, self.shadow_size, self.shadow_merge.scratch_size(), slope_bias)
+@@ -17133,7 +17577,7 @@
          let mut shadow_lists: [Vec<DrawCmd>; CASCADES] = Default::default();
          let mut shadow_alpha_lists: [Vec<DrawCmd>; CASCADES] = Default::default();
          let mut shadow_terrain_lists: [Vec<DrawCmd>; CASCADES] = Default::default();
@@ -2581,7 +2590,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
              for (ci, m) in cascades.iter().enumerate() {
                  let casters = lists.shadow_casters.iter().map(|c| (false, c));
                  for (terrain, c) in casters.chain(lists.terrain_shadow_casters.iter().map(|c| (true, c))) {
-@@ -16987,7 +17431,7 @@
+@@ -17261,7 +17705,7 @@
              let probe = capture.filter(|c| !c.sky_only);
              let mut flags = 0;
              for (on, bit) in [
@@ -2590,7 +2599,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                  (g.reflections || do_water_air, frame_flags::REFLECTIONS),
                  (do_water_refl, frame_flags::WATER),
                  (do_water_air, frame_flags::WATER_AIR),
-@@ -17551,11 +17995,10 @@
+@@ -17825,11 +18269,10 @@
          };
          // ---- shadows
          mark(&mut encoder, MARK_SHADOW_BEGIN);
@@ -2603,7 +2612,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          let shelter_only = !f.shadows && shelter;
          // shadows off: the shelter map alone, kept while it still holds this
          // square (snapped to the metre) and what stands in it, not every
-@@ -17575,7 +18018,9 @@
+@@ -17849,7 +18292,9 @@
          let shelter_drawn_now = shelter && (f.shadows || shelter_only);
          // MARK_SHELTER_BEGIN / END written (once, in the Spots step)
          let mut shelter_marked = false;
@@ -2614,7 +2623,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
              // What the atlas passes draw, in order: each cascade in its
              // tile, then the projectors' maps. One pass, unless the
              // cascades are merged: the pass then ends after the opaque
-@@ -17599,9 +18044,9 @@
+@@ -17873,9 +18318,9 @@
              ];
              let size = self.shadow_size;
              let half = size / 2;
@@ -2626,7 +2635,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                  SHELTER_ONLY
              } else if merges.is_some() {
                  MERGED
-@@ -17608,6 +18053,7 @@
+@@ -17882,6 +18327,7 @@
              } else {
                  ONE_PASS
              };
@@ -2634,7 +2643,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
              for (i, steps) in passes.iter().enumerate() {
                  let ts = if i == 0 && take_first() { ts_begin(&self.timer) } else { None };
                  let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-@@ -17616,7 +18062,11 @@
+@@ -17890,7 +18336,11 @@
                      depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
                          view: &self.shadow_view,
                          depth_ops: Some(wgpu::Operations {
@@ -2647,7 +2656,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                              store: wgpu::StoreOp::Store,
                          }),
                          stencil_ops: None,
-@@ -17670,6 +18120,24 @@
+@@ -17954,6 +18404,24 @@
                              }
                          }
                          Spots => {
@@ -2672,7 +2681,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                              // projector shadow maps: the halves of the top
                              // row of the atlas's fourth tile, every caster
                              // with the alpha test
-@@ -18293,7 +18761,12 @@
+@@ -18577,7 +19045,12 @@
          // (with those under the water, drawn before it: unclipped here, a
          // face in both lists writes the same depth twice)
          let n_blend = rg.blend.1 + rg.blend_under.1;
@@ -2686,7 +2695,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          // Ray Reconstruction's motion, the prepass's, before the passes
          // below draw the blended faces into it (`RrInputs`), with no
          // motion of their own where the impostor cards are nearer (they
-@@ -18370,83 +18843,115 @@
+@@ -18654,83 +19127,115 @@
                  tex.as_image_copy(),
                  self.targets.depth_ss_tex.size(),
              );
@@ -2876,7 +2885,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
              }
          }
          // ---- SSAO
-@@ -18592,7 +19097,7 @@
+@@ -18876,7 +19381,7 @@
              .rt
              .as_ref()
              .map(|t| &t.layer)
@@ -2885,7 +2894,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          if let Some(g) = layer {
              let mut draw_layer = |label, color, depth, pipes, range, under| {
                  let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-@@ -18638,7 +19143,7 @@
+@@ -18922,7 +19427,7 @@
              // (the rigged ones come first)
              let rigged = (lists.blend_depth as u32).min(rg.blend.1);
              if let Some(pipes) = &self.pipelines.pre_far_layer
@@ -2894,7 +2903,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                  && rigged + rg.blend_under.1 > 0
                  && !crate::rt_shadows::ab_strands_off()
              {
-@@ -18657,7 +19162,26 @@
+@@ -18941,7 +19446,26 @@
                  (true, Some(c)) => &c.result,
                  _ => &self.dummies.black,
              };
@@ -2922,7 +2931,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
              // A photo (a tile of one, a 360° face, an offline film's frame)
              // has no frame before it: its passes run their rounds over its
              // view (rt_shadows.rs `STILL_ROUNDS`). The small frame that
-@@ -18670,13 +19194,6 @@
+@@ -18954,13 +19478,6 @@
              if !rt_still && !rt_gi_now {
                  rt.release_screen();
              }
@@ -2936,7 +2945,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
              // (the sun's soft shadow too, whether the lights are traced or not)
              let light = crate::rt_shadows::TraceLight {
                  light_sets: traced_light_sets,
-@@ -18703,7 +19220,18 @@
+@@ -18987,7 +19504,18 @@
                      crate::rt_shadows::Round::Live
                  };
                  if n > 0 {
@@ -2956,7 +2965,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                  }
                  rt.encode_lights(
                      &self.device,
-@@ -18713,7 +19241,7 @@
+@@ -18997,7 +19525,7 @@
                      &light,
                      &f.lights,
                      rt_mask_depth,
@@ -2965,7 +2974,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                      if self.targets.ao.is_some() && !self.targets.gtao_shown {
                          self.settings.ssao
                      } else {
-@@ -20878,12 +21406,32 @@
+@@ -21169,12 +21697,32 @@
          // frame's the last one's, set at the frame's start)
          self.dlss_drew = None;
          stats.dlss_drawing = None;
@@ -2999,7 +3008,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                      dlss.encode(
                          &self.queue,
                          &mut encoder,
-@@ -20922,7 +21470,9 @@
+@@ -21213,7 +21761,9 @@
                  // MetalFX where DLSS is not (never on the same device)
                  let metalfx_drawn = match (&drawn, taa.metalfx.as_mut()) {
                      (None, Some((metalfx, _))) => {
@@ -3010,7 +3019,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                          if metalfx.reads_reactive() {
                              fsr.encode_reactive(&self.queue, &mut encoder, fsr_before_blend);
                          }
-@@ -20951,7 +21501,9 @@
+@@ -21242,7 +21792,9 @@
                      metalfx_cmds = Some((inputs, commands));
                      // the scene's alpha over MetalFX's, after its commands
                      if let Some((metalfx, _)) = &taa.metalfx {
@@ -3021,7 +3030,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                          self.dlss_drew = Some(crate::DlssDrawing::MetalFx);
                          stats.dlss_drawing = self.dlss_drew;
                      }
-@@ -20964,7 +21516,9 @@
+@@ -21255,7 +21807,9 @@
                      dlss_cmds = Some((inputs, commands));
                      // the scene's alpha over DLSS's, after its commands
                      if let Some((dlss, _)) = &taa.dlss {
@@ -3032,7 +3041,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                          self.dlss_drew = Some(if dlss.rr_on() {
                              crate::DlssDrawing::Rr
                          } else if dlss.dlaa() {
-@@ -21057,7 +21611,9 @@
+@@ -21348,7 +21902,9 @@
                          post_src = fsr.output();
                      }
                  }
@@ -3043,7 +3052,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
                      post_depth = depth;
                  }
              } else if let Some(w) = taa_written {
-@@ -21208,7 +21764,14 @@
+@@ -21499,7 +22055,14 @@
          }
          self.glow_drawn = glow_on;
          if glow_on {
@@ -3059,7 +3068,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
          }
          mark(&mut encoder, MARK_BLOOM_BEGIN);
          // ---- the sun's and the moon's shafts (sun_shafts.rs), into the
-@@ -21228,7 +21791,15 @@
+@@ -21519,7 +22082,15 @@
                  buffer: &self.post_buffer,
                  glow: &self.glow.views[1],
              };
@@ -3076,7 +3085,7 @@ diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/ren
              let forward = crate::light_tiles::view_forward(f.view);
              if ready
                  && let Some(sun) = crate::sun_shafts::sun_on_image(unjittered_vp, forward, f.sun_dir, f.sun_visible)
-@@ -25403,4 +25974,175 @@
+@@ -25901,4 +26472,175 @@
          assert!(frame_is_slow(SLOW_FRAME_MS + 0.1));
          assert!(frame_is_slow(39.5 + 20.0), "the crash report's frame time plus margin");
      }
@@ -3386,7 +3395,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
              && let Some(w) = written.get(at).filter(|w| w.start < first + joints.len())
          {
              let (a, b) = (w.start.max(first) - first, w.end.min(first + joints.len()) - first);
-@@ -2596,30 +2674,76 @@
+@@ -2596,28 +2674,74 @@
              for part in &posing {
                  let (a, b) = (a.max(part.start), b.min(part.end));
                  if a < b {
@@ -3454,8 +3463,8 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
              }
 +            urgent.sort_unstable();
 +            must = urgent;
-         }
-     }
++        }
++    }
 +    for &key in &must {
 +        let Some(s) = skeletons.get(&key) else { continue };
 +        let distance = s.origin(key, palettes).distance(camera);
@@ -3473,11 +3482,9 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
 +                waited: s.waited,
 +                triangles,
 +            }),
-+        }
-+    }
+         }
+     }
      units.sort_by(|a, b| a.distance.total_cmp(&b.distance));
-     // ours first, whoever stands nearer the eye (a passer-by, a pet)
-     if let Some(at) = own.and_then(|base| units.iter().position(|u| u.slot == base / stride as u32)) {
 @@ -2722,6 +2846,8 @@
      pub screen: [f32; 4],
      pub mode: [f32; 4],
@@ -3512,7 +3519,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
      /// What the glass leaves of the traced sun's red, green and blue, 1
      /// where it meets none (rt_shadows.wgsl `out_glass`): the frame's
      /// binding 31 (common.wgsl `sun_glass`).
-@@ -3576,11 +3715,16 @@
+@@ -3632,11 +3771,16 @@
      filter_layout: wgpu::BindGroupLayout,
      trace: wgpu::ComputePipeline,
      reuse: wgpu::ComputePipeline,
@@ -3529,7 +3536,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
      /// Which of the two traces them, and this frame's choice.
      sun_pass: SunMorePass,
      own_pass: bool,
-@@ -3735,6 +3879,9 @@
+@@ -3791,6 +3935,9 @@
  /// The denoiser of a traced pass's history (shaders/rt_denoise.wgsl):
  /// SVGF's variance, then its à-trous wavelet.
  struct Denoise {
@@ -3539,7 +3546,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
      layout: wgpu::BindGroupLayout,
      /// None for the shares (`Denoise::shares`), which need none: their
      /// pass marks the tiles itself.
-@@ -4340,6 +4487,25 @@
+@@ -4398,6 +4545,25 @@
      /// A buffer past the device's binding size was logged.
      warned: bool,
      pipeline: wgpu::ComputePipeline,
@@ -3565,7 +3572,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
      buffer: wgpu::Buffer,
      bottoms: HashMap<Key, Bottom>,
      /// The making of the levels, which a full video memory refuses
-@@ -4792,7 +4958,13 @@
+@@ -4850,7 +5016,13 @@
      /// `options` ([`traced`], with the sun's shadows). Its pipelines are
      /// the driver's to compile, seconds the first time on a PC: the
      /// renderer makes it on a worker thread.
@@ -3580,7 +3587,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          static MADE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
          let made = MADE.fetch_add(1, std::sync::atomic::Ordering::Relaxed).wrapping_add(1).max(1);
          // (a renderer made again, after a device lost, measures its card
-@@ -4874,6 +5046,20 @@
+@@ -4932,6 +5104,20 @@
                      count: None,
                  },
                  storage_entry(7, false),
@@ -3601,7 +3608,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
              ],
          });
          let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-@@ -4889,6 +5075,145 @@
+@@ -4947,6 +5133,145 @@
              compilation_options: Default::default(),
              cache: None,
          });
@@ -3747,7 +3754,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          let buffer = device.create_buffer(&wgpu::BufferDescriptor {
              label: Some("rt shadows"),
              size: std::mem::size_of::<ParamsU>() as u64,
-@@ -4899,6 +5224,21 @@
+@@ -4957,6 +5282,21 @@
          Self {
              layout,
              pipeline,
@@ -3769,7 +3776,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
              buffer,
              bottoms: HashMap::new(),
              making: crate::rt_levels::Making::new(),
-@@ -4950,9 +5290,9 @@
+@@ -5008,9 +5348,9 @@
              timer: Timer::pacing(device, queue, 4),
              paced: Paced::new(std::time::Instant::now()),
              poser: Poser::new(device, &scene_layout),
@@ -3782,7 +3789,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
              noise: crate::rt_noise::asked().then(|| crate::rt_noise::NoiseMeter::new(device)),
              posed_live: false,
              scene_layout,
-@@ -5526,13 +5866,14 @@
+@@ -5584,13 +5924,14 @@
              return None;
          }
          let size = (width.max(1), height.max(1));
@@ -3800,7 +3807,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
                          depth_or_array_layers: 1,
                      },
                      mip_level_count: 1,
-@@ -5544,8 +5885,41 @@
+@@ -5602,8 +5943,41 @@
                  })
                  .create_view(&wgpu::TextureViewDescriptor::default())
          };
@@ -3844,7 +3851,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          let reflect = options.reflections.then(|| {
              let half = (size.0.div_ceil(2), size.1.div_ceil(2));
              let view = |label: &'static str, (width, height): (u32, u32), format: wgpu::TextureFormat| {
-@@ -5611,7 +5985,7 @@
+@@ -5669,7 +6043,7 @@
                  2 * half.1,
                  wgpu::TextureFormat::Depth32Float,
                  1,
@@ -3853,7 +3860,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
              )
              .1,
              direct: crate::renderer::make_view(
-@@ -5724,8 +6098,13 @@
+@@ -5782,8 +6156,13 @@
          static MADE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
          Some(Targets {
              size,
@@ -3867,7 +3874,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
              glass,
              reflect,
              layer,
-@@ -5848,53 +6227,152 @@
+@@ -5911,53 +6290,152 @@
      size: (u32, u32),
  }
  
@@ -4036,7 +4043,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
      pub(crate) fn retrace(
          &mut self,
          device: &wgpu::Device,
-@@ -5903,6 +6381,8 @@
+@@ -5966,6 +6444,8 @@
          t: &Targets,
          depth: &wgpu::TextureView,
          contact: &wgpu::TextureView,
@@ -4045,7 +4052,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          scene: &crate::packet::SceneGpu,
          round: Round,
      ) {
-@@ -5910,7 +6390,7 @@
+@@ -5973,7 +6453,7 @@
              self.sun.soft[1] = (l.frame % (1 << 20)) as f32;
          }
          put(device, queue, encoder, &self.buffer, bytemuck::bytes_of(&self.sun), round);
@@ -4054,7 +4061,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
      }
  
      /// Poses the posed faces, builds what is missing of the bottom levels
-@@ -5917,7 +6397,8 @@
+@@ -5980,7 +6460,8 @@
      /// (within a budget), the scene's top level when the still faces' set
      /// changed, and the top level of the skeletons and of the moving faces,
      /// then traces the mask from `depth` (and `contact`, the contact
@@ -4064,7 +4071,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
      #[allow(clippy::too_many_arguments)]
      pub(crate) fn encode(
          &mut self,
-@@ -5927,6 +6408,8 @@
+@@ -5990,6 +6471,8 @@
          t: &Targets,
          depth: &wgpu::TextureView,
          contact: &wgpu::TextureView,
@@ -4073,7 +4080,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          scene: &crate::packet::SceneGpu,
          faces: &Faces,
      ) {
-@@ -5969,6 +6452,11 @@
+@@ -6033,6 +6516,11 @@
                  let paced = std::mem::replace(&mut self.paced, Paced::new(started));
                  let frame_ms = paced.ms / f64::from(paced.frames.max(1));
                  let budget = POSE_BUDGET.load(std::sync::atomic::Ordering::Relaxed);
@@ -4085,7 +4092,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
                  let next = next_budget(
                      budget,
                      // (of the frames those times are of, [`Weighed`])
-@@ -5975,7 +6463,7 @@
+@@ -6039,7 +6527,7 @@
                      timer.weight as f64 / f64::from((*samples).max(1)),
                      ms[0] + ms[1],
                      frame_ms,
@@ -4094,7 +4101,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
                      self.poser.ceiling,
                  );
                  POSE_BUDGET.store(next, std::sync::atomic::Ordering::Relaxed);
-@@ -6444,11 +6932,12 @@
+@@ -6508,11 +6996,12 @@
          drop(movers);
          part(3);
          self.posed_live = skeletons > 0 || moving > 0;
@@ -4108,7 +4115,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          );
          self.stats = RtStats {
              instances: self.scene_instances + self.merged_faces + moving,
-@@ -6466,7 +6955,7 @@
+@@ -6530,7 +7019,7 @@
              skeletons,
              skeletons_built,
          };
@@ -4117,7 +4124,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          part(4);
          let us = started.elapsed().as_micros() as u64;
          self.cpu.frames += 1;
-@@ -6505,6 +6994,7 @@
+@@ -6569,6 +7058,7 @@
      }
  
      /// The trace of the mask through the top level as it stands.
@@ -4125,7 +4132,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
      fn trace(
          &mut self,
          device: &wgpu::Device,
-@@ -6512,10 +7002,17 @@
+@@ -6576,10 +7066,17 @@
          t: &Targets,
          depth: &wgpu::TextureView,
          contact: &wgpu::TextureView,
@@ -4143,7 +4150,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          let scene_group = self.scene_group(device, scene);
          let Some(tlas) = self.tlas.as_ref() else {
              return;
-@@ -6542,8 +7039,17 @@
+@@ -6606,8 +7103,17 @@
                  },
                  wgpu::BindGroupEntry {
                      binding: 4,
@@ -4163,7 +4170,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
                  },
                  wgpu::BindGroupEntry {
                      binding: 5,
-@@ -6552,20 +7058,189 @@
+@@ -6616,19 +7122,188 @@
                  },
                  wgpu::BindGroupEntry {
                      binding: 6,
@@ -4336,7 +4343,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
 +                    },
 +                ],
 +            });
-             let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
++            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
 +                label: Some("rt shadows upsample"),
 +                timestamp_writes: self
 +                    .timer
@@ -4353,11 +4360,10 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
 +            pass.dispatch_workgroups(t.size.0.div_ceil(8), t.size.1.div_ceil(8), 1);
 +        } else {
 +            self.prev_half_serial = None;
-+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+             let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
                  label: Some("rt shadows"),
                  timestamp_writes: self
-                     .timer
-@@ -6577,7 +7252,11 @@
+@@ -6641,7 +7316,11 @@
                          end_of_pass_write_index: Some(3),
                      }),
              });
@@ -4370,7 +4376,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
              pass.set_bind_group(0, &group, &[]);
              pass.set_bind_group(1, &scene_group, &[]);
              pass.set_bind_group(2, &scene.textures, &[]);
-@@ -6612,7 +7291,13 @@
+@@ -6676,7 +7355,13 @@
  }
  
  impl Reflect {
@@ -4385,7 +4391,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          let module = device.create_compute_module(wgpu::ShaderModuleDescriptor {
              label: Some("rt reflections"),
              source: wgpu::ShaderSource::Wgsl(reflect_source().into()),
-@@ -6744,7 +7429,7 @@
+@@ -6808,7 +7493,7 @@
              buffer,
              denoise: Denoise {
                  kept_under_rr: Some(&KEEP_REFLECTIONS),
@@ -4394,7 +4400,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
              },
              timer: Timer::new(device, queue, 5),
              last: 0,
-@@ -7207,11 +7892,29 @@
+@@ -7271,11 +7956,29 @@
      value?.trim().parse::<u32>().ok().map(|more| more.min(SUN_MORE_MOST))
  }
  
@@ -4425,7 +4431,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          let variance = if pair { "cs_variance_pair" } else { "cs_variance" };
          Self::with(
              device,
-@@ -7221,6 +7924,7 @@
+@@ -7285,6 +7988,7 @@
              Some(variance),
              if pair { "cs_atrous_pair" } else { "cs_atrous" },
              ATROUS_PASSES,
@@ -4433,7 +4439,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          )
      }
  
-@@ -7233,10 +7937,10 @@
+@@ -7297,10 +8001,10 @@
      /// and handed on unpooled it showed as grain and blotches on skin while
      /// the view moved (on the grid, 2026-12-05: clean again with
      /// `AURORA_RT_RAW=0`, the same build and place).
@@ -4446,7 +4452,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          }
      }
  
-@@ -7248,10 +7952,12 @@
+@@ -7312,10 +8016,12 @@
          variance: Option<&'static str>,
          atrous: &'static str,
          passes: usize,
@@ -4460,7 +4466,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          });
          let unfiltered = wgpu::TextureSampleType::Float { filterable: false };
          let mut entries = vec![
-@@ -7294,6 +8000,9 @@
+@@ -7358,6 +8064,9 @@
              })
              .collect();
          Denoise {
@@ -4470,7 +4476,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
              variance: variance.map(&pipeline),
              atrous: pipeline(atrous),
              layout,
-@@ -7306,6 +8015,33 @@
+@@ -7370,6 +8079,33 @@
          }
      }
  
@@ -4504,7 +4510,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
      /// The passes' constants for images of `size`, written before the
      /// denoiser's compute pass begins (`encode`). `first` is the frame
      /// number of an instance that keeps its first à-trous pass as the next
-@@ -7459,7 +8195,13 @@
+@@ -7523,7 +8259,13 @@
  }
  
  impl Gi {
@@ -4519,7 +4525,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          let diag = GiDiag::from_env();
          let counts = (diag.asked == Some(GI_DIAG_COUNT)).then(|| crate::rt_gi_counts::GiCounts::new(device));
          let module = device.create_compute_module(wgpu::ShaderModuleDescriptor {
-@@ -7628,9 +8370,9 @@
+@@ -7692,9 +8434,9 @@
              buffer,
              denoise: Denoise {
                  kept_under_rr: Some(&KEEP_GI),
@@ -4531,7 +4537,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
              // the trace, the reuse, the denoiser, the sky, its shares'
              // pooling, the upsample
              timer: Timer::new(device, queue, 7),
-@@ -7684,6 +8426,7 @@
+@@ -7748,6 +8490,7 @@
          scene_layout: &wgpu::BindGroupLayout,
          textures: &wgpu::BindGroupLayout,
          points: bool,
@@ -4539,7 +4545,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
      ) -> Self {
          let noted = lights_diag().is_some();
          let module = device.create_compute_module(wgpu::ShaderModuleDescriptor {
-@@ -7813,11 +8556,21 @@
+@@ -7877,11 +8620,21 @@
              &[Some(&reuse_layout), Some(scene_layout), Some(textures)],
              "cs_lights_reuse",
          );
@@ -4561,7 +4567,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          let more = pipeline(
              "rt lights sun more",
              &[Some(&reuse_layout), Some(scene_layout), Some(textures)],
-@@ -7828,6 +8581,11 @@
+@@ -7892,6 +8645,11 @@
              &[Some(&reuse_layout), Some(scene_layout), Some(textures)],
              "cs_lights_reuse_list",
          );
@@ -4573,7 +4579,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          let filter = pipeline("rt lights filter", &[Some(&filter_layout)], "cs_lights_filter");
          let buffer = device.create_buffer(&wgpu::BufferDescriptor {
              label: Some("rt lights"),
-@@ -7849,9 +8607,12 @@
+@@ -7913,9 +8671,12 @@
              filter_layout,
              trace,
              reuse,
@@ -4586,7 +4592,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
              sun_pass: SunMorePass::new(device),
              own_pass: false,
              filter,
-@@ -7860,7 +8621,7 @@
+@@ -7924,7 +8685,7 @@
              sun_list,
              denoise: Denoise {
                  kept_under_rr: Some(&KEEP_LIGHTS),
@@ -4595,7 +4601,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
              },
              listed: Vec::new(),
              places: HashMap::new(),
-@@ -8061,6 +8822,10 @@
+@@ -8125,6 +8886,10 @@
          .collect()
  }
  
@@ -4606,7 +4612,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
  impl RtShadows {
      /// Follows `options` with what it has: drops what an effect turned off
      /// held. What an effect turned on lacks is made apart
-@@ -8078,6 +8843,43 @@
+@@ -8142,6 +8907,43 @@
          }
      }
  
@@ -4650,7 +4656,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
      /// What makes, on a worker thread, the parts `options` asks for and it
      /// lacks; None when it lacks none.
      pub(crate) fn parts_maker(
-@@ -8086,6 +8888,7 @@
+@@ -8150,6 +8952,7 @@
          queue: &wgpu::Queue,
          textures: &wgpu::BindGroupLayout,
          options: crate::RayTracing,
@@ -4658,7 +4664,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
      ) -> Option<impl FnOnce() -> Parts + Send + 'static> {
          let reflect = options.reflections && self.reflect.is_none();
          let gi = options.indirect && self.gi.is_none();
-@@ -8094,8 +8897,8 @@
+@@ -8158,8 +8961,8 @@
          }
          let (device, queue, scene, textures) = (device.clone(), queue.clone(), self.scene_layout.clone(), textures.clone());
          Some(move || Parts {
@@ -4669,7 +4675,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          })
      }
  
-@@ -8132,6 +8935,21 @@
+@@ -8196,6 +8999,21 @@
          self.lights.as_ref().is_some_and(|l| l.points)
      }
  
@@ -4691,7 +4697,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
      /// Averages and filters the sun's soft shadow and, with the traced
      /// lights, traces the point lights' share by colour into the mask's
      /// `.gba`: after
-@@ -8183,9 +9001,89 @@
+@@ -8247,9 +9065,89 @@
              }
              put(device, queue, encoder, &self.lamps, bytemuck::cast_slice(&self.lamps_still), round);
          }
@@ -4714,7 +4720,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
 +                    world_from_clip: clip_from_world.inverse().to_cols_array_2d(),
 +                    prev_clip_from_world: glam::Mat4::IDENTITY.to_cols_array_2d(),
 +                    prev_clip_from_clip: glam::Mat4::IDENTITY.to_cols_array_2d(),
-+                    camera: camera.extend(round.normal_mode(motion.is_some())).to_array(),
++                    camera: camera.extend(round.normal_mode(motion.is_some(), ab_smooth_off())).to_array(),
 +                    prev_camera: [0.0; 4],
 +                    screen: [w, h, 1.0 / w, 1.0 / h],
 +                    mode: [0.0, if self.posed_live { 1.0 } else { 0.0 }, (l.frame % (1 << 20)) as f32, 0.0],
@@ -4781,7 +4787,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          let mesh_normals = motion.is_some();
          let motion = motion.unwrap_or(black);
          if let Some(timer) = l.timer.as_mut().filter(|_| round.first())
-@@ -8475,9 +9373,9 @@
+@@ -8539,9 +9437,9 @@
              pass.set_bind_group(1, &scene_group, &[]);
              pass.set_bind_group(2, &scene.textures, &[]);
              if list.is_some() {
@@ -4793,7 +4799,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
              }
              pass.dispatch_workgroups(groups.0, groups.1, 1);
          }
-@@ -8498,7 +9396,7 @@
+@@ -8562,7 +9460,7 @@
                  label: Some("rt lights reuse list"),
                  timestamp_writes: None,
              });
@@ -4802,7 +4808,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
              pass.set_bind_group(0, &reuse_group, &[]);
              pass.set_bind_group(1, &scene_group, &[]);
              pass.set_bind_group(2, &scene.textures, &[]);
-@@ -8588,7 +9486,11 @@
+@@ -8652,7 +9550,11 @@
      /// The rounds of a photo's traced passes into `t`: one when none of
      /// them averages over frames (the sun's hard shadow alone).
      pub(crate) fn still_rounds(&self, t: &Targets) -> u32 {
@@ -4815,7 +4821,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
      }
  
      /// A frame of the view that traces no indirect light: the screen kept
-@@ -10049,9 +10951,10 @@
+@@ -10312,9 +11214,10 @@
          );
          assert!(!common.contains("way.z &&"));
          assert_eq!(ab_of("lying").map(|ab| (ab.lying, ab.facet)), Ok((true, false)));
@@ -4829,7 +4835,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          assert!(common.contains("return way.z > 0.0 && (tex_clock.w & 2u) == 0u;"));
          assert!(!lamps.contains("turned_ray_starts"));
          assert_eq!(ab_of("facet").map(|ab| (ab.facet, ab.own)), Ok((true, false)));
-@@ -10097,8 +11000,9 @@
+@@ -10360,8 +11263,9 @@
          assert!(view.contains("return vec4<f32>(mix(vec3<f32>(1.0), leaves, casts), casts);"));
          assert!(include_str!("shaders/rt_common.wgsl").contains("fn pane_leaves(record: u32, uv: vec2<f32>) -> vec3<f32> {"));
          let sun = include_str!("shaders/rt_sun_ray.wgsl");
@@ -4841,7 +4847,42 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          assert_eq!(sun.matches("glass_passes(c").count(), 0);
          assert_eq!(ab_of("layer").map(|ab| (ab.layer, ab.facet)), Ok((true, false)));
      }
-@@ -12688,7 +13592,7 @@
+@@ -10385,12 +11289,14 @@
+             "    if (c.front_face && !two_sided(h.record) && (tex_clock.w & 16u) == 0u) {\n        return false;\n    }\n    let s = surface_at("
+         ));
+         assert!(view.contains("return abs(dot(s.normal, flat)) > LAYER_TURN;"));
+-        // (the sun's rays alone weigh the masked faces by it)
++        // (the sun's rays alone weigh the masked faces by it: sun_meets,
++        // sun_meets_sharp, and sun_meets_solid reuse the decoded hit via
++        // `lies_on_at`)
+         assert_eq!(
+             include_str!("shaders/rt_sun_ray.wgsl")
+-                .matches("lies_on(c, posed, dir, flat, lying)")
++                .matches("lies_on_at(c, h, dir, flat, lying)")
+                 .count(),
+-            1
++            3
+         );
+         assert_eq!(ab_of("fold").map(|ab| (ab.fold, ab.layer)), Ok((true, false)));
+         assert_eq!(ab_of("fold+layer").map(|ab| (ab.fold, ab.layer)), Ok((true, true)));
+@@ -10561,7 +11467,15 @@
+                 .contains("    sun_met_mask = true;\n    return !masked_out(h.record, s.uv);")
+         );
+         assert!(sun.contains("if ((flags & FLAG_ALPHA_MASK) == 0u || (flags & FLAG_ALPHA_BLEND) != 0u || two_sided(h.record)) {"));
+-        assert_eq!(sun.matches("var rq: ray_query;").count(), 1);
++        for func in ["sun_ray_impl", "sun_ray_sharp", "sun_ray_sharp_solid"] {
++            assert_eq!(
++                crate::blend_tests::shader_function(&sun, func, &[])
++                    .matches("var rq: ray_query;")
++                    .count(),
++                1,
++                "{func} must reuse a single ray_query"
++            );
++        }
+     }
+ 
+     // `AURORA_RT_AB`'s value: every name, the seconds of each half, and a
+@@ -13161,7 +14075,7 @@
          let marks: Vec<u32> = (0..tiles_wide * h.div_ceil(8))
              .map(|t| u32::from(t % tiles_wide < 14 || t / tiles_wide < 8))
              .collect();
@@ -4850,7 +4891,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
          // kept under Ray Reconstruction as GI's own filter is
          assert!(shares.kept_under_rr.is_some_and(|keep| std::ptr::eq(keep, &KEEP_GI)));
          let mut encoder = device.create_command_encoder(&Default::default());
-@@ -13353,6 +14257,20 @@
+@@ -13826,6 +14740,20 @@
      }
  
      #[test]
@@ -4871,7 +4912,7 @@ diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/r
      fn rt_shadows_row_major_keeps_the_translation_last() {
          let m = glam::Mat4::from_scale_rotation_translation(
              glam::Vec3::new(2.0, 3.0, 4.0),
-@@ -13487,4 +14405,381 @@
+@@ -13960,4 +14888,381 @@
              assert!((0.0..1000.0).contains(&ms), "step {step} took {ms} ms");
          }
      }
@@ -5285,7 +5326,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
  fn frame_water_air() -> vec4<f32> {
      if (FOLD_FRAME) { return vec4<f32>(FOLD_WATER_AIR_X, FOLD_WATER_AIR_Y, frame.water_air.z, frame.water_air.w); }
      return frame.water_air;
-@@ -821,6 +836,13 @@
+@@ -825,6 +840,13 @@
  // The walk of the fragment's projectors.
  fn projector_walk(walk: LightWalk) -> LightWalk {
      var w: LightWalk;
@@ -5299,7 +5340,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
      w.held = walk.projectors;
      w.projectors = vec2<u32>(0u);
      return w;
-@@ -1534,6 +1556,37 @@
+@@ -1538,6 +1560,37 @@
      return a;
  }
  
@@ -5337,7 +5378,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
  // The login illustration's four curtain waves (ui/aurora_bg.rs), lifted
  // onto sky directions so water and material reflections see the same sky.
  // Palette colours and time are supplied only by the local studio frame.
-@@ -1550,33 +1603,10 @@
+@@ -1554,33 +1607,10 @@
      let violet = frame.studio_aurora[2].rgb;
      let indigo = frame.studio_aurora[3].rgb;
      var c = mix(navy * 0.55, mix(navy, indigo, 0.22), clamp(h, 0.0, 1.0));
@@ -5375,7 +5416,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
      // Low distant ridgelines, leaving the water and avatar unobstructed.
      for (var k = 0u; k < 2u; k++) {
          let seed = select(0.7, 2.9, k == 1u);
-@@ -1591,7 +1621,7 @@
+@@ -1595,7 +1625,7 @@
  
  /// Linear HDR sky radiance for a direction, without clouds (reflections).
  fn sky_color(dir: vec3<f32>) -> vec3<f32> {
@@ -5384,7 +5425,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
          return studio_sky_color(dir);
      }
      let a = atmos_eval(dir, false);
-@@ -2205,6 +2235,12 @@
+@@ -2200,6 +2230,12 @@
  // which works it out again from the G-buffer's roughness (object.wgsl
  // `env_roughness`)
  const TRACED_REFLECTIONS: u32 = 0x4000u;
@@ -5397,21 +5438,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
  // frame.light_mode.z: normal maps on a unit, orthogonal tangent frame as the
  // Legacy Viewer's per-vertex tangents (AURORA_TANGENTS, perturb_normal)
  const TANGENT_UNIT: u32 = 0x800u;
-@@ -2346,7 +2382,12 @@
-     let spacing = clamp(half_uv * (2.0 / 3.0), 0.5 * texel, 2.0 * texel);
-     let span = 3.0 * spacing;
-     var taps = shadow_taps(span, texel);
--    if ((frame_light_mode_z() & SHADOW_FILTER_GAPS) != 0u) {
-+    // When RT sun shadows are active in the main view, `cascade_shadow` is
-+    // only the fallback for semi-transparent blended layers (`alpha < 0.88`):
-+    // use a lean 2x2 hardware bilinear compare kernel (4 taps) instead of 7x7.
-+    if (TRACE_PATH && frame_contact().z > 0.5 && !in_reflection_pass()) {
-+        taps = 2u;
-+    } else if ((frame_light_mode_z() & SHADOW_FILTER_GAPS) != 0u) {
-         taps = 4u;
-     }
-     let step = span / f32(taps - 1u);
-@@ -2684,6 +2725,9 @@
+@@ -2698,6 +2734,9 @@
      if (any(p < vec2<i32>(0)) || any(p >= size)) {
          return vec3<f32>(1.0);
      }
@@ -5421,7 +5448,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
      if (fiber_direct) {
          // The solid-depth pixel can be the shirt or arm behind a curl. Its
          // lamp visibility stays with that surface even if their depths nearly match.
-@@ -2818,35 +2862,59 @@
+@@ -2832,35 +2871,59 @@
      // (what the path below gives without the shadows: nothing traced, no
      // mask, `shadow_factor` 1)
      if (!SHADOW_PATH) { return 1.0; }
@@ -5492,7 +5519,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
      if (frame_params_z() < 0.5) {
          return s;
      }
-@@ -2907,29 +2975,40 @@
+@@ -2921,29 +2984,40 @@
      if (view_depth > splits.z) {
          return 1.0;
      }
@@ -5548,7 +5575,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
      }
      if (s < 0.0) {
          return 1.0;
-@@ -3050,7 +3129,7 @@
+@@ -3064,7 +3138,7 @@
  // The share of the screen-space terms the fragment being shaded takes (see
  // screen_share).
  fn screen_terms() -> f32 {
@@ -5557,7 +5584,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
          return 1.0;
      }
      return screen_share;
-@@ -3061,7 +3140,10 @@
+@@ -3075,7 +3149,10 @@
      if (!SCREEN_PATH || frame_misc().x < 0.5 || in_reflection_pass()) {
          return 1.0;
      }
@@ -5569,7 +5596,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
      if (share <= 0.0) { return foreground; }
      let ao = max(textureSampleLevel(ao_tex, lin_clamp, screen_uv(frag), 0.0).r - surface_occlusion, 0.0);
      return mix(foreground, ao, share);
-@@ -3076,11 +3158,17 @@
+@@ -3090,11 +3167,17 @@
  // a crease the light reaching them and coming back is occluded too; left
  // as is, it lit the creases and contacts back up and the occlusion seemed
  // gone.
@@ -5587,7 +5614,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
      let fiber = fiber_bounce * (1.0 - screen_gi_weight);
      if (screen_gi_weight <= 0.0) { return fiber; }
      let foreground = layer_bounce * min(1.0 - traced_room_share, 1.0 - share);
-@@ -3270,6 +3358,15 @@
+@@ -3284,6 +3367,15 @@
  // projectors), for water_scene_lit. Returned aside rather than worked out
  // again: a second walk of the lights costs as much as the first.
  var<private> shade_pbr_local: vec3<f32> = vec3<f32>(0.0);
@@ -5603,7 +5630,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
  
  // Whether the lighting leaves out the lookups whose result it would
  // multiply by zero: the sun's shadow of a face turned away from the sun,
-@@ -3342,8 +3439,10 @@
+@@ -3356,8 +3448,10 @@
              }
          }
      }
@@ -5616,7 +5643,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
      }
      col += local;
      shade_pbr_local = local;
-@@ -3352,10 +3451,14 @@
+@@ -3366,10 +3460,14 @@
      // that colour, and it has no reflection of its own. Only its local
      // lights' highlights, which do not take the colour, are left. Its
      // occlusion, its probes and its sky are not looked up.
@@ -5633,7 +5660,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
      // ambient: hemisphere diffuse + sky reflection
      let up = n.z * 0.5 + 0.5;
      let hemi = mix(mix(frame.ground_color.rgb, frame.sky_horizon.rgb, clamp(up * 2.0, 0.0, 1.0)),
-@@ -3371,11 +3474,11 @@
+@@ -3385,11 +3483,11 @@
      var env = hemi;
      var spec_ao = ao;
      var occl = 0.0;
@@ -5647,7 +5674,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
          env = mix(sky_color(vec3<f32>(r.x, r.y, max(r.z, -0.2))), hemi, env_rough);
          occl = (0.35 + 0.65 * shadow) * (1.0 - 0.75 * env_rough) * spec_ao;
      }
-@@ -3382,21 +3485,70 @@
+@@ -3396,21 +3494,70 @@
      // the sky's reflection, where no reflection probe gives the place's,
      // takes the traced probes' sight of the sky as the ambient does
      var env_of_sky = true;
@@ -5726,7 +5753,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
      if (lazy && !legacy && env_of_sky) {
          env = mix(sky_color(vec3<f32>(r.x, r.y, max(r.z, -0.2))), hemi, env_rough);
          occl = (0.35 + 0.65 * shadow) * (1.0 - 0.75 * env_rough) * spec_ao;
-@@ -3723,22 +3875,24 @@
+@@ -3737,22 +3884,24 @@
      // map units across one metre at one metre from the apex, each way
      let per_metre = 0.5 * vec2<f32>(length(row_x), length(row_y));
      // the receiver's plane: depth change per map unit, from two steps of 5 cm
@@ -5762,7 +5789,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
      }
      let light = frame_soft().z;
      // the widest half width of the filter at the receiver: 25 light radii,
-@@ -4173,8 +4327,10 @@
+@@ -4187,8 +4336,10 @@
              }
          }
      }
@@ -5775,7 +5802,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
      }
      return local * ll_local_scale();
  }
-@@ -4273,8 +4429,10 @@
+@@ -4287,8 +4438,10 @@
              }
          }
      }
@@ -5788,7 +5815,7 @@ diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render
      }
      return col * ll_local_scale();
  }
-@@ -5091,6 +5249,7 @@
+@@ -5105,6 +5258,7 @@
      return frame.sun_color.rgb*energy*extinction*max(dot(normal,light),0.0)*frame.sun_dir.w*smoothstep(0.03,0.3,depth);
  }
  fn water_caustics(pos:vec3<f32>,normal:vec3<f32>)->vec3<f32> {
@@ -6245,7 +6272,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  struct GtaoParams {
      // the projection: P00, P11 (scales), P20, P21 (off-centre terms of a
      // photo tile)
-@@ -147,11 +156,13 @@
+@@ -149,11 +158,13 @@
  
  const PI: f32 = 3.1415926535897932;
  const PI_HALF: f32 = 1.5707963267948966;
@@ -6260,7 +6287,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  // the sky (depth 0) and anything this far count as no surface
  const FAR: f32 = 100000.0;
  
-@@ -313,25 +324,25 @@
+@@ -315,25 +326,25 @@
  // XeGTAO_CalculateEdges: how much each neighbour (left, right, top,
  // bottom) lies on the same surface, 1 for yes; a neighbour on the slope the
  // opposite one continues counts as the same surface.
@@ -6294,7 +6321,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
      let n = accepted.x * cross(dl, dt) + accepted.y * cross(dt, dr) + accepted.z * cross(dr, db)
          + accepted.w * cross(db, dl);
      return normalize(n);
-@@ -340,12 +351,12 @@
+@@ -342,12 +353,12 @@
  // The octahedral normal of the G-buffer (ssr.wgsl). The prepass adds 2 to x
  // on the faces FSR must not trust (NORMAL_COMPOSITION, common.wgsl): taken
  // off here.
@@ -6313,7 +6340,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
      }
      return normalize(n);
  }
-@@ -357,11 +368,13 @@
+@@ -359,11 +370,13 @@
  // it is (near a silhouette it may face slightly away, and the slices clamp
  // its angle). Without, the flat triangle's, XeGTAO_CalculateNormal from the
  // depths around it (`z`: left, right, top, bottom) turned towards the camera.
@@ -6329,7 +6356,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
      }
      var n = calculate_normal(
          edges,
-@@ -371,7 +384,7 @@
+@@ -373,7 +386,7 @@
          view_position(uv + vec2<f32>(0.0, -pixel.y), z.z),
          view_position(uv + vec2<f32>(0.0, pixel.y), z.w),
      );
@@ -6338,7 +6365,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
          n = -n;
      }
      return n;
-@@ -393,31 +406,31 @@
+@@ -395,31 +408,31 @@
  // legs) counted more on one triangle than on the next, and showed the
  // facets again in concave folds (#993). What it gives up is the occlusion
  // of the shallowest folds, slightly lighter than before.
@@ -6380,7 +6407,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
      let hvx = h * c.x;
      let hvz = h * c.z;
      let hvxy = hvx * c.y;
-@@ -424,10 +437,10 @@
+@@ -426,10 +439,10 @@
      let hvxz = hvx * c.z;
      let hvyz = hvz * c.y;
      // the rows of XeGTAO's matrix
@@ -6395,7 +6422,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  }
  
  // The working target: the visibility / scale twice — `.r` blurred as the
-@@ -434,16 +447,16 @@
+@@ -436,16 +449,16 @@
  // occlusion is, `.g` blurred more for the specular occlusion — and the
  // bent normal's x and y in `.ba` (it faces the camera: its z is the
  // negative root, `bent_of`).
@@ -6417,7 +6444,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  }
  
  @compute @workgroup_size(8, 8)
-@@ -462,9 +475,9 @@
+@@ -464,9 +477,9 @@
      let zt = depth0(px + vec2<i32>(0, -1));
      let zb = depth0(px + vec2<i32>(0, 1));
      let edges = calculate_edges(zc, zl, zr, zt, zb);
@@ -6429,7 +6456,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
          return;
      }
  
-@@ -473,7 +486,7 @@
+@@ -475,7 +488,7 @@
      let z = zc * 0.99999;
      let centre = view_position(uv, z);
      let n = surface_normal(px, uv, pixel, centre, edges, vec4<f32>(zl, zr, zt, zb));
@@ -6438,7 +6465,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  
      let effect_radius = g.radius.x;
      let sample_distribution_power = g.radius.z;
-@@ -492,10 +505,10 @@
+@@ -494,10 +507,10 @@
      let pixel_view_size = z * 2.0 / (g.proj.x * size.x);
      let screen_radius = effect_radius / pixel_view_size;
      // fade out where the radius covers only a few pixels
@@ -6451,7 +6478,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  
      for (var si = 0; si < i32(slice_count); si++) {
          let slice = f32(si);
-@@ -507,7 +520,7 @@
+@@ -509,7 +522,7 @@
          // in pixels (screen y goes down)
          let omega = vec2<f32>(cos_phi, -sin_phi) * screen_radius;
          // lines 8 to 10
@@ -6460,7 +6487,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
          let ortho_direction = direction - dot(direction, view_vec) * view_vec;
          let axis = normalize(cross(ortho_direction, view_vec));
          let projected_normal = n - axis * dot(n, axis);
-@@ -514,11 +527,11 @@
+@@ -516,11 +529,11 @@
          // lines 13 to 15
          let sign_norm = sign(dot(ortho_direction, projected_normal));
          var projected_length = length(projected_normal);
@@ -6475,7 +6502,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
          var horizon0 = low_horizon0;
          var horizon1 = low_horizon1;
  
-@@ -546,14 +559,14 @@
+@@ -548,14 +561,14 @@
              let dist0 = length(delta0);
              let dist1 = length(delta1);
              // lines 23, 24
@@ -6494,7 +6521,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
              if (g.misc.w > 0.5) {
                  // (the mesh normal: the facets' own samples left out)
                  weight0 *= above_surface(horizon_vec0, n);
-@@ -569,30 +582,31 @@
+@@ -571,30 +584,31 @@
  
          // the fudge XeGTAO adds against a slight over-darkening on steep
          // slopes
@@ -6541,7 +6568,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  }
  
  // ---- 3 bis: the indirect light, on a visibility bitmask
-@@ -601,14 +615,14 @@
+@@ -603,14 +617,14 @@
  // the normal to the other, each covering the same share of the cosine-
  // weighted half disc (uniform in sin of the angle from the normal): their
  // count is the slice's cosine-weighted visibility as is.
@@ -6561,7 +6588,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
      if (hi <= lo) {
          return 0u;
      }
-@@ -618,20 +632,20 @@
+@@ -620,20 +634,20 @@
  }
  
  // The lit colour of the previous frame where the view-space point `p` was.
@@ -6586,7 +6613,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  }
  
  // Therrien, Levesque and Gilet, "Screen Space Indirect Lighting with
-@@ -667,7 +681,7 @@
+@@ -669,7 +683,7 @@
      let z = zc * 0.99999;
      let centre = view_position(uv, z);
      let n = surface_normal(px, uv, pixel, centre, edges, vec4<f32>(zl, zr, zt, zb));
@@ -6595,7 +6622,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  
      let thickness = g.il.x;
      let radius = g.il.y;
-@@ -679,8 +693,8 @@
+@@ -681,8 +695,8 @@
      let pixel_view_size = z * 2.0 / (g.proj.x * size.x);
      let screen_radius = radius / pixel_view_size;
      let min_s = 1.3 / screen_radius;
@@ -6606,7 +6633,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  
      for (var si = 0; si < i32(slice_count); si++) {
          let slice_k = (f32(si) + noise.x) / slice_count;
-@@ -688,16 +702,16 @@
+@@ -690,16 +704,16 @@
          let cos_phi = cos(phi);
          let sin_phi = sin(phi);
          let omega = vec2<f32>(cos_phi, -sin_phi) * screen_radius;
@@ -6626,7 +6653,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  
          for (var st = 0; st < i32(steps_per_slice); st++) {
              let step_noise = fract(noise.y + f32(si + st * i32(steps_per_slice)) * 0.6180339887498948482);
-@@ -709,8 +723,9 @@
+@@ -711,8 +725,9 @@
              // side 0 along the slice's direction (positive angles), side 1
              // against it
              for (var side = 0; side < 2; side++) {
@@ -6638,7 +6665,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
                  let zs = depth_at(suv, mip);
                  if (zs >= FAR * 0.5) {
                      continue;
-@@ -719,30 +734,30 @@
+@@ -721,30 +736,30 @@
                  if (distance(front, centre) > radius) {
                      continue;
                  }
@@ -6676,7 +6703,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
                  }
                  occluded |= mask;
              }
-@@ -751,14 +766,14 @@
+@@ -753,14 +768,14 @@
          light += projected_length * slice_light;
          weight_sum += projected_length;
      }
@@ -6694,7 +6721,32 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
      return select(v, fallback, v != v);
  }
  
-@@ -788,24 +803,26 @@
+@@ -802,9 +817,9 @@
+ // the pixel's depth within its slope over the texels between. What it
+ // softens is a crease's line by a few levels while its point moves, where
+ // the grain was as much and crawled.
+-fn surface_occlusion(px: vec2<i32>, cur: vec4<f32>, zc: f32, slope: f32, lack: f32) -> vec4<f32> {
++fn surface_occlusion(px: vec2<i32>, cur: h4, zc: f32, slope: f32, lack: f32) -> h4 {
+     let isize = vec2<i32>(target_size());
+-    var sum = cur;
++    var sum = vec4<f32>(cur);
+     var total = 1.0;
+     for (var k = 0; k < 9; k++) {
+         let q = px + vec2<i32>(k % 3 - 1, k / 3 - 1) * SURFACE_STRIDE;
+@@ -814,10 +829,10 @@
+         if (abs(depth0(q) - zc) > 0.01 * zc + slope * f32(SURFACE_STRIDE)) {
+             continue;
+         }
+-        sum += finite_or(ao_at(q), cur) * lack;
++        sum += vec4<f32>(finite_or(ao_at(q), cur)) * lack;
+         total += lack;
+     }
+-    return sum / total;
++    return h4(sum / total);
+ }
+ 
+ // One pixel of `main`'s result (`ao_in`) blended with the history where its
+@@ -842,24 +857,26 @@
      }
      let px = vec2<i32>(id.xy);
      // (a NaN in the history would stay there: none is let in)
@@ -6730,7 +6782,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  
      var count = 0.0;
      var moved = 0.0;
-@@ -859,8 +876,8 @@
+@@ -921,8 +938,8 @@
          let slope = 1.5 * (gx + gy);
          let z_lo = select(clip.w, min(clip.w, zc), own);
          let z_hi = select(clip.w, max(clip.w, zc), own);
@@ -6741,7 +6793,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
          for (var k = 0; k < 4; k++) {
              let o = vec2<i32>(k & 1, k >> 1u);
              let q = base + o;
-@@ -868,27 +885,28 @@
+@@ -930,27 +947,28 @@
                  continue;
              }
              let m = history_meta(q);
@@ -6778,18 +6830,23 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
              hist = clamp(sum / weight, m1 - gamma * sigma, m1 + gamma * sigma);
          } else {
              count = 0.0;
-@@ -896,8 +914,8 @@
-     }
+@@ -959,13 +977,13 @@
      // (a shorter history where the point moves: the long one lags behind
      // the camera, and the motion hides the grain it quiets)
--    let alpha = max(max(1.0 / (count + 1.0), mix(g.temporal.z, g.il.w, moved)), own_w);
--    textureStore(hist_out, px, mix(hist, cur, alpha));
-+    let alpha = h1(max(max(1.0 / (count + 1.0), mix(g.temporal.z, g.il.w, moved)), own_w));
-+    textureStore(hist_out, px, vec4<f32>(mix(hist, cur, alpha)));
+     let floor_w = max(mix(g.temporal.z, g.il.w, moved), own_w);
+-    let alpha = max(1.0 / (count + 1.0), floor_w);
++    let alpha = h1(max(1.0 / (count + 1.0), floor_w));
+     var fresh = cur;
+     let lack = history_lack(count, floor_w, g.temporal.z) * g.own.z;
+     if (lack > 0.0) {
+         fresh = surface_occlusion(px, cur, zc, tilt, lack);
+     }
+-    textureStore(hist_out, px, mix(hist, fresh, alpha));
++    textureStore(hist_out, px, vec4<f32>(mix(hist, fresh, alpha)));
      let frames = min(count + 1.0, 255.0);
      textureStore(meta_out, px, vec4<u32>(pack2x16float(vec2<f32>(min(zc, 60000.0), frames)), 0u, 0u, 0u));
  }
-@@ -904,19 +922,19 @@
+@@ -972,19 +990,19 @@
  
  // ---- 4: the blur
  
@@ -6815,7 +6872,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  }
  
  // XeGTAO_Denoise's weights for one pixel: its own (`centre`), its four
-@@ -925,29 +943,29 @@
+@@ -993,29 +1011,29 @@
  // last pass weights the centre more (DenoiseBlurBeta) so the image stays
  // sharp.
  struct BlurWeights {
@@ -6857,7 +6914,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
          ec.x * el.z + ec.z * et.x,
          ec.z * et.y + ec.y * er.z,
          ec.w * eb.x + ec.x * el.w,
-@@ -958,7 +976,7 @@
+@@ -1026,7 +1044,7 @@
  
  // The light of the indirect pass blurred with the same weights as the
  // occlusion.
@@ -6866,7 +6923,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
      let w = blur_weights(px, final_apply);
      var sum = il_at(px) * w.centre;
      sum += il_at(px + vec2<i32>(-1, 0)) * w.sides.x;
-@@ -969,7 +987,7 @@
+@@ -1037,7 +1055,7 @@
      sum += il_at(px + vec2<i32>(1, -1)) * w.diagonals.y;
      sum += il_at(px + vec2<i32>(-1, 1)) * w.diagonals.z;
      sum += il_at(px + vec2<i32>(1, 1)) * w.diagonals.w;
@@ -6875,7 +6932,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  }
  
  @compute @workgroup_size(8, 8)
-@@ -978,7 +996,7 @@
+@@ -1046,7 +1064,7 @@
          return;
      }
      let px = vec2<i32>(id.xy);
@@ -6884,7 +6941,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  }
  
  @compute @workgroup_size(8, 8)
-@@ -987,11 +1005,11 @@
+@@ -1055,11 +1073,11 @@
          return;
      }
      let px = vec2<i32>(id.xy);
@@ -6898,7 +6955,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
      let w = blur_weights(px, final_apply);
      var sum = ao_at(px) * w.centre;
      sum += ao_at(px + vec2<i32>(-1, 0)) * w.sides.x;
-@@ -1002,7 +1020,7 @@
+@@ -1070,7 +1088,7 @@
      sum += ao_at(px + vec2<i32>(1, -1)) * w.diagonals.y;
      sum += ao_at(px + vec2<i32>(-1, 1)) * w.diagonals.z;
      sum += ao_at(px + vec2<i32>(1, 1)) * w.diagonals.w;
@@ -6907,7 +6964,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  }
  
  // The specular occlusion's visibility and the bent normal blurred once
-@@ -1016,7 +1034,7 @@
+@@ -1084,7 +1102,7 @@
          return;
      }
      let px = vec2<i32>(id.xy);
@@ -6916,7 +6973,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  }
  
  @compute @workgroup_size(8, 8)
-@@ -1025,7 +1043,7 @@
+@@ -1093,7 +1111,7 @@
          return;
      }
      let px = vec2<i32>(id.xy);
@@ -6925,7 +6982,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  }
  
  @compute @workgroup_size(8, 8)
-@@ -1037,7 +1055,7 @@
+@@ -1105,7 +1123,7 @@
      let d = denoised(px, true);
      let v = saturate(d.rg * OCCLUSION_TERM_SCALE);
      let b = bent_of(d.ba);
@@ -6934,7 +6991,7 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
  }
  
  // ---- 5: back to the scene's resolution
-@@ -1048,99 +1066,169 @@
+@@ -1116,99 +1134,169 @@
  // surface seen at a grazing angle two pixels apart, by a few percent.
  const UPSAMPLE_DEPTH_FALLOFF: f32 = 30.0;
  
@@ -7079,6 +7136,11 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
 +    let low = vec2<i32>(textureDimensions(depth_mips, 0));
 +    let c00 = vec2<i32>(id.xy);
 +    if (any(c00 >= low)) {
++        return;
++    }
++    let full = vec2<i32>(textureDimensions(up_out));
++    let p00 = c00 * 2;
++    if (any(p00 >= full)) {
          return;
      }
 -    let px = vec2<i32>(id.xy);
@@ -7089,11 +7151,6 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
 -    v += textureLoad(ao_in, t.p2, 0) * t.w.z;
 -    v += textureLoad(ao_in, t.p3, 0) * t.w.w;
 -    textureStore(up_out, px, v);
-+    let full = vec2<i32>(textureDimensions(up_out));
-+    let p00 = c00 * 2;
-+    if (any(p00 >= full)) {
-+        return;
-+    }
 +    let lim = low - vec2<i32>(1);
 +    let c10 = min(c00 + vec2<i32>(1, 0), lim);
 +    let c01 = min(c00 + vec2<i32>(0, 1), lim);
@@ -7135,11 +7192,6 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
 +    let low = vec2<i32>(textureDimensions(depth_mips, 0));
 +    let c00 = vec2<i32>(id.xy);
 +    if (any(c00 >= low)) {
-+        return;
-+    }
-+    let full = vec2<i32>(textureDimensions(up_il_out));
-+    let p00 = c00 * 2;
-+    if (any(p00 >= full)) {
          return;
      }
 -    let px = vec2<i32>(id.xy);
@@ -7150,6 +7202,11 @@ diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/s
 -    v += textureLoad(il_in, t.p2, 0) * t.w.z;
 -    v += textureLoad(il_in, t.p3, 0) * t.w.w;
 -    textureStore(up_il_out, px, v);
++    let full = vec2<i32>(textureDimensions(up_il_out));
++    let p00 = c00 * 2;
++    if (any(p00 >= full)) {
++        return;
++    }
 +    let lim = low - vec2<i32>(1);
 +    let c10 = min(c00 + vec2<i32>(1, 0), lim);
 +    let c01 = min(c00 + vec2<i32>(0, 1), lim);
@@ -7197,7 +7254,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      let q = (uv * 2.0 - vec2<f32>(1.0)) * PORTAL_SURFACE_SCALE;
      let r = length(q);
      let angle = atan2(q.y, q.x);
-@@ -2578,10 +2579,18 @@
+@@ -2578,11 +2579,19 @@
      return avatar_snow_on(avatar_wet_on(eval_material_base(in, front), in), in, front, d);
  }
  
@@ -7206,6 +7263,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
 +}
 +
  fn eval_material_base(in: VsOut, front: bool) -> Material {
+     set_shadow_surface(in.clip, in.world_pos, in.normal);
 -    portal_clip(records[in.record], in.world_pos);
 -    rez_fw = fwidth(in.world_pos);
 -    let rec = records[in.record];
@@ -7219,7 +7277,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      var m: Material;
      let base_s = sample_tex(rec.tex.x, in.uv);
      // each map with its own transform (legacy and PBR materials). A map the
-@@ -2835,25 +2844,29 @@
+@@ -2836,25 +2845,29 @@
      var gloss_sky = sky;
      var env_sky = sky;
      if (probes_on()) {
@@ -7265,7 +7323,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
          }
      }
      // and both take the mirror, the environment as fully glossy
-@@ -2898,17 +2911,20 @@
+@@ -2899,17 +2912,20 @@
  // material with an environment, or a glossy one with a local light or a
  // projector over it (the sun's highlight never glares). A glossy hair far
  // from any local light keeps leaving before the lighting (fs_blend).
@@ -7290,7 +7348,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      return any((lights.held | lights.projectors) != vec2<u32>(0u));
  }
  
-@@ -2929,7 +2945,6 @@
+@@ -2930,7 +2946,6 @@
          return col;
      }
      var lights = light_walk(world_pos, frag);
@@ -7298,7 +7356,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      if (spec.a > 0.0) {
          let share = local_share(frag);
          for (var i = next_light(&lights); i >= 0; i = next_light(&lights)) {
-@@ -2946,30 +2961,33 @@
+@@ -2947,30 +2962,33 @@
              }
          }
      }
@@ -7356,7 +7414,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
                  }
              }
          }
-@@ -3067,18 +3085,18 @@
+@@ -3068,18 +3086,18 @@
  
  // The effect's progress, 0 to 1, over the time held above the mode's byte
  // (ms).
@@ -7382,7 +7440,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      if (derez) {
          t = clamp(t / REZ_DEREZ_LINE, 0.0, 1.0);
      }
-@@ -3092,22 +3110,26 @@
+@@ -3093,22 +3111,26 @@
  }
  
  // A derez's fading front, in heights from the bottom (above 1: none yet).
@@ -7418,7 +7476,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      return 1.0 - smoothstep(front - 0.08, front, h);
  }
  
-@@ -3114,8 +3136,8 @@
+@@ -3115,8 +3137,8 @@
  // Whether a face still shows the grey texel of a texture loading: its
  // base texture's slot points at the shared placeholder layer
  // (`textures::PLACEHOLDER`, slot 4) until its first texels arrive.
@@ -7429,7 +7487,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
  }
  
  // Height of the fragment within its object (0 bottom, 1 top), for the
-@@ -3122,38 +3144,44 @@
+@@ -3123,38 +3145,44 @@
  // gradient: the record's own bounds, or (none given) from its placement,
  // the prim's height in its model matrix (a worn or rigged face, placed by
  // the GPU, takes the middle).
@@ -7485,7 +7543,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      let level = rez_level(n);
      if (mode == REZ_HOLOGRAM) {
          // the gradient from the bottom up; its lines trace in from the
-@@ -3168,11 +3196,11 @@
+@@ -3169,11 +3197,11 @@
      }
      if (mode == REZ_FADE) {
          // loaded with no line for it: the grid gives way to the textures
@@ -7499,7 +7557,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      let above = in.world_pos.z - lb.x;
      let band = lb.y;
      if (mode == REZ_GLINT) {
-@@ -3181,7 +3209,7 @@
+@@ -3182,7 +3210,7 @@
          // as without the glint), the others show their surface, with a
          // short trail under the line
          var base = col;
@@ -7508,7 +7566,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
              base = rez_hologram(col, in, n, h, h, f32(frame.anim_clock.x) * 0.001, style);
          }
          let below = 1.0 - smoothstep(-band * 0.5, band * 0.5, above);
-@@ -3205,7 +3233,7 @@
+@@ -3206,7 +3234,7 @@
      c = c + mix(rez_gradient(0.0), vec3<f32>(1.0), 0.65) * core * 5.0 + rez_gradient(0.15) * halo * 1.6;
      if (mode == REZ_DEREZ) {
          // the fading front, in the gradient's deep end
@@ -7517,7 +7575,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
          c = c + rez_gradient(1.0) * exp(-pow(hf / 0.03, 2.0)) * 2.0 * level;
      }
      return c;
-@@ -3219,12 +3247,13 @@
+@@ -3220,12 +3248,13 @@
  
  // What the effect adds to the glow pass (fs_glow): the line and, softly,
  // the lines of the grid.
@@ -7534,7 +7592,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      let n = normalize(in.normal);
      let grid = rez_lines(in.world_pos, n, 0.25) * 0.25;
      if (mode == REZ_HOLOGRAM) {
-@@ -3233,7 +3262,7 @@
+@@ -3234,7 +3263,7 @@
      if (mode == REZ_FADE) {
          return 0.0;
      }
@@ -7543,7 +7601,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      let above = in.world_pos.z - lb.x;
      let line = exp(-pow(above / (lb.y * 1.2), 2.0)) * rez_level(n);
      if (mode == REZ_GLINT) {
-@@ -3248,11 +3277,38 @@
+@@ -3249,11 +3278,38 @@
  }
  
  // Lighting, haze and fog of an evaluated material. Nothing here takes a
@@ -7583,7 +7641,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      legacy_glare = 0.0;
      legacy_nan = false;
      surface_occlusion = m.occlusion;
-@@ -3274,22 +3330,10 @@
+@@ -3275,22 +3331,10 @@
      screen_share = 1.0;
      contact_share = 1.0;
      contact_glass = 1.0;
@@ -7609,7 +7667,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
          let share = blend_screen_share(coverage);
          let screen = frame_misc().x > 0.5;
          let contact = SHADOW_PATH && frame_contact().x > 0.5 && frame_contact().y > 0.5;
-@@ -3327,7 +3371,7 @@
+@@ -3328,7 +3372,7 @@
                  read_layer_direct(in.clip.xy, distance(in.world_pos, frame.camera_pos.xyz));
              }
          }
@@ -7618,7 +7676,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
                  (traced_mode(TRACED_INDIRECT | TRACED_BLEND_DEPTH) || (TRACE_PATH && (frame_light_mode_z() & LOCAL_TRACED) != 0u))) {
              // The last mip gives the face's typical coverage, independent
              // of zoom. A tinted or uniformly translucent pane keeps the
-@@ -3414,7 +3458,7 @@
+@@ -3415,7 +3459,7 @@
          }
          col = (col + m.emissive) * ll_final_scale() + local;
          // the snow's glints on an avatar, in the sun only (avatar_snow_on)
@@ -7627,7 +7685,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
          // (ll_haze scales what it is given by a.atten, then adds its glow)
          own = (local + m.emissive * ll_final_scale()) * a.atten;
          col = ll_haze(col + caustic_light, a);
-@@ -3431,6 +3475,10 @@
+@@ -3432,6 +3476,10 @@
          // a sky with a probe ambiance: softenLightF's non-classic branch, a
          // face without a PBR material lit as a legacy one
          let legacy = !pbr_lit;
@@ -7638,7 +7696,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
          col = shade_pbr(m.color.rgb, m.metallic, m.roughness, env_roughness(m), m.ao, m.n, v, in.world_pos, sh, in.clip.xy, legacy) + m.emissive;
          own += shade_pbr_local;
          if (m.legacy_spec.a > 0.0 || m.legacy_env > 0.0 || m.unlit > 0.0) {
-@@ -3446,7 +3494,8 @@
+@@ -3447,7 +3495,8 @@
              own = m.emissive + shade_pbr_local * (1.0 - clamp(m.unlit, 0.0, 1.0)) * (1.0 - clamp(m.legacy_env, 0.0, 1.0)) + local_spec;
          }
          // the snow's glints on an avatar, in the sun only (avatar_snow_on)
@@ -7648,7 +7706,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      }
      if ((rec.flags.x & FLAG_HIGHLIGHT) != 0u) {
          col = mix(col, vec3<f32>(0.55, 0.36, 0.96), 0.35);
-@@ -3455,7 +3504,7 @@
+@@ -3456,7 +3505,7 @@
      if(water_fx_on(256u) && in.world_pos.z<water_level_over(in.world_pos.xy) && (rec.flags.x & FLAG_FULLBRIGHT) == 0u) {
          col = water_scene_lit(col, own, in.world_pos);
      }
@@ -7657,7 +7715,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      let in_water = water_fogs_source(in.world_pos);
      if (!hazed || in_water) {
          col = apply_fog_known(col, in.world_pos, in_water);
-@@ -3468,14 +3517,15 @@
+@@ -3469,14 +3518,15 @@
      // Studio isolation leaves the live avatar and attachments in this pass.
      // Blend the final radiance, preserving material alpha/cutouts and never
      // editing their records. HUDs use fs_hud and scenery carries its own bit.
@@ -7676,7 +7734,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
          alpha = max(alpha, legacy_glare_alpha(m.unlit) * rec.base_color.a);
      }
      s.color = vec4<f32>(finite_hdr(light_tiles_checked(col, in.world_pos, in.clip.xy)), alpha);
-@@ -3551,12 +3601,12 @@
+@@ -3552,12 +3602,12 @@
  
  @fragment
  fn fs_mask(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
@@ -7692,7 +7750,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      if ((ALPHA_TO_COVERAGE && alpha <= 0.0) || edge_out(in.record, in.clip.xy)) { discard; }
      return vec4<f32>(shade_material(in, m).color.rgb, alpha);
  }
-@@ -3585,10 +3635,10 @@
+@@ -3586,10 +3636,10 @@
  
  @fragment
  fn fs_mask_g(in: VsOut, @builtin(front_facing) front: bool) -> GOut {
@@ -7706,7 +7764,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      if ((ALPHA_TO_COVERAGE && alpha <= 0.0) || edge_out(in.record, in.clip.xy)) { discard; }
      let s = shade_material(in, m);
      var o: GOut;
-@@ -3601,7 +3651,7 @@
+@@ -3602,7 +3652,7 @@
  // Planar reflection passes (water, mirror): clip plane + alpha test.
  @fragment
  fn fs_reflect(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
@@ -7715,7 +7773,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      // A mirrored view (water, mirror, the faces of a probe) flips the winding: the side facing
      // its camera is the one rasterized as a back face. Single-sided faces
      // show that side only, as in the Legacy Viewer's culled reflection and
-@@ -3611,7 +3661,7 @@
+@@ -3612,7 +3662,7 @@
      if (!facing && (rec.flags.x & FLAG_DOUBLE_SIDED) == 0u) {
          discard;
      }
@@ -7724,7 +7782,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      // The clip plane and the alpha mask before the lights, as fs_mask
      // (#2185): a grass blade's empty texels and what lies beyond the water
      // plane were lit in full, then thrown away (#3442: the water reflection
-@@ -3643,13 +3693,13 @@
+@@ -3644,13 +3694,13 @@
  // renderGeomPostDeferred). fs_blend's rules with fs_reflect's side and clip.
  @fragment
  fn fs_reflect_blend(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
@@ -7740,7 +7798,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
          discard;
      }
      if ((rec.flags.x & FLAG_ALPHA_MASK) != 0u && m.color.a < rec.params.w) {
-@@ -3656,7 +3706,7 @@
+@@ -3657,7 +3707,7 @@
          discard;
      }
      var c = shade_material(in, m).color;
@@ -7749,7 +7807,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      if (c.a < 0.004) {
          discard;
      }
-@@ -3682,12 +3732,14 @@
+@@ -3683,12 +3733,14 @@
      // The batch mixes material sidedness: reject single-sided backs before
      // texture samples, keeping glTF doubleSided backs and their flipped normals.
      if (!front && (records[in.record].flags.x & FLAG_DOUBLE_SIDED) == 0u) { discard; }
@@ -7770,7 +7828,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      }
      // (not the portal surfaces above: they are not split by the water, and
      // stay drawn whole after it, as before. The ban lines are clipped to the
-@@ -3698,7 +3750,7 @@
+@@ -3699,7 +3751,7 @@
      // fainter ones, by the alpha of fs_depth_contact; tested before the
      // material, which the other pass's texels then never evaluate
      if (BLEND_SPLIT != 0u) {
@@ -7779,7 +7837,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
          let half = sample_tex(rec.tex.x, in.uv).a * rec.base_color.a >= 0.5;
          if ((BLEND_SPLIT == 1u) != half) {
              discard;
-@@ -3707,17 +3759,17 @@
+@@ -3708,17 +3760,17 @@
      let m = eval_material(in, front);
      // a legacy material's empty texels may still glare (materialF.glsl has
      // no early test): lit first, their alpha is known after shade_material
@@ -7800,7 +7858,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      if (c.a < 0.004) {
          discard;
      }
-@@ -3864,13 +3916,13 @@
+@@ -3865,13 +3917,13 @@
      }
      let portal_aa = max(length(fwidth(in.uv)) * 2.0 * PORTAL_SURFACE_SCALE, 0.001);
      if ((records[in.record].flags.x & FLAG_PORTAL_EFFECT) != 0u) {
@@ -7817,7 +7875,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      if ((rec.flags.x & FLAG_ALPHA_MASK) != 0u && base_a < rec.params.w) {
          return -1.0;
      }
-@@ -3877,10 +3929,10 @@
+@@ -3878,10 +3930,10 @@
      var alpha = base_a;
      // (the glare only raises the alpha where the texel's is under the face
      // colour's: its share is the face colour's alpha)
@@ -7830,7 +7888,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
  }
  
  @fragment
-@@ -4292,10 +4344,10 @@
+@@ -4293,10 +4345,10 @@
  // The glow of a blended fragment (`glow_amount`, which leaves where this
  // gives 0).
  fn blend_glow(in: VsOut, dx: vec2<f32>, dy: vec2<f32>) -> f32 {
@@ -7843,7 +7901,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      }
      var a = 0.0;
      if (rec.emissive.w > 0.0) {
-@@ -4308,7 +4360,7 @@
+@@ -4309,7 +4361,7 @@
              a = blend_sample(rec.tex.x, in.uv, dx, dy).a * rec.emissive.w;
          }
      }
@@ -7852,7 +7910,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
  }
  
  // What the pass of the blended faces draws, of the fragments that take no
-@@ -4334,7 +4386,7 @@
+@@ -4335,7 +4387,7 @@
      let dx = dpdx(in.uv);
      let dy = dpdy(in.uv);
      rez_fw = fwidth(in.world_pos);
@@ -7861,7 +7919,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      // (the batch mixes material sidedness)
      if (!front && (rec.flags.x & FLAG_DOUBLE_SIDED) == 0u) {
          discard;
-@@ -4342,14 +4394,14 @@
+@@ -4343,14 +4395,14 @@
      }
      // its material and its alpha, as fs_blend: an empty texel, which most
      // are, leaves here unless it may glare or glow
@@ -7879,7 +7937,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      } else {
          water_clip(in.world_pos);
          m = eval_material(in, front);
-@@ -4358,7 +4410,7 @@
+@@ -4359,7 +4411,7 @@
              return out;
          }
          a = m.color.a * rez;
@@ -7888,7 +7946,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      }
      var a8 = u32(clamp(a, 0.0, 1.0) * 255.0 + 0.5);
      let shows = (a >= 0.004 && a8 != 0u) || glare;
-@@ -4379,7 +4431,7 @@
+@@ -4380,7 +4432,7 @@
      }
      let pixel = blend_pixel(in.clip);
      let head = pixel * 4u;
@@ -7897,7 +7955,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      let key = place << 8u;
      // Ignore the count under the cut, including on an exact depth tie.
      if (place < (atomicLoad(&blend_front[head + BLEND_HEAD_CUT]) >> 8u)) {
-@@ -4393,7 +4445,7 @@
+@@ -4394,7 +4446,7 @@
      if (shows) {
          if (portal) {
              let portal_aa = max(length(abs(dx) + abs(dy)) * 2.0 * PORTAL_SURFACE_SCALE, 0.001);
@@ -7906,7 +7964,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
              light = rain_veiled(apply_fog(surface.color * frame.sky_cloud_pd2.w, in.world_pos), in.world_pos) * surface.alpha;
          } else {
              let c = shade_material(in, m).color;
-@@ -4987,13 +5039,15 @@
+@@ -4988,13 +5040,15 @@
  fn glow_amount(in: VsOut, front: bool) -> f32 {
      let portal_aa = max(length(fwidth(in.uv)) * 2.0 * PORTAL_SURFACE_SCALE, 0.001);
      if ((records[in.record].flags.x & FLAG_PORTAL_EFFECT) != 0u) {
@@ -7925,7 +7983,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      if (edge_out(in.record, in.clip.xy)) { discard; }
      // a change of level of detail: each level glows over the pixels its
      // fade keeps, as its colour does (the scene lists the old level's
-@@ -5000,7 +5054,7 @@
+@@ -5001,7 +5055,7 @@
      // glowing faces too), so a lamp's glow holds steady through it. A
      // blended face shows its new level at once, and its glow with it.
      if ((rec.flags.x & FLAG_ALPHA_BLEND) == 0u) {
@@ -7934,7 +7992,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      }
      water_clip(in.world_pos);
      if (!front && (rec.flags.x & FLAG_DOUBLE_SIDED) == 0u) {
-@@ -5020,7 +5074,7 @@
+@@ -5021,7 +5075,7 @@
      } else {
          a = base.a * rec.emissive.w;
      }
@@ -7943,7 +8001,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
      if (a <= 0.0) {
          discard;
      }
-@@ -6030,7 +6084,7 @@
+@@ -6058,7 +6112,7 @@
      if ((rec.flags.x & FLAG_ALPHA_MASK) != 0u && m.color.a < rec.params.w) {
          discard;
      }
@@ -7952,7 +8010,7 @@ diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render
          discard;
      }
      let s = shade_material(in, m);
-@@ -6063,7 +6117,7 @@
+@@ -6091,7 +6145,7 @@
      // (the lighting only raises an alpha: a solid texel stays the other
      // pass's, an empty one stays empty unless it may glare)
      if (m.color.a >= IMPOSTOR_SOLID_ALPHA ||
@@ -8629,7 +8687,7 @@ diff --git a/crates/aurora-render/src/shaders/rt_denoise.wgsl b/crates/aurora-re
 diff --git a/crates/aurora-render/src/shaders/rt_gi.wgsl b/crates/aurora-render/src/shaders/rt_gi.wgsl
 --- a/crates/aurora-render/src/shaders/rt_gi.wgsl
 +++ b/crates/aurora-render/src/shaders/rt_gi.wgsl
-@@ -1303,11 +1303,17 @@
+@@ -1314,11 +1314,17 @@
      var sum = worth(own.light, own.hit, origin, n) * own.weight * own.rays;
      // the neighbours taken: where their rays start, facing what, how far
      // from the eye, the rays of their pick
@@ -8652,7 +8710,7 @@ diff --git a/crates/aurora-render/src/shaders/rt_gi.wgsl b/crates/aurora-render/
      var source = NEIGHBOURS;
      // one in each ring of equal area about the pixel, the rings turned by
      // the golden angle and all of them anew each frame
-@@ -1314,9 +1320,6 @@
+@@ -1325,9 +1331,6 @@
      let u = chance(id.xy, frame, 21u);
      let last = vec2<i32>(params.half.xy) - vec2<i32>(1);
      let taken = min(u32(params.grid.z + 0.5), NEIGHBOURS);
@@ -8662,7 +8720,7 @@ diff --git a/crates/aurora-render/src/shaders/rt_gi.wgsl b/crates/aurora-render/
      for (var k = 0u; k < taken; k++) {
          let radius = NEIGHBOUR_REACH * params.grid.y * sqrt((f32(k) + u.x) / f32(taken));
          let angle = 2.0 * PI * (u.y + f32(k) * 0.61803399);
-@@ -1342,10 +1345,17 @@
+@@ -1353,10 +1356,17 @@
          let theirs = unpack_pick(textureLoad(hit_tex, q, 0), textureLoad(pick_tex, q, 0));
          let dist_q = distance(at_q, params.camera.xyz);
          let origin_q = ray_origin(at_q, flat_q, dist_q);
@@ -8684,7 +8742,7 @@ diff --git a/crates/aurora-render/src/shaders/rt_gi.wgsl b/crates/aurora-render/
          if (theirs.weight <= 0.0) {
              continue;
          }
-@@ -1394,21 +1404,24 @@
+@@ -1405,21 +1415,24 @@
          let facing = max(dot(n, normalize(pick.hit - origin)), 0.0);
          var among = own.rays * facing;
          var drawn = facing;
@@ -9973,7 +10031,7 @@ new file mode 100644
 diff --git a/crates/aurora-render/src/shaders/rt_sun_ray.wgsl b/crates/aurora-render/src/shaders/rt_sun_ray.wgsl
 --- a/crates/aurora-render/src/shaders/rt_sun_ray.wgsl
 +++ b/crates/aurora-render/src/shaders/rt_sun_ray.wgsl
-@@ -67,8 +67,150 @@
+@@ -67,8 +67,180 @@
      stopped_at: ptr<function, f32>,
      shift: ptr<function, f32>,
  ) -> vec4<f32> {
@@ -10021,6 +10079,7 @@ diff --git a/crates/aurora-render/src/shaders/rt_sun_ray.wgsl b/crates/aurora-re
 +    glass_rode = ride_glass;
 +    let ray = RayDesc(flags, select(SOLID, SOLID | GLASS, ride_glass) | STRANDS, 0.0, reach, origin, dir);
 +    let lying = lying_on(n, dir, dist);
++    lain = 0.0;
 +    var shadow = 0.0;
 +    var glass = vec3<f32>(1.0);
 +    if (curved) {
@@ -10033,7 +10092,21 @@ diff --git a/crates/aurora-render/src/shaders/rt_sun_ray.wgsl b/crates/aurora-re
 +            rayQueryConfirmIntersection(&rq);
 +        }
 +    }
-+    if (rayQueryGetCommittedIntersection(&rq).kind != RAY_QUERY_INTERSECTION_NONE) {
++    var met = rayQueryGetCommittedIntersection(&rq);
++    if (met.kind == RAY_QUERY_INTERSECTION_NONE && lain > 0.0) {
++        rayQueryInitialize(
++            &rq,
++            scene_tlas,
++            RayDesc(RAY_FLAG_CULL_BACK_FACING | RAY_FLAG_FORCE_NO_OPAQUE | RAY_FLAG_TERMINATE_ON_FIRST_HIT, SOLID, 0.0, lain, origin, dir),
++        );
++        while (rayQueryProceed(&rq)) {
++            if (way_in(rayQueryGetCandidateIntersection(&rq), dir)) {
++                rayQueryConfirmIntersection(&rq);
++            }
++        }
++        met = rayQueryGetCommittedIntersection(&rq);
++    }
++    if (met.kind != RAY_QUERY_INTERSECTION_NONE) {
 +        shadow = 1.0;
 +    } else if (posed) {
 +        rayQueryInitialize(&rq, posed_tlas, ray);
@@ -10083,6 +10156,7 @@ diff --git a/crates/aurora-render/src/shaders/rt_sun_ray.wgsl b/crates/aurora-re
 +    let flags = select(SHADOW_CULL, RAY_FLAG_NONE, curved) | RAY_FLAG_TERMINATE_ON_FIRST_HIT
 +        | select(RAY_FLAG_NONE, RAY_FLAG_FORCE_NO_OPAQUE, curved);
 +    let lying = lying_on(n, dir, dist);
++    lain = 0.0;
 +    var shadow = 0.0;
 +    if (curved) {
 +        turned_ray_starts();
@@ -10094,7 +10168,21 @@ diff --git a/crates/aurora-render/src/shaders/rt_sun_ray.wgsl b/crates/aurora-re
 +            rayQueryConfirmIntersection(&rq);
 +        }
 +    }
-+    if (rayQueryGetCommittedIntersection(&rq).kind != RAY_QUERY_INTERSECTION_NONE) {
++    var met = rayQueryGetCommittedIntersection(&rq);
++    if (met.kind == RAY_QUERY_INTERSECTION_NONE && lain > 0.0) {
++        rayQueryInitialize(
++            &rq,
++            scene_tlas,
++            RayDesc(RAY_FLAG_CULL_BACK_FACING | RAY_FLAG_FORCE_NO_OPAQUE | RAY_FLAG_TERMINATE_ON_FIRST_HIT, SOLID, 0.0, lain, origin, dir),
++        );
++        while (rayQueryProceed(&rq)) {
++            if (way_in(rayQueryGetCandidateIntersection(&rq), dir)) {
++                rayQueryConfirmIntersection(&rq);
++            }
++        }
++        met = rayQueryGetCommittedIntersection(&rq);
++    }
++    if (met.kind != RAY_QUERY_INTERSECTION_NONE) {
 +        shadow = 1.0;
 +    } else if (posed) {
 +        rayQueryInitialize(&rq, posed_tlas, RayDesc(flags, SOLID | STRANDS, 0.0, reach, origin, dir));
@@ -10126,7 +10214,7 @@ diff --git a/crates/aurora-render/src/shaders/rt_sun_ray.wgsl b/crates/aurora-re
      // the faces turned from the sun let it through (#3895, rt_common.wgsl
      // `SHADOW_CULL`), but on a curved pixel, whose own mesh `shadows` sorts
      // (and lets those faces through itself: `shadows_at`)
-@@ -121,7 +263,7 @@
+@@ -143,7 +315,7 @@
          if (worn.kind != RAY_QUERY_INTERSECTION_NONE) {
              shadow = 1.0;
              *stopped_at = worn.t;
@@ -10135,7 +10223,7 @@ diff --git a/crates/aurora-render/src/shaders/rt_sun_ray.wgsl b/crates/aurora-re
              *shift = max(*shift, caster_shift(worn.instance_custom_data, origin + dir * worn.t));
          }
      }
-@@ -188,7 +330,7 @@
+@@ -231,7 +403,7 @@
      let h = hit_of(posed, c.instance_custom_data, c.geometry_index, c.primitive_index);
      let blended = (record_vec(h.record, RECORD_FLAGS).x & FLAG_ALPHA_BLEND) != 0u;
      if (blended && is_strand(h)) {
@@ -10144,16 +10232,16 @@ diff --git a/crates/aurora-render/src/shaders/rt_sun_ray.wgsl b/crates/aurora-re
          if (stops) {
              stop_note(5u);
          }
-@@ -201,7 +343,7 @@
+@@ -244,7 +416,7 @@
          glass_weighed += u32(pane.a > 0.0);
          return false;
      }
 -    if (lies_on(c, posed, dir, flat, lying)) {
 +    if (lies_on_at(c, h, dir, flat, lying)) {
-         return false;
-     }
-     if ((record_vec(h.record, RECORD_FLAGS).x & FLAG_ALPHA_MASK) != 0u) {
-@@ -209,3 +351,43 @@
+         // (`sun_ray` asks for the front this ray entered by, which the
+         // culling left out; not with `AURORA_RT_AB`'s `fold` taken out)
+         if (!posed && cull_leaves_out(true) && !two_sided(h.record) && (tex_clock.w & 16u) == 0u) {
+@@ -257,3 +429,49 @@
      }
      return shadows_at(c, h, dir, curved, 0.0);
  }
@@ -10175,6 +10263,9 @@ diff --git a/crates/aurora-render/src/shaders/rt_sun_ray.wgsl b/crates/aurora-re
 +        return false;
 +    }
 +    if (lies_on_at(c, h, dir, flat, lying)) {
++        if (!posed && cull_leaves_out(true) && !two_sided(h.record) && (tex_clock.w & 16u) == 0u) {
++            lain = max(lain, c.t);
++        }
 +        return false;
 +    }
 +    return shadows_at(c, h, dir, curved, 0.0);
@@ -10193,6 +10284,9 @@ diff --git a/crates/aurora-render/src/shaders/rt_sun_ray.wgsl b/crates/aurora-re
 +        return is_strand(h) && strand_stops_alpha(c, h, lying);
 +    }
 +    if (lies_on_at(c, h, dir, flat, lying)) {
++        if (!posed && cull_leaves_out(true) && !two_sided(h.record) && (tex_clock.w & 16u) == 0u) {
++            lain = max(lain, c.t);
++        }
 +        return false;
 +    }
 +    return shadows_at(c, h, dir, curved, 0.0);
@@ -10200,29 +10294,35 @@ diff --git a/crates/aurora-render/src/shaders/rt_sun_ray.wgsl b/crates/aurora-re
 diff --git a/crates/aurora-render/src/shaders/rt_view.wgsl b/crates/aurora-render/src/shaders/rt_view.wgsl
 --- a/crates/aurora-render/src/shaders/rt_view.wgsl
 +++ b/crates/aurora-render/src/shaders/rt_view.wgsl
-@@ -257,13 +257,20 @@
- // the surface is not, and casts. Only the alpha-masked and blended faces
- // come here (the traversal commits the opaque ones itself): an opaque
- // sheet lying on a surface still casts.
+@@ -266,11 +266,10 @@
+ // face's surface is read. Only the alpha-masked and blended faces come
+ // here (the traversal commits the opaque ones itself): an opaque sheet
+ // lying on a surface still casts.
+-fn lies_on(c: RayIntersection, posed: bool, dir: vec3<f32>, flat: vec3<f32>, lying: f32) -> bool {
+-    if (c.kind != RAY_QUERY_INTERSECTION_TRIANGLE || c.t >= lying) {
 +fn lies_on_at(c: RayIntersection, h: Hit, dir: vec3<f32>, flat: vec3<f32>, lying: f32) -> bool {
 +    if (c.t >= lying) {
-+        return false;
-+    }
-+    let s = surface_at(h.record, h.primitive, c.barycentrics, dir);
-+    return abs(dot(s.normal, flat)) > LAYER_TURN;
-+}
-+
- fn lies_on(c: RayIntersection, posed: bool, dir: vec3<f32>, flat: vec3<f32>, lying: f32) -> bool {
-     if (c.kind != RAY_QUERY_INTERSECTION_TRIANGLE || c.t >= lying) {
          return false;
      }
-     let h = hit_of(posed, c.instance_custom_data, c.geometry_index, c.primitive_index);
--    let s = surface_at(h.record, h.primitive, c.barycentrics, dir);
--    return abs(dot(s.normal, flat)) > LAYER_TURN;
-+    return lies_on_at(c, h, dir, flat, lying);
+-    let h = hit_of(posed, c.instance_custom_data, c.geometry_index, c.primitive_index);
+     // (`AURORA_RT_AB`'s `fold` taken out, rt_shadows.rs `ab_fold_off`: from
+     // either side, as before)
+     if (c.front_face && !two_sided(h.record) && (tex_clock.w & 16u) == 0u) {
+@@ -279,6 +278,14 @@
+     let s = surface_at(h.record, h.primitive, c.barycentrics, dir);
+     return abs(dot(s.normal, flat)) > LAYER_TURN;
  }
++
++fn lies_on(c: RayIntersection, posed: bool, dir: vec3<f32>, flat: vec3<f32>, lying: f32) -> bool {
++    if (c.kind != RAY_QUERY_INTERSECTION_TRIANGLE || c.t >= lying) {
++        return false;
++    }
++    let h = hit_of(posed, c.instance_custom_data, c.geometry_index, c.primitive_index);
++    return lies_on_at(c, h, dir, flat, lying);
++}
+ const LAYER_TURN: f32 = 0.9;
  
- // The cosine of the most a layer lying on a surface may be turned from it.
+ // What a pane of glass (the candidate `c` of a sun ray, as `lies_on`)
 diff --git a/crates/aurora-render/src/shaders/taa.wgsl b/crates/aurora-render/src/shaders/taa.wgsl
 --- a/crates/aurora-render/src/shaders/taa.wgsl
 +++ b/crates/aurora-render/src/shaders/taa.wgsl
@@ -10485,7 +10585,7 @@ diff --git a/crates/aurora-render/src/textures.rs b/crates/aurora-render/src/tex
 diff --git a/crates/aurora-render/src/types.rs b/crates/aurora-render/src/types.rs
 --- a/crates/aurora-render/src/types.rs
 +++ b/crates/aurora-render/src/types.rs
-@@ -1620,6 +1620,24 @@
+@@ -1516,6 +1516,24 @@
      /// The neighbours whose picks the indirect light's reuse weighs
      /// (rt_gi.wgsl `NEIGHBOURS`, 1 or 2): one shadow ray each.
      pub gi_neighbours: u32,
@@ -10510,7 +10610,7 @@ diff --git a/crates/aurora-render/src/types.rs b/crates/aurora-render/src/types.
  }
  
  impl Default for RtTuning {
-@@ -1636,6 +1654,11 @@
+@@ -1532,6 +1550,11 @@
              gi_step: 2,
              gi_probe_updates: crate::gi::BUDGET,
              gi_neighbours: 2,
@@ -10522,10 +10622,10 @@ diff --git a/crates/aurora-render/src/types.rs b/crates/aurora-render/src/types.
          }
      }
  }
-@@ -2023,6 +2046,10 @@
-     /// (blend_exact.rs), in every anti-aliasing mode. Off (the default),
-     /// nothing of the method is made, or kept.
-     pub oit: bool,
+@@ -1924,6 +1947,10 @@
+     /// (`ShaderPaths::kept_for_photo`), in the window's own renderer (not the
+     /// second camera's nor the VR eyes'). It changes nothing drawn.
+     pub photo_paths: bool,
 +    /// Use native 16-bit half-precision floating-point math (`SHADER_F16`) in
 +    /// GTAO, ray-traced denoise/upsample, glow, post-processing, and sun
 +    /// shafts when the graphics device supports it.
@@ -10533,15 +10633,15 @@ diff --git a/crates/aurora-render/src/types.rs b/crates/aurora-render/src/types.
  }
  
  impl RenderSettings {
-@@ -2105,6 +2132,7 @@
-             probe_slots: 32,
+@@ -2007,6 +2034,7 @@
              occlusion: true,
              oit: false,
+             photo_paths: false,
 +            shader_f16: true,
          }
      }
  }
-@@ -4359,9 +4387,12 @@
+@@ -4206,9 +4234,12 @@
              let start = object.find(&format!("fn {name}(")).unwrap_or_else(|| panic!("{name}"));
              object[start..start + object[start..].find("\n}").expect("end")].to_string()
          };
@@ -10555,7 +10655,7 @@ diff --git a/crates/aurora-render/src/types.rs b/crates/aurora-render/src/types.
          assert!(body("fs_shadow").contains("lod_fade_hides(rec, in.clip.xy, shadow_params.anim_clock.x, false)"));
          // an opaque face drawn masked for its fade ignores its texture alpha
          assert!(body("mask_color").contains("cutoff <= 0.0 || lod_fade_opaque(rec)"));
-@@ -4370,7 +4401,7 @@
+@@ -4217,7 +4248,7 @@
          // shows at once, as its colour
          let glow = body("glow_amount");
          let fade = glow
@@ -10595,7 +10695,7 @@ diff --git a/crates/aurora-render/src/upload.rs b/crates/aurora-render/src/uploa
              PoolSize::Small
          } else if mappable_mb.is_some_and(|mb| mb < crate::vram::SMALL_MAPPABLE_MB) {
              PoolSize::Window
-@@ -875,6 +894,14 @@
+@@ -964,6 +983,14 @@
              assert!(size.chunks().is_sorted());
          }
          assert!(total(PoolSize::Window) << 2 <= 256 << 20);
@@ -10613,7 +10713,7 @@ diff --git a/crates/aurora-render/src/upload.rs b/crates/aurora-render/src/uploa
 diff --git a/crates/aurora-render/src/vram.rs b/crates/aurora-render/src/vram.rs
 --- a/crates/aurora-render/src/vram.rs
 +++ b/crates/aurora-render/src/vram.rs
-@@ -216,11 +216,37 @@
+@@ -303,11 +303,37 @@
      mappable_heap_bytes(&memory).map(|bytes| bytes >> 20)
  }
  
@@ -10653,7 +10753,7 @@ diff --git a/crates/aurora-render/src/vram.rs b/crates/aurora-render/src/vram.rs
  /// Under this much mappable video memory, the staging pool keeps to 64 MB
  /// (`upload::PoolSize::Window`): the large pool (256 MB) would fill a
  /// 256 MB window alone, and the other programs' mappings then fail (#2171).
-@@ -1212,4 +1238,111 @@
+@@ -1507,4 +1533,111 @@
          // the readings kept stay few: each lower than the next
          assert!(f.readings.len() <= 2, "{:?}", f.readings);
      }
@@ -13245,7 +13345,7 @@ diff --git a/crates/aurora-viewer/src/app.rs b/crates/aurora-viewer/src/app.rs
      /// Keys and bindable mouse buttons held down.
      down: HashSet<Input>,
      /// The main window's own snapshot, independent of detached focus changes.
-@@ -2516,6 +2519,7 @@
+@@ -2520,6 +2523,7 @@
              input: MoveInput::default(),
              joystick: Default::default(),
              game_control: Default::default(),
@@ -13253,7 +13353,7 @@ diff --git a/crates/aurora-viewer/src/app.rs b/crates/aurora-viewer/src/app.rs
              down: HashSet::new(),
              shift: false,
              ctrl: false,
-@@ -6549,6 +6553,11 @@
+@@ -6652,6 +6656,11 @@
          let Some(action) = action else {
              return;
          };
@@ -13265,7 +13365,7 @@ diff --git a/crates/aurora-viewer/src/app.rs b/crates/aurora-viewer/src/app.rs
          match action {
              _ if self.rlva_refuses_shortcut(action) => {}
              Action::Fly => self.toggle_fly(),
-@@ -11057,7 +11066,7 @@
+@@ -11170,7 +11179,7 @@
          .camera_keys();
          let seated = SeatedCameraKeys::take(&mut i, &self.world.script_controls, seated_camera, self.always_run, temp_run);
          // the Controls window's buttons, held like their keys
@@ -13274,7 +13374,7 @@ diff --git a/crates/aurora-viewer/src/app.rs b/crates/aurora-viewer/src/app.rs
          i.forward |= held(Action::Forward);
          i.back |= held(Action::Back);
          // The pad's Turn Left / Turn Right always turn, whatever "Arrows:
-@@ -15341,6 +15350,7 @@
+@@ -15469,6 +15478,7 @@
          raw.events.extend(self.alt_text.drain(..).map(egui::Event::Text));
          self.carry_own_input(&mut raw);
          self.demo_script_input(&mut raw);
@@ -13282,7 +13382,7 @@ diff --git a/crates/aurora-viewer/src/app.rs b/crates/aurora-viewer/src/app.rs
          // Synthetic preedit uses the ordinary focused Conversations editor.
          if self.demo && self.frame_count == 710 && std::env::var("AURORA_DEMO_CHAT_INPUT").is_ok_and(|mode| mode == "ime") {
              raw.events.push(egui::Event::Ime(egui::ImeEvent::Preedit {
-@@ -15883,6 +15893,7 @@
+@@ -16012,6 +16022,7 @@
                      depth,
                      self.settings.draw_distance,
                      self.clicks.waiting(),
@@ -13290,15 +13390,15 @@ diff --git a/crates/aurora-viewer/src/app.rs b/crates/aurora-viewer/src/app.rs
                  );
                  // the same pick gives the look-at its point
                  self.look_hover = point.map(|p| (idx, p));
-@@ -16154,6 +16165,7 @@
-             self.disk_cache.set_limit_mb(self.settings.cache_size_mb);
+@@ -16285,6 +16296,7 @@
              self.net.set_bandwidth(bandwidth_kbps(&self.settings));
+             self.net.set_asset_connections(crate::net_adapters::mode(&self.settings));
          }
 +        self.control_frame(&mut actions, &mut gfx);
          self.handle_actions(actions, event_loop);
          if self.vr_at_start && self.in_world() {
              // the scene around has a moment to arrive before the headset
-@@ -24065,6 +24077,7 @@
+@@ -24258,6 +24270,7 @@
                  };
                  self.world.notifications = list;
                  self.world.notification_history = hist;
@@ -13306,7 +13406,7 @@ diff --git a/crates/aurora-viewer/src/app.rs b/crates/aurora-viewer/src/app.rs
                  // the grip moved the center's width: kept, and saved when released
                  let width_committed = std::mem::take(&mut self.notif_ui.width_committed);
                  if demo_notif_width.is_none() {
-@@ -29771,6 +29784,7 @@
+@@ -29969,6 +29982,7 @@
          self.attention_window();
          self.external_links();
          self.game_control_dispatch(event_loop);
@@ -14407,7 +14507,7 @@ diff --git a/crates/aurora-viewer/src/main.rs b/crates/aurora-viewer/src/main.rs
 diff --git a/crates/aurora-viewer/src/scene/jobs.rs b/crates/aurora-viewer/src/scene/jobs.rs
 --- a/crates/aurora-viewer/src/scene/jobs.rs
 +++ b/crates/aurora-viewer/src/scene/jobs.rs
-@@ -427,6 +427,15 @@
+@@ -451,6 +451,15 @@
          let nice = libc::getpriority(libc::PRIO_PROCESS, tid);
          libc::setpriority(libc::PRIO_PROCESS, tid, (nice + 10).min(19));
      }
@@ -14423,7 +14523,7 @@ diff --git a/crates/aurora-viewer/src/scene/jobs.rs b/crates/aurora-viewer/src/s
  }
  
  impl JobResult {
-@@ -2761,4 +2770,21 @@
+@@ -3064,4 +3073,21 @@
              std::thread::sleep(std::time::Duration::from_millis(1));
          }
      }
@@ -14448,7 +14548,7 @@ diff --git a/crates/aurora-viewer/src/scene/jobs.rs b/crates/aurora-viewer/src/s
 diff --git a/crates/aurora-viewer/src/settings.rs b/crates/aurora-viewer/src/settings.rs
 --- a/crates/aurora-viewer/src/settings.rs
 +++ b/crates/aurora-viewer/src/settings.rs
-@@ -2362,6 +2362,31 @@
+@@ -2370,6 +2370,31 @@
      /// (aurora-render `LampQuality` and `RtTuning::with_gi_quality`). Apart
      /// from the graphics levels, like the softness.
      pub rt_quality: u8,
@@ -14480,7 +14580,7 @@ diff --git a/crates/aurora-viewer/src/settings.rs b/crates/aurora-viewer/src/set
      /// Anisotropic filtering: 1 (off), 2, 4, 8, 16.
      pub anisotropy: u16,
      /// Disk cache size (MB) for textures, meshes, animations, objects and inventory.
-@@ -3511,6 +3536,13 @@
+@@ -3524,6 +3549,13 @@
              rt_lamp_softness: RT_SOFTNESS,
              rt_shadow_lamps: RT_SHADOW_LAMPS_MAX,
              rt_quality: RT_QUALITY_HIGH,
@@ -14494,7 +14594,7 @@ diff --git a/crates/aurora-viewer/src/settings.rs b/crates/aurora-viewer/src/set
              // an opt-in: the Legacy Viewer sorts its blended faces, and the
              // method's targets take video memory while it is on
              anisotropy: 8,
-@@ -5079,6 +5111,11 @@
+@@ -5102,6 +5134,11 @@
              lamp_softness: self.rt_lamp_softness.clamp(0.0, RT_SOFTNESS_MAX),
              projectors: self.projector_shadows,
              probes: self.rt_gi_probes,
@@ -14506,15 +14606,15 @@ diff --git a/crates/aurora-viewer/src/settings.rs b/crates/aurora-viewer/src/set
              ..aurora_render::RtTuning::default()
          };
          let gi = aurora_render::RtTuning::gi_quality_from_env().unwrap_or(usize::from(level));
-@@ -5195,6 +5232,7 @@
-             occlusion: self.occlusion_culling,
-             // the stochastic choice of the order of the blended faces
+@@ -5220,6 +5257,7 @@
              oit: self.blend_order == crate::graphics_presets::BLEND_ORDER_STOCHASTIC,
+             // the photo window's (`snapshot::light::render_settings`)
+             photo_paths: false,
 +            shader_f16: self.shader_f16,
          }
      }
  
-@@ -6002,6 +6040,55 @@
+@@ -6027,6 +6065,55 @@
      }
  
      #[test]
@@ -14694,7 +14794,7 @@ diff --git a/crates/aurora-viewer/src/ui/options/pages/graphics.rs b/crates/auro
 diff --git a/crates/aurora-viewer/src/ui/options/tests.rs b/crates/aurora-viewer/src/ui/options/tests.rs
 --- a/crates/aurora-viewer/src/ui/options/tests.rs
 +++ b/crates/aurora-viewer/src/ui/options/tests.rs
-@@ -2164,6 +2164,58 @@
+@@ -2165,6 +2165,58 @@
      assert_eq!(counts(&mut s, "").modified(Page::Graphics), 1);
  }
  
@@ -14777,7 +14877,7 @@ diff --git a/crates/aurora-viewer/src/ui/options.rs b/crates/aurora-viewer/src/u
 diff --git a/crates/aurora-viewer/src/ui/perf.rs b/crates/aurora-viewer/src/ui/perf.rs
 --- a/crates/aurora-viewer/src/ui/perf.rs
 +++ b/crates/aurora-viewer/src/ui/perf.rs
-@@ -976,6 +976,7 @@
+@@ -996,6 +996,7 @@
              dlss_folder: None,
              metalfx: Default::default(),
              metalfx_fg: Default::default(),

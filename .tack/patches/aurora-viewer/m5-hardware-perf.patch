@@ -9,10 +9,10 @@ index d57184719..3df123e86 100644
 +ui-options-rt-half-res-shadows-help = Trace sharp ray-traced sun shadows at half resolution (skipping coloured glass transmission) and reconstruct full resolution from depth and normal edges. Applies when sun shadow softness is 0 and local light shadows are off; saved photos stay full resolution.
 +ui-options-hardware-optimizations = Hardware optimisations
 diff --git a/crates/aurora-i18n/locales/en.ftl b/crates/aurora-i18n/locales/en.ftl
-index 600d70c77..8425613b4 100644
+index 4ff64c25f..8bbe1ba96 100644
 --- a/crates/aurora-i18n/locales/en.ftl
 +++ b/crates/aurora-i18n/locales/en.ftl
-@@ -6418,6 +6418,16 @@ ui-options-gi-probes = Global illumination probes
+@@ -6439,6 +6439,16 @@ ui-options-gi-probes = Global illumination probes
  ui-options-gi-probes-help = Probes spread through the scene that keep the light of several bounces and the sky they see: closed rooms stay dark, light goes round corners. About 0.8 ms on the graphics card.
  ui-options-ray-traced-reflections = Ray-traced reflections
  ui-options-ray-traced-reflections-help = Reflections of what the screen does not show, in place of the screen-space reflections, which must be on.
@@ -29,7 +29,7 @@ index 600d70c77..8425613b4 100644
  ui-options-ray-tracing-unsupported = This graphics card or its driver has no ray tracing
  ui-options-ray-tracing-vr = Unavailable in a session started for VR
  ui-options-tab-ray-tracing = Ray tracing
-@@ -7884,6 +7894,12 @@ ui-options-graphics-card-in-use = In use: { $name }.
+@@ -7911,6 +7921,12 @@ ui-options-graphics-card-in-use = In use: { $name }.
  ui-options-graphics-card-choice = Card to use
  ui-options-graphics-card-no-discrete = Only the integrated graphics is visible to the viewer. On a PC with an NVIDIA card, set “Preferred graphics processor” to the NVIDIA card for aurora-viewer.exe in the NVIDIA Control Panel, then restart the PC if the card still does not show.
  ui-options-graphics-card-cannot-present = The dedicated card cannot draw the viewer’s window: plug the monitor into the dedicated card’s outputs, not the motherboard’s.
@@ -43,10 +43,10 @@ index 600d70c77..8425613b4 100644
  ui-options-allow-overlays = Allow other programs’ overlays
  ui-options-allow-overlays-help = The Steam overlay, RivaTuner (MSI Afterburner), the Epic Games overlay and others insert themselves into the viewer’s display and often cause crashes or a white window: they are kept out unless you allow them. OBS Studio’s Game Capture is kept out too: its Window Capture always works. Discord’s overlay cannot be kept out: if the window turns white, disable it for Aurora in Discord. Applied at the next start.
 diff --git a/crates/aurora-i18n/locales/fr.ftl b/crates/aurora-i18n/locales/fr.ftl
-index b214a276f..5ded56587 100644
+index bcee24218..e7fd3269d 100644
 --- a/crates/aurora-i18n/locales/fr.ftl
 +++ b/crates/aurora-i18n/locales/fr.ftl
-@@ -6427,6 +6427,16 @@ ui-options-gi-probes = Sondes d’éclairage global
+@@ -6448,6 +6448,16 @@ ui-options-gi-probes = Sondes d’éclairage global
  ui-options-gi-probes-help = Des sondes réparties dans la scène gardent la lumière de plusieurs rebonds et le ciel qu’elles voient : les pièces fermées restent sombres, la lumière passe les angles. Environ 0,8 ms sur la carte graphique
  ui-options-ray-traced-reflections = Reflets par lancer de rayons
  ui-options-ray-traced-reflections-help = Les reflets de ce que l’écran ne montre pas, à la place des reflets écran, qui doivent être activés
@@ -63,7 +63,7 @@ index b214a276f..5ded56587 100644
  ui-options-ray-tracing-unsupported = Cette carte graphique ou son pilote n’a pas de lancer de rayons
  ui-options-ray-tracing-vr = Indisponible dans une session démarrée pour la VR
  ui-options-tab-ray-tracing = Ray tracing
-@@ -7895,6 +7905,12 @@ ui-options-graphics-card-in-use = En cours : { $name }.
+@@ -7922,6 +7932,12 @@ ui-options-graphics-card-in-use = En cours : { $name }.
  ui-options-graphics-card-choice = Carte à utiliser
  ui-options-graphics-card-no-discrete = Seule la carte graphique intégrée est visible par le viewer. Sur un PC avec une carte NVIDIA, choisissez la carte NVIDIA comme « Processeur graphique préféré » pour aurora-viewer.exe dans le panneau de configuration NVIDIA, puis redémarrez le PC si elle n'apparaît toujours pas.
  ui-options-graphics-card-cannot-present = La carte dédiée ne peut pas dessiner la fenêtre du viewer : branchez l'écran sur les sorties de la carte dédiée, pas sur celles de la carte mère.
@@ -77,10 +77,10 @@ index b214a276f..5ded56587 100644
  ui-options-allow-overlays = Autoriser les overlays des autres programmes
  ui-options-allow-overlays-help = Les overlays de Steam, RivaTuner (MSI Afterburner), Epic Games et d'autres s'insèrent dans l'affichage du viewer et provoquent souvent des plantages ou une fenêtre blanche : ils sont tenus à l'écart sauf si vous les autorisez. La capture de jeu d'OBS Studio est aussi tenue à l'écart : sa capture de fenêtre fonctionne toujours. L'overlay de Discord ne peut pas être tenu à l'écart : si la fenêtre devient blanche, désactivez-le pour Aurora dans Discord. Appliqué au prochain démarrage.
 diff --git a/crates/aurora-i18n/locales/ja.ftl b/crates/aurora-i18n/locales/ja.ftl
-index 19469a81e..b2bd14717 100644
+index fa8e3135f..708f3a1fb 100644
 --- a/crates/aurora-i18n/locales/ja.ftl
 +++ b/crates/aurora-i18n/locales/ja.ftl
-@@ -6323,6 +6323,16 @@ ui-options-gi-probes = グローバルイルミネーションのプローブ
+@@ -6344,6 +6344,16 @@ ui-options-gi-probes = グローバルイルミネーションのプローブ
  ui-options-gi-probes-help = シーン全体に置いたプローブが、何度も跳ね返った光と見えている空を保持します。閉じた部屋は暗いまま、光は角の向こうにも回り込みます。グラフィックカードで約０．８ミリ秒かかります
  ui-options-ray-traced-reflections = 反射のレイトレーシング
  ui-options-ray-traced-reflections-help = 画面に映っていないものの反射を、スクリーンスペース反射の代わりに描きます。スクリーンスペース反射がオンである必要があります
@@ -97,7 +97,7 @@ index 19469a81e..b2bd14717 100644
  ui-options-ray-tracing-unsupported = このグラフィックカードまたはドライバはレイトレーシングに対応していません
  ui-options-ray-tracing-vr = ＶＲ用に開始したセッションでは利用できません
  ui-options-tab-ray-tracing = レイトレーシング
-@@ -7776,6 +7786,12 @@ ui-options-graphics-card-in-use = 使用中：{ $name }
+@@ -7803,6 +7813,12 @@ ui-options-graphics-card-in-use = 使用中：{ $name }
  ui-options-graphics-card-choice = 使用するカード
  ui-options-graphics-card-no-discrete = ビューアから見えるのは内蔵グラフィックスのみです。NVIDIAのカードを搭載したＰＣでは、NVIDIAコントロールパネルで aurora-viewer.exe の「優先するグラフィックスプロセッサ」をNVＩＤIAのカードに設定し、それでも表示されない場合はＰＣを再起動してください。
  ui-options-graphics-card-cannot-present = 専用カードではビューアのウィンドウを描画できません：モニターをマザーボードではなく専用カードの出力端子に接続してください。
@@ -111,10 +111,10 @@ index 19469a81e..b2bd14717 100644
  ui-options-allow-overlays = 他のプログラムのオーバーレイを許可
  ui-options-allow-overlays-help = Steamオーバーレイ、RivaTuner（MSI Afterburner）、Epic Gamesのオーバーレイなどはビューアの表示に入り込み、クラッシュや白いウィンドウの原因になることがよくあります：許可しない限り除外されます。OBS Studioのゲームキャプチャも除外されます：ウィンドウキャプチャは常に動作します。Discordのオーバーレイは除外できません：ウィンドウが白くなった場合は、DiscordでAuroraのオーバーレイをオフにしてください。次回の起動時に適用されます。
 diff --git a/crates/aurora-render/src/arena.rs b/crates/aurora-render/src/arena.rs
-index 8cc304c4d..0d7d98db5 100644
+index f6e29e5e8..bd24b2ee7 100644
 --- a/crates/aurora-render/src/arena.rs
 +++ b/crates/aurora-render/src/arena.rs
-@@ -818,6 +818,10 @@ pub struct RecordStore {
+@@ -963,6 +963,10 @@ pub struct RecordStore {
      /// The records that changed, for `take_changed`.
      touched: Touched,
      live: u32,
@@ -125,7 +125,7 @@ index 8cc304c4d..0d7d98db5 100644
      /// Set when the buffer was reallocated (bind group must be rebuilt).
      pub generation: u64,
      /// Bytes sent by the last `flush` (AURORA_PROFILE summary).
-@@ -843,6 +847,8 @@ impl RecordStore {
+@@ -988,6 +992,8 @@ impl RecordStore {
              dirty: DirtyChunks::default(),
              touched: Touched::default(),
              live: 0,
@@ -134,7 +134,7 @@ index 8cc304c4d..0d7d98db5 100644
              generation: 0,
              uploaded: 0,
              grown: 0,
-@@ -904,6 +910,35 @@ impl RecordStore {
+@@ -1049,6 +1055,35 @@ impl RecordStore {
          self.live
      }
  
@@ -170,7 +170,7 @@ index 8cc304c4d..0d7d98db5 100644
      /// Record ids in use or freed (ids are below this).
      pub fn slot_count(&self) -> usize {
          self.mirror.len()
-@@ -937,6 +972,12 @@ impl RecordStore {
+@@ -1082,6 +1117,12 @@ impl RecordStore {
              self.fresh.push(id);
              return id;
          }
@@ -183,7 +183,7 @@ index 8cc304c4d..0d7d98db5 100644
          let id = self.mirror.len() as u32;
          self.coverage.push(RiggedCoverage::of(&rec));
          self.mirror.push(rec);
-@@ -997,12 +1038,14 @@ impl RecordStore {
+@@ -1142,12 +1183,14 @@ impl RecordStore {
  
      pub fn set(&mut self, id: u32, mut rec: DrawRecord) {
          if let Some(slot) = self.mirror.get_mut(id as usize) {
@@ -198,7 +198,7 @@ index 8cc304c4d..0d7d98db5 100644
              self.mark(id as usize);
          }
      }
-@@ -1050,7 +1093,14 @@ impl RecordStore {
+@@ -1195,7 +1238,14 @@ impl RecordStore {
          if let Some(slot) = self.mirror.get_mut(id as usize)
              && slot.rez != rez
          {
@@ -213,7 +213,7 @@ index 8cc304c4d..0d7d98db5 100644
              self.mark(id as usize);
          }
      }
-@@ -1073,8 +1123,15 @@ impl RecordStore {
+@@ -1218,8 +1268,15 @@ impl RecordStore {
                  (slot.flags[0] & !crate::types::flags::PORTAL_CLIP) | if clip.is_some() { crate::types::flags::PORTAL_CLIP } else { 0 };
              let data = clip.map_or([0.0; 4], |clip| clip.data);
              if slot.portal_clip != data || slot.flags[0] != flags {
@@ -229,7 +229,7 @@ index 8cc304c4d..0d7d98db5 100644
                  self.mark(id as usize);
              }
          }
-@@ -1099,6 +1156,16 @@ impl RecordStore {
+@@ -1244,6 +1301,16 @@ impl RecordStore {
          if let Some(slot) = self.mirror.get_mut(id as usize) {
              self.skin_products.detach(slot);
              self.coverage[id as usize] = RiggedCoverage::Opaque;
@@ -1059,7 +1059,7 @@ index 53825b63a..b45f5d87d 100644
              pass.dispatch_workgroups(updates.div_ceil(64), 1, 1);
          }
 diff --git a/crates/aurora-render/src/gtao.rs b/crates/aurora-render/src/gtao.rs
-index 6e62bd6f7..8a08dfa42 100644
+index 39d34162e..a0fe88580 100644
 --- a/crates/aurora-render/src/gtao.rs
 +++ b/crates/aurora-render/src/gtao.rs
 @@ -68,6 +68,9 @@ const INDIRECT_THICKNESS: f32 = 0.35;
@@ -1096,7 +1096,7 @@ index 6e62bd6f7..8a08dfa42 100644
          },
          1 => Quality {
              slices: 2,
-@@ -653,8 +656,6 @@ pub(crate) struct Targets {
+@@ -672,8 +675,6 @@ pub(crate) struct Targets {
      /// At half resolution: the blur's last turn writes a half-resolution
      /// result, which this takes to `result` at the scene's size.
      upsample: Option<wgpu::BindGroup>,
@@ -1105,7 +1105,7 @@ index 6e62bd6f7..8a08dfa42 100644
      history: History,
      /// This frame's history target, when it accumulates (set by `write`).
      accumulate: Option<usize>,
-@@ -724,11 +725,27 @@ const LIGHT_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
+@@ -743,11 +744,27 @@ const LIGHT_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
  /// of each pixel (zw, `screen_motion` in common.wgsl).
  pub(crate) const NORMAL_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
  
@@ -1135,7 +1135,7 @@ index 6e62bd6f7..8a08dfa42 100644
          });
          let make = |entry: &'static str, entries: &[wgpu::BindGroupLayoutEntry]| {
              let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-@@ -891,6 +908,43 @@ impl Gtao {
+@@ -910,6 +927,43 @@ impl Gtao {
          }
      }
  
@@ -1179,7 +1179,7 @@ index 6e62bd6f7..8a08dfa42 100644
      /// Keeps the depth levels `t` just computed, the whole photo's drawn
      /// small before its tiles (`PhotoContext::Record`): the targets made
      /// from now on bind them. Encoded after `encode`.
-@@ -1077,8 +1131,9 @@ impl Gtao {
+@@ -1096,8 +1150,9 @@ impl Gtao {
          // bent normal's own turns come before the last, which writes the
          // result
          let passes = q.denoise_passes.max(1);
@@ -1190,7 +1190,7 @@ index 6e62bd6f7..8a08dfa42 100644
              .chain(std::iter::once(Blur::Final))
              .collect();
          let chain = |first: &wgpu::TextureView, work: [&wgpu::TextureView; 2]| -> Vec<(wgpu::BindGroup, Blur)> {
-@@ -1156,7 +1211,6 @@ impl Gtao {
+@@ -1175,7 +1230,6 @@ impl Gtao {
              denoise,
              denoise_temporal,
              upsample,
@@ -1198,7 +1198,7 @@ index 6e62bd6f7..8a08dfa42 100644
              history: History::default(),
              accumulate: None,
              drawn: false,
-@@ -1283,16 +1337,17 @@ impl Gtao {
+@@ -1303,16 +1357,17 @@ impl Gtao {
              pass.set_bind_group(0, bg, &[]);
              dispatch(&mut pass, groups(t.size));
          }
@@ -1219,7 +1219,16 @@ index 6e62bd6f7..8a08dfa42 100644
          }
      }
  }
-@@ -1787,7 +1842,7 @@ fn upsample_il(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -1559,7 +1614,7 @@ mod tests {
+         // nothing read where the history lacks nothing: a still view costs
+         // and looks as before
+         assert!(temporal.contains("if (lack > 0.0) {\n        fresh = surface_occlusion(px, cur, zc, tilt, lack);"));
+-        assert!(temporal.contains("let alpha = max(1.0 / (count + 1.0), floor_w);"));
++        assert!(temporal.contains("let alpha = h1(max(1.0 / (count + 1.0), floor_w));"));
+         assert!(temporal.contains("mix(hist, fresh, alpha)") && !temporal.contains("mix(hist, cur, alpha)"));
+         // the surface around: the pixel's depth, within its slope over the
+         // texels between
+@@ -1904,7 +1959,7 @@ fn upsample_il(@builtin(global_invocation_id) id: vec3<u32>) {
          };
          let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).expect("GPU device");
          let production = include_str!("shaders/gtao.wgsl");
@@ -1228,7 +1237,7 @@ index 6e62bd6f7..8a08dfa42 100644
          let loops = format!("{}{UPSAMPLE_IN_LOOPS}", &production[..at]);
          assert!(
              production[at..].contains("fn upsample_il("),
-@@ -1925,7 +1980,7 @@ fn upsample_il(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -2042,7 +2097,7 @@ fn upsample_il(@builtin(global_invocation_id) id: vec3<u32>) {
          queue.submit([encoder.finish()]);
  
          // one entry point of one source: its result's bytes
@@ -1237,7 +1246,7 @@ index 6e62bd6f7..8a08dfa42 100644
              let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
                  label: Some(entry),
                  source: wgpu::ShaderSource::Wgsl(source.into()),
-@@ -1984,7 +2039,7 @@ fn upsample_il(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -2101,7 +2156,7 @@ fn upsample_il(@builtin(global_invocation_id) id: vec3<u32>) {
                  let mut pass = encoder.begin_compute_pass(&Default::default());
                  pass.set_pipeline(&pipeline);
                  pass.set_bind_group(0, &bind, &[]);
@@ -1246,7 +1255,7 @@ index 6e62bd6f7..8a08dfa42 100644
              }
              encoder.copy_texture_to_buffer(
                  out.as_image_copy(),
-@@ -2009,13 +2064,28 @@ fn upsample_il(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -2126,13 +2181,28 @@ fn upsample_il(@builtin(global_invocation_id) id: vec3<u32>) {
              ("upsample", (7, &ao_in), 19, wgpu::TextureFormat::Rgba8Unorm, 4),
              ("upsample_il", (10, &il_in), 20, wgpu::TextureFormat::Rgba16Float, 8),
          ] {
@@ -1279,7 +1288,7 @@ index 6e62bd6f7..8a08dfa42 100644
          }
      }
  
-@@ -2056,4 +2126,35 @@ fn upsample_il(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -2173,4 +2243,35 @@ fn upsample_il(@builtin(global_invocation_id) id: vec3<u32>) {
              assert_eq!(d, 1, "{:?} -> {:?}", w[0], w[1]);
          }
      }
@@ -1329,10 +1338,10 @@ index 3755ff900..df42fb77a 100644
                                  break;
                              }
 diff --git a/crates/aurora-render/src/lib.rs b/crates/aurora-render/src/lib.rs
-index f264fcb4b..50f39210e 100644
+index 353ce1820..1c65fdd25 100644
 --- a/crates/aurora-render/src/lib.rs
 +++ b/crates/aurora-render/src/lib.rs
-@@ -104,6 +104,12 @@ pub fn metalfx_wanted(setting: bool) -> bool {
+@@ -106,6 +106,12 @@ pub fn metalfx_wanted(setting: bool) -> bool {
  pub fn metalfx_reactive_supported() -> bool {
      metalfx::reactive_supported()
  }
@@ -1345,7 +1354,7 @@ index f264fcb4b..50f39210e 100644
  /// MetalFX reads FSR's reactive mask: the setting
  /// (`RenderSettings::metalfx_reactive`), unless `AURORA_METALFX_REACTIVE`
  /// overrides it for this launch, where the system has it (metalfx.rs).
-@@ -1609,7 +1615,7 @@ fn probe(@builtin(global_invocation_id) id:vec3<u32>) {{
+@@ -1632,7 +1638,7 @@ fn probe(@builtin(global_invocation_id) id:vec3<u32>) {{
          for entry in ["fs_mask", "fs_mask_g"] {
              let lines = fn_lines(src, entry);
              has_line(&lines, "let m = eval_material(in, front);", entry);
@@ -1370,7 +1379,7 @@ index 2b8075954..80b030c2f 100644
  var<private> lookups: u32 = 0u;
  var<private> sky_reads: u32 = 0u;
 diff --git a/crates/aurora-render/src/main_thread.rs b/crates/aurora-render/src/main_thread.rs
-index 9b94be732..131f08210 100644
+index a5ea9aea2..e50c2eefe 100644
 --- a/crates/aurora-render/src/main_thread.rs
 +++ b/crates/aurora-render/src/main_thread.rs
 @@ -109,6 +109,9 @@ pub struct GpuInfo {
@@ -1392,7 +1401,7 @@ index 9b94be732..131f08210 100644
          textures: textures.bind_group.clone(),
          vertices: geometry.vertex_buffer.clone(),
          skin: geometry.skin_buffer.clone(),
-@@ -977,6 +982,7 @@ impl Renderer {
+@@ -980,6 +985,7 @@ impl Renderer {
              dlss_folder: crate::dlss::folder_named(),
              metalfx: crate::metalfx::support_on(&device),
              metalfx_fg: crate::metalfx_fg::support_on(&device),
@@ -1400,7 +1409,7 @@ index 9b94be732..131f08210 100644
          };
  
          // ---- the scene's stores; what they write at creation is replayed
-@@ -1003,7 +1009,8 @@ impl Renderer {
+@@ -1006,7 +1012,8 @@ impl Renderer {
          // chunks where the CPU can map little video memory (no Resizable
          // BAR), which the large pool would fill alone (#2171)
          let mappable_mb = crate::vram::mappable_mb(&adapter);
@@ -1410,7 +1419,7 @@ index 9b94be732..131f08210 100644
          let uploads = UploadQueue::sized(&device, pool_size);
          log::info!(
              "staging pool: {} MB, largest chunk {} MB (mappable video memory: {})",
-@@ -2373,6 +2380,7 @@ impl Renderer {
+@@ -2399,6 +2406,7 @@ impl Renderer {
                      rt_far,
                      rt_shifted,
                      crate::rt_shadows::posed_ceiling(&self.device.limits()),
@@ -1418,7 +1427,7 @@ index 9b94be732..131f08210 100644
                      &mut self.rt_poses,
                      &mut faces,
                  );
-@@ -2998,6 +3006,17 @@ fn open_device(
+@@ -3024,6 +3032,17 @@ fn open_device(
      if afeat.contains(wgpu::Features::MULTI_DRAW_INDIRECT_COUNT) {
          features |= wgpu::Features::MULTI_DRAW_INDIRECT_COUNT;
      }
@@ -1450,7 +1459,7 @@ index c0fa57287..5450bebc0 100644
  
      #[test]
 diff --git a/crates/aurora-render/src/packet.rs b/crates/aurora-render/src/packet.rs
-index bcc538f79..329f2df3b 100644
+index d96b49d80..546511f17 100644
 --- a/crates/aurora-render/src/packet.rs
 +++ b/crates/aurora-render/src/packet.rs
 @@ -104,6 +104,10 @@ pub(crate) struct SceneGpu {
@@ -1595,10 +1604,10 @@ index e295490bf..53a5dde6e 100644
      fn the_scene_module_declares_every_constant_and_takes_a_set_of_them() {
          use naga::valid::{Capabilities, ValidationFlags, Validator};
 diff --git a/crates/aurora-render/src/preview.rs b/crates/aurora-render/src/preview.rs
-index ea3e8e6c9..578f95f01 100644
+index 5bb446dab..0bc29e277 100644
 --- a/crates/aurora-render/src/preview.rs
 +++ b/crates/aurora-render/src/preview.rs
-@@ -980,7 +980,7 @@ impl Target {
+@@ -1037,7 +1037,7 @@ impl Target {
      /// What it draws to: the picture, the samples before it (with
      /// anti-aliasing), the depth.
      fn surfaces(device: &wgpu::Device, size: [u32; 2], samples: u32) -> (wgpu::TextureView, Option<wgpu::TextureView>, wgpu::TextureView) {
@@ -1607,7 +1616,7 @@ index ea3e8e6c9..578f95f01 100644
              device
                  .create_texture(&wgpu::TextureDescriptor {
                      label: Some(label),
-@@ -993,21 +993,28 @@ impl Target {
+@@ -1050,21 +1050,28 @@ impl Target {
                      sample_count: samples,
                      dimension: wgpu::TextureDimension::D2,
                      format,
@@ -1678,10 +1687,10 @@ index 7e0cd0e7a..53a2f568d 100644
              .1
          };
 diff --git a/crates/aurora-render/src/renderer.rs b/crates/aurora-render/src/renderer.rs
-index e05c38827..9ca68de5c 100644
+index a22284746..d05664380 100644
 --- a/crates/aurora-render/src/renderer.rs
 +++ b/crates/aurora-render/src/renderer.rs
-@@ -440,6 +440,137 @@ fn dither_step(format: wgpu::TextureFormat) -> f32 {
+@@ -442,6 +442,137 @@ fn dither_step(format: wgpu::TextureFormat) -> f32 {
      }
  }
  
@@ -1819,7 +1828,7 @@ index e05c38827..9ca68de5c 100644
  /// Where `PostU::auto_exposure` sits in the post uniforms.
  const POST_AUTO_EXPOSURE_OFFSET: u64 = std::mem::offset_of!(PostU, auto_exposure) as u64;
  
-@@ -492,6 +623,7 @@ impl Smaa {
+@@ -494,6 +625,7 @@ impl Smaa {
          queue: &wgpu::Queue,
          post_layouts: [&wgpu::BindGroupLayout; 2],
          surface_format: wgpu::TextureFormat,
@@ -1827,7 +1836,7 @@ index e05c38827..9ca68de5c 100644
      ) -> Smaa {
          let usage = wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST;
          let (area_t, area) = make_view(device, "smaa area", 160, 560, wgpu::TextureFormat::Rg8Unorm, 1, usage);
-@@ -587,16 +719,7 @@ impl Smaa {
+@@ -589,16 +721,7 @@ impl Smaa {
          );
          let weights = make_pipeline(device, &module, &pl, desc("smaa weights", "vs_smaa", "fs_smaa_weights", Self::LDR));
          let blend = make_pipeline(device, &module, &pl, desc("smaa blend", "vs_smaa", "fs_smaa_blend", surface_format));
@@ -1845,7 +1854,7 @@ index e05c38827..9ca68de5c 100644
          Smaa {
              layout,
              post_ldr,
-@@ -610,6 +733,50 @@ impl Smaa {
+@@ -612,6 +735,50 @@ impl Smaa {
          }
      }
  
@@ -1896,7 +1905,7 @@ index e05c38827..9ca68de5c 100644
      fn make_targets(
          &self,
          device: &wgpu::Device,
-@@ -814,6 +981,7 @@ fn rain_shelter_matrix(camera: Vec3, map_px: u32) -> Mat4 {
+@@ -816,6 +983,7 @@ fn rain_shelter_matrix(camera: Vec3, map_px: u32) -> Mat4 {
  struct Glow {
      /// [0] / [1] blur ping-pong (the result ends in [1]), [2] extraction.
      views: [wgpu::TextureView; 3],
@@ -1904,7 +1913,7 @@ index e05c38827..9ca68de5c 100644
      extract: wgpu::RenderPipeline,
      blur: wgpu::RenderPipeline,
      /// Blur sources: ([2], h), ([0], v), ([1], h); passes use 0, 1, 2, 1.
-@@ -827,7 +995,7 @@ impl Glow {
+@@ -829,7 +997,7 @@ impl Glow {
      /// RenderGlowStrength.
      const STRENGTH: f32 = 0.325;
  
@@ -1913,7 +1922,7 @@ index e05c38827..9ca68de5c 100644
          let usage = wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING;
          let fmt = wgpu::TextureFormat::Rgba8Unorm;
          let views = [0, 1, 2].map(|i| make_view(device, &format!("glow {i}"), Self::SIZE, Self::SIZE, fmt, 1, usage).1);
-@@ -881,6 +1049,23 @@ impl Glow {
+@@ -883,6 +1051,23 @@ impl Glow {
              })
          };
          let blur_bgs = [bg(&views[2], &h), bg(&views[0], &v), bg(&views[1], &h)];
@@ -1937,7 +1946,7 @@ index e05c38827..9ca68de5c 100644
          let desc = |label: &'static str, vs: &'static str, fs: &'static str| PipeDesc {
              label,
              vs,
-@@ -903,9 +1088,10 @@ impl Glow {
+@@ -905,9 +1090,10 @@ impl Glow {
              polygon_line: false,
              unclipped_depth: false,
          };
@@ -1949,7 +1958,7 @@ index e05c38827..9ca68de5c 100644
          });
          let post_pl = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
              label: Some("glow extract"),
-@@ -915,20 +1101,19 @@ impl Glow {
+@@ -917,20 +1103,19 @@ impl Glow {
          let extract = make_pipeline(device, &post_module, &post_pl, desc("glow extract", "vs_post", "fs_glow_extract"));
          let blur_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
              label: Some("glow blur"),
@@ -1977,17 +1986,17 @@ index e05c38827..9ca68de5c 100644
      }
  
      /// Extraction from the scene image (`post_bg`), then the blur passes.
-@@ -1877,6 +2062,9 @@ struct Pipelines {
-     /// Terrain casters with the terrain's alpha test (`fs_shadow_terrain`):
-     /// the other casters keep `fs_shadow` without the terrain's inputs.
+@@ -1943,6 +2128,9 @@ struct Pipelines {
      shadow_terrain: wgpu::RenderPipeline,
+     /// The same without the slope's bias: the sun's cascades.
+     shadow_terrain_exact: wgpu::RenderPipeline,
 +    /// Depth-only fullscreen triangle clearing one spot sub-tile to 1.0 when
 +    /// cached fallback CSM cascades are preserved via `LoadOp::Load`.
 +    shadow_tile_clear: wgpu::RenderPipeline,
      /// The rain's shelter map: `shadow` and `shadow_terrain` without the
      /// depth bias. It is a height map, not a shadow: the slope's bias set
      /// each slope's surface lower than it is, by twice its rise over a
-@@ -3191,6 +3379,9 @@ pub(crate) struct Backend {
+@@ -3257,6 +3445,9 @@ pub(crate) struct Backend {
      st_init: StInit,
      ssao: Ssao,
      gtao: crate::gtao::Gtao,
@@ -1997,7 +2006,7 @@ index e05c38827..9ca68de5c 100644
      water_effects: crate::water_effects::WaterGpu,
      /// The night sky's stars (stars.rs), made once.
      stars: wgpu::Buffer,
-@@ -3308,6 +3499,8 @@ pub(crate) struct Backend {
+@@ -3376,6 +3567,8 @@ pub(crate) struct Backend {
      /// when (kept in the atlas, which nothing else draws then; drawn again
      /// when it follows the camera, or after `SHELTER_REFRESH`).
      shelter_drawn: Option<(Mat4, Instant)>,
@@ -2006,7 +2015,7 @@ index e05c38827..9ca68de5c 100644
      /// Deep snow's base map as it was last drawn: the shelter map it read,
      /// its corner, and when (drawn again after `SHELTER_REFRESH`).
      snow_base_drawn: Option<(Option<(Mat4, Instant)>, [f32; 2], Instant)>,
-@@ -5797,8 +5990,9 @@ fn shafts_targets(
+@@ -5919,8 +6112,9 @@ fn shafts_targets(
      post: &crate::dof::PostInputs,
      size: (u32, u32),
      lost: bool,
@@ -2017,7 +2026,7 @@ index e05c38827..9ca68de5c 100644
      if s.has_targets(size) {
          return true;
      }
-@@ -6113,7 +6307,9 @@ impl Impostors {
+@@ -6238,7 +6432,9 @@ impl Impostors {
                  sample_count: 1,
                  dimension: wgpu::TextureDimension::D2,
                  format: DEPTH_FORMAT,
@@ -2028,7 +2037,7 @@ index e05c38827..9ca68de5c 100644
                  view_formats: &[],
              })
              .create_view(&Default::default());
-@@ -7509,6 +7705,7 @@ impl Backend {
+@@ -7652,6 +7848,7 @@ impl Backend {
          // (asking starts DLSS, which the main thread's stack may not hold)
          let rr =
              start.rr_guides() && crate::render_thread::on_render_stack(|| rr_wanted(&device, &lost, external, &start)).unwrap_or(false);
@@ -2036,15 +2045,15 @@ index e05c38827..9ca68de5c 100644
          let impostor_layout = Impostors::layout(&device);
          let make = |paths| {
              Self::make_pipelines(
-@@ -7525,6 +7722,7 @@ impl Backend {
+@@ -7668,6 +7865,7 @@ impl Backend {
                  gbuf_drawn(gbuf_pipelines, rr),
                  rr,
                  paths,
 +                shader_f16,
+                 pipeline_batch::Schedule::Immediate,
              )
-         };
-         let failed_before = pipelines_failed();
-@@ -7540,15 +7738,15 @@ impl Backend {
+             .expect("immediate pipelines cannot be cancelled")
+@@ -7685,15 +7883,15 @@ impl Backend {
              (pipelines, impostor_pipelines) = make(shader_paths);
          }
          let ssao = Self::make_ssao(&device);
@@ -2063,7 +2072,7 @@ index e05c38827..9ca68de5c 100644
          let refuse = crate::gpu_alloc::targets_refused();
          let ((targets, rr_refused), refused) = crate::gpu_alloc::scoped(&device, || {
              Self::make_targets(
-@@ -7753,6 +7951,7 @@ impl Backend {
+@@ -7899,6 +8097,7 @@ impl Backend {
              st_init,
              ssao,
              gtao,
@@ -2071,7 +2080,7 @@ index e05c38827..9ca68de5c 100644
              water_effects,
              stars,
              milky_way,
-@@ -7813,6 +8012,7 @@ impl Backend {
+@@ -7960,6 +8159,7 @@ impl Backend {
              shadow_count: 2,
              shelter_slot: 2,
              shelter_drawn: None,
@@ -2079,7 +2088,7 @@ index e05c38827..9ca68de5c 100644
              snow_base_drawn: None,
              shelter_centre: None,
              shadow_merge,
-@@ -8253,6 +8453,51 @@ impl Backend {
+@@ -8402,6 +8602,51 @@ impl Backend {
          }
      }
  
@@ -2131,18 +2140,18 @@ index e05c38827..9ca68de5c 100644
      #[allow(clippy::too_many_arguments)]
      fn make_pipelines(
          device: &wgpu::Device,
-@@ -8268,6 +8513,7 @@ impl Backend {
+@@ -8417,6 +8662,7 @@ impl Backend {
          gbuf: Option<wgpu::TextureFormat>,
          albedo: bool,
          paths: ShaderPaths,
 +        shader_f16: bool,
-     ) -> (Pipelines, ImpostorPipelines) {
-         let ssr = gbuf.is_some();
-         // (without the stochastic transparency's passes: its own module,
-@@ -9724,6 +9970,41 @@ impl Backend {
-             slope_scale: 0.0,
-             clamp: 0.0,
-         };
+         schedule: pipeline_batch::Schedule<'_>,
+     ) -> Option<(Pipelines, ImpostorPipelines)> {
+         if schedule.cancelled() {
+@@ -9894,6 +10140,41 @@ impl Backend {
+                 ..exact_desc("shadow terrain exact", Some("fs_shadow_terrain"))
+             },
+         );
 +        let shadow_tile_clear_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
 +            label: Some("shadow tile clear"),
 +            source: wgpu::ShaderSource::Wgsl(SHADOW_TILE_CLEAR_WGSL.into()),
@@ -2181,7 +2190,7 @@ index e05c38827..9ca68de5c 100644
          let shelter = batch.add(
              &module,
              &shadow_pl,
-@@ -9801,7 +10082,10 @@ impl Backend {
+@@ -9971,7 +10252,10 @@ impl Backend {
          );
          let post_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
              label: Some("post"),
@@ -2193,15 +2202,15 @@ index e05c38827..9ca68de5c 100644
          });
          let post_pl = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
              label: Some("post"),
-@@ -9949,6 +10233,7 @@ impl Backend {
-             shadow_depth: shadow_depth.resolve(&mut done),
+@@ -10121,6 +10405,7 @@ impl Backend {
              shadow_depth_sided: shadow_depth_sided.resolve(&mut done),
              shadow_terrain: shadow_terrain.resolve(&mut done),
+             shadow_terrain_exact: shadow_terrain_exact.resolve(&mut done),
 +            shadow_tile_clear: shadow_tile_clear.resolve(&mut done),
              shelter: shelter.resolve(&mut done),
              shelter_terrain: shelter_terrain.resolve(&mut done),
              canopy: canopy.resolve(&mut done),
-@@ -10066,6 +10351,10 @@ impl Backend {
+@@ -10238,6 +10523,10 @@ impl Backend {
      ) -> (Targets, bool) {
          let (w, h) = (width.max(1), height.max(1));
          let att = wgpu::TextureUsages::RENDER_ATTACHMENT;
@@ -2212,7 +2221,7 @@ index e05c38827..9ca68de5c 100644
          let sampled = wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING;
          // (AURORA_GPU_OOM_TARGETS)
          let hdr_usage = if refuse {
-@@ -10115,7 +10404,7 @@ impl Backend {
+@@ -10287,7 +10576,7 @@ impl Backend {
          // (of the format the pipelines in use were compiled for)
          let gbuffer = |format: wgpu::TextureFormat| {
              (
@@ -2221,7 +2230,7 @@ index e05c38827..9ca68de5c 100644
                  Some(make_view(device, "gbuffer", w, h, format, 1, sampled).1),
              )
          };
-@@ -10146,7 +10435,7 @@ impl Backend {
+@@ -10318,7 +10607,7 @@ impl Backend {
                      };
                  (
                      gbuf.is_none().then(|| gbuffer(GBUF_STANDARD)),
@@ -2230,7 +2239,7 @@ index e05c38827..9ca68de5c 100644
                      Some(make_view(device, "albedo", w, h, ALBEDO_FORMAT, 1, sampled).1),
                      Some(RrInputs {
                          depth: make_view(device, "dlss rr depth", w, h, DEPTH_FORMAT, 1, copied),
-@@ -10199,7 +10488,16 @@ impl Backend {
+@@ -10371,7 +10660,16 @@ impl Backend {
                  let rh = ((h as f32 * scale.min(1.0)) as u32).max(16);
                  ReflTarget {
                      color: make_view(device, label, rw, rh, HDR_FORMAT, 1, sampled).1,
@@ -2248,23 +2257,23 @@ index e05c38827..9ca68de5c 100644
                      width: rw,
                      height: rh,
                  }
-@@ -11184,6 +11482,7 @@ impl Backend {
+@@ -11372,6 +11670,7 @@ impl Backend {
              gbuf,
              false,
              paths,
 +            self.shader_f16,
-         );
-         self.rr_compiled = false;
-         // (makes the targets again, `rebuild_targets`)
-@@ -11759,6 +12058,7 @@ impl Backend {
+             pipeline_batch::Schedule::Immediate,
+         )
+         .expect("immediate pipelines cannot be cancelled");
+@@ -11935,6 +12234,7 @@ impl Backend {
                      gbuf_drawn(gbuf, albedo),
                      albedo,
                      paths,
 +                    self.shader_f16,
-                 );
-                 self.shader_paths = paths;
-                 self.rr_compiled = albedo;
-@@ -11801,6 +12101,7 @@ impl Backend {
+                     pipeline_batch::Schedule::Immediate,
+                 )
+                 .expect("immediate pipelines cannot be cancelled");
+@@ -11995,6 +12295,7 @@ impl Backend {
              self.impostors.layout.clone(),
          ];
          let format = self.config.format;
@@ -2272,15 +2281,15 @@ index e05c38827..9ca68de5c 100644
          // this renderer's cache, kept by the worker: one that outlives it (a
          // lost device, `Backend::drop`) never takes the next renderer's (#5387)
          let cache = crate::pipeline_cache::capture(&device);
-@@ -11822,6 +12123,7 @@ impl Backend {
+@@ -12020,6 +12321,7 @@ impl Backend {
                  gbuf_drawn(gbuf, albedo),
                  albedo,
                  paths,
 +                shader_f16,
-             );
-             // (refused when other settings came meanwhile: the set is dropped)
-             let _ = tx.send((scene, impostors, pipelines_failed() != failed_before));
-@@ -11965,6 +12267,7 @@ impl Backend {
+                 schedule,
+             ) else {
+                 return;
+@@ -12167,6 +12469,7 @@ impl Backend {
              self.impostors.layout.clone(),
          ];
          let format = self.config.format;
@@ -2288,15 +2297,15 @@ index e05c38827..9ca68de5c 100644
          let (samples, gbuf, albedo, paths) = (self.msaa_samples, self.gbuf_pipelines, self.rr_compiled, self.shader_paths);
          // (this renderer's own, `start_pipeline_build`)
          let cache = crate::pipeline_cache::capture(&device);
-@@ -12019,6 +12322,7 @@ impl Backend {
+@@ -12221,6 +12524,7 @@ impl Backend {
                              drawn,
                              albedo,
                              paths,
 +                            shader_f16,
-                         );
-                         Reloaded {
-                             scene,
-@@ -12175,6 +12479,7 @@ impl Backend {
+                             pipeline_batch::Schedule::Immediate,
+                         )
+                         .expect("immediate pipelines cannot be cancelled");
+@@ -12379,6 +12683,7 @@ impl Backend {
              self.shadow_count = count;
              self.shelter_slot = shelter;
              self.shelter_drawn = None;
@@ -2304,7 +2313,7 @@ index e05c38827..9ca68de5c 100644
              let (width, height) = crate::projector_shadows::atlas_size(res, maps);
              log::info!(
                  "projector shadow budget: requested {}, effective {count}, shelter map {shelter}, map {} px, atlas {width}x{height} ({} MiB)",
-@@ -12194,6 +12499,36 @@ impl Backend {
+@@ -12398,6 +12703,36 @@ impl Backend {
          // sizes and the targets do not change with it)
          let model_changed = (s.dlss_model, s.dlss_rr_model) != (self.settings.dlss_model, self.settings.dlss_rr_model);
          let rr_model_changed = s.dlss_rr_model != self.settings.dlss_rr_model;
@@ -2341,7 +2350,7 @@ index e05c38827..9ca68de5c 100644
          self.settings = s;
          self.previews.set_anti_aliasing(self.settings.aa);
          self.follow_ray_tracing();
-@@ -12374,12 +12709,17 @@ impl Backend {
+@@ -12578,12 +12913,17 @@ impl Backend {
          if self.rt_build.is_some() || self.rt_failed {
              return;
          }
@@ -2361,7 +2370,7 @@ index e05c38827..9ca68de5c 100644
                  Some(parts) => Box::new(move || RtMade::Parts(Box::new(parts()))),
                  None => return,
              },
-@@ -12420,14 +12760,16 @@ impl Backend {
+@@ -12624,14 +12964,16 @@ impl Backend {
      /// What was made for ray tracing, in `spent` ms, takes its place.
      fn take_ray_tracing(&mut self, made: RtMade, spent: u128) {
          match made {
@@ -2379,7 +2388,7 @@ index e05c38827..9ca68de5c 100644
                  }
              }
          }
-@@ -14627,6 +14969,7 @@ impl Backend {
+@@ -14857,6 +15199,7 @@ impl Backend {
              // settings make the full atlas again before the remake)
              self.shadow_view = Self::make_shadow_atlas(&device, 512, 0);
              self.shadow_dims = crate::projector_shadows::atlas_size(512, 0);
@@ -2387,7 +2396,7 @@ index e05c38827..9ca68de5c 100644
              self.shadow_merge.atlas_changed(&device, &self.shadow_view, 512, SHADOW_FORMAT);
              let _ = self.make_targets_now(false, Some((1, 1)));
          });
-@@ -15573,7 +15916,6 @@ impl Backend {
+@@ -15832,7 +16175,6 @@ impl Backend {
          let textures = f.tex_anim_at.map_or(effects, |at| self.anim_clock.now(at));
          self.anim_now = [effects[0], effects[1], textures[0], textures[1]];
          self.shadow_path = crate::shadow_cull::current_path();
@@ -2395,7 +2404,7 @@ index e05c38827..9ca68de5c 100644
          let unjittered_vp = f.proj * f.view;
          let jittered;
          // where the scene's depth has a pixel of the image, in pixels (y down)
-@@ -15817,6 +16159,74 @@ impl Backend {
+@@ -16076,6 +16418,74 @@ impl Backend {
          } else {
              self.snow_trail.plan = TrailPlan::default();
          }
@@ -2470,7 +2479,7 @@ index e05c38827..9ca68de5c 100644
          let mut main = self.frame_uniforms(fu, fu.view, Some(fu.camera_pos), &cascades, &splits);
          main.cam_up[3] = camera_water_level;
          // the optional shader paths the passes below take (`paths_used`);
-@@ -15977,8 +16387,6 @@ impl Backend {
+@@ -16245,8 +16655,6 @@ impl Backend {
          // the view shown instead of the image (debug_view in common.wgsl):
          // the cascade each pixel reads and its shadow (AURORA_DEBUG_SHADOWS
          // too), or the ambient occlusion
@@ -2479,7 +2488,7 @@ index e05c38827..9ca68de5c 100644
          main.light_sets.mode[2] = match (cascades_asked || f.debug.shadows, f.debug.ambient_occlusion) {
              (true, _) => 1,
              (false, true) => 2,
-@@ -16021,9 +16429,16 @@ impl Backend {
+@@ -16288,9 +16696,16 @@ impl Backend {
          self.blend_ao_depth = blend_ao == BlendAo::New;
          // The RT mask replaces the contact mask. A solid texel of a blended
          // face can receive it even when screen-space contact shadows are off.
@@ -2496,7 +2505,7 @@ index e05c38827..9ca68de5c 100644
              main.light_sets.mode[3] |= 0x400;
          }
          // AURORA_LEGACY_GLARE=0: the blended legacy faces without the glare
-@@ -16169,6 +16584,17 @@ impl Backend {
+@@ -16436,6 +16851,17 @@ impl Backend {
          if rt_gi_now {
              main.light_sets.mode[3] |= 0x200;
          }
@@ -2514,7 +2523,7 @@ index e05c38827..9ca68de5c 100644
          // (common.wgsl LOCAL_TRACED, TRACED_LIGHTS_SHIFT, PROJECTORS_TRACED)
          if rt_lights_now {
              let tuning = self.settings.rt_tuning;
-@@ -16188,7 +16614,6 @@ impl Backend {
+@@ -16455,7 +16881,6 @@ impl Backend {
          // cut-out photo (no sky), nor with the sky hidden. A photo, a tile of one or any other still
          // is traced once in full (clouds.rs `StillSpec`), with no history.
          // Until the noise is made the sky shader keeps the Legacy layer.
@@ -2522,7 +2531,7 @@ index e05c38827..9ca68de5c 100644
          let still = rt_still.then(|| {
              let photo = self.gtao.photo.unwrap_or((self.config.width, self.config.height));
              crate::clouds::StillSpec {
-@@ -16274,6 +16699,7 @@ impl Backend {
+@@ -16541,6 +16966,7 @@ impl Backend {
              tex_lod_x: main.tex_lod[0],
              mirror_normal: [main.mirror_plane[0], main.mirror_plane[1], main.mirror_plane[2]],
              probes_enabled: 0,
@@ -2530,7 +2539,7 @@ index e05c38827..9ca68de5c 100644
          };
          let fu_sun_color = main.sun_color;
          let fu_sky = [main.sky_zenith, main.sky_horizon, main.ground_color];
-@@ -16594,8 +17020,12 @@ impl Backend {
+@@ -16861,8 +17287,12 @@ impl Backend {
          let shelter_map = self.rain_shelter_map(f);
          let spot_vp: [Option<Mat4>; SPOT_SHADOWS] =
              spot_shadow_views(f, self.shadow_count as usize, shelter_map, self.traced_projectors()).map(|v| v.map(|(_, m)| m));
@@ -2543,7 +2552,7 @@ index e05c38827..9ca68de5c 100644
              let u = ShadowU {
                  vp: m.to_cols_array_2d(),
                  anim_clock: self.anim_now,
-@@ -16723,16 +17153,30 @@ impl Backend {
+@@ -16994,16 +17424,30 @@ impl Backend {
          // what the traced reflections read after the scene copy
          let rt_clip_from_world = fu.proj * fu.view;
          let fu_camera = fu.camera_pos;
@@ -2575,7 +2584,7 @@ index e05c38827..9ca68de5c 100644
              );
              rt.write_texture_clock(&self.queue, [self.anim_now[2], self.anim_now[3]]);
          }
-@@ -16797,7 +17241,7 @@ impl Backend {
+@@ -17068,7 +17512,7 @@ impl Backend {
          let shadow_path = self.shadow_path;
          let gpu = lists.gpu.filter(|_| self.gpu_cull);
          let mut receivers = None;
@@ -2584,16 +2593,16 @@ index e05c38827..9ca68de5c 100644
              let (near, far) = crate::shadow_cull::cascade_reach(splits, shadow_path & crate::shadow_cull::path::PIXEL_SPLITS != 0);
              // the receivers of the whole photo, which every tile's cascades
              // cover: the view's volume is centred on its axis, a tile's
-@@ -16841,7 +17285,7 @@ impl Backend {
+@@ -17112,7 +17556,7 @@ impl Backend {
          // cascade, which takes their depth from that finer map
          // (shadow_merge.rs): both pairs of cascades, or none.
          let merges: [Option<crate::shadow_cull::Merge>; crate::shadow_merge::STEPS] =
 -            if f.shadows && shadow_depth_only && shadow_path & crate::shadow_cull::path::MERGE != 0 {
 +            if draw_sun_cascades && shadow_depth_only && shadow_path & crate::shadow_cull::path::MERGE != 0 {
-                 std::array::from_fn(|i| crate::shadow_cull::merge_of(&cascades, i + 1, self.shadow_size, self.shadow_merge.scratch_size()))
-             } else {
-                 [None; crate::shadow_merge::STEPS]
-@@ -16859,7 +17303,7 @@ impl Backend {
+                 let slope_bias = if shadow_texels { crate::shadow_cull::SLOPE_BIAS } else { 0.0 };
+                 std::array::from_fn(|i| {
+                     crate::shadow_cull::merge_of(&cascades, i + 1, self.shadow_size, self.shadow_merge.scratch_size(), slope_bias)
+@@ -17133,7 +17577,7 @@ impl Backend {
          let mut shadow_lists: [Vec<DrawCmd>; CASCADES] = Default::default();
          let mut shadow_alpha_lists: [Vec<DrawCmd>; CASCADES] = Default::default();
          let mut shadow_terrain_lists: [Vec<DrawCmd>; CASCADES] = Default::default();
@@ -2602,7 +2611,7 @@ index e05c38827..9ca68de5c 100644
              for (ci, m) in cascades.iter().enumerate() {
                  let casters = lists.shadow_casters.iter().map(|c| (false, c));
                  for (terrain, c) in casters.chain(lists.terrain_shadow_casters.iter().map(|c| (true, c))) {
-@@ -16987,7 +17431,7 @@ impl Backend {
+@@ -17261,7 +17705,7 @@ impl Backend {
              let probe = capture.filter(|c| !c.sky_only);
              let mut flags = 0;
              for (on, bit) in [
@@ -2611,7 +2620,7 @@ index e05c38827..9ca68de5c 100644
                  (g.reflections || do_water_air, frame_flags::REFLECTIONS),
                  (do_water_refl, frame_flags::WATER),
                  (do_water_air, frame_flags::WATER_AIR),
-@@ -17551,11 +17995,10 @@ impl Backend {
+@@ -17825,11 +18269,10 @@ impl Backend {
          };
          // ---- shadows
          mark(&mut encoder, MARK_SHADOW_BEGIN);
@@ -2624,7 +2633,7 @@ index e05c38827..9ca68de5c 100644
          let shelter_only = !f.shadows && shelter;
          // shadows off: the shelter map alone, kept while it still holds this
          // square (snapped to the metre) and what stands in it, not every
-@@ -17575,7 +18018,9 @@ impl Backend {
+@@ -17849,7 +18292,9 @@ impl Backend {
          let shelter_drawn_now = shelter && (f.shadows || shelter_only);
          // MARK_SHELTER_BEGIN / END written (once, in the Spots step)
          let mut shelter_marked = false;
@@ -2635,7 +2644,7 @@ index e05c38827..9ca68de5c 100644
              // What the atlas passes draw, in order: each cascade in its
              // tile, then the projectors' maps. One pass, unless the
              // cascades are merged: the pass then ends after the opaque
-@@ -17599,15 +18044,16 @@ impl Backend {
+@@ -17873,15 +18318,16 @@ impl Backend {
              ];
              let size = self.shadow_size;
              let half = size / 2;
@@ -2654,7 +2663,7 @@ index e05c38827..9ca68de5c 100644
              for (i, steps) in passes.iter().enumerate() {
                  let ts = if i == 0 && take_first() { ts_begin(&self.timer) } else { None };
                  let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-@@ -17616,7 +18062,11 @@ impl Backend {
+@@ -17890,7 +18336,11 @@ impl Backend {
                      depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
                          view: &self.shadow_view,
                          depth_ops: Some(wgpu::Operations {
@@ -2667,7 +2676,7 @@ index e05c38827..9ca68de5c 100644
                              store: wgpu::StoreOp::Store,
                          }),
                          stencil_ops: None,
-@@ -17670,6 +18120,24 @@ impl Backend {
+@@ -17954,6 +18404,24 @@ impl Backend {
                              }
                          }
                          Spots => {
@@ -2692,7 +2701,7 @@ index e05c38827..9ca68de5c 100644
                              // projector shadow maps: the halves of the top
                              // row of the atlas's fourth tile, every caster
                              // with the alpha test
-@@ -18293,7 +18761,12 @@ impl Backend {
+@@ -18577,7 +19045,12 @@ impl Backend {
          // (with those under the water, drawn before it: unclipped here, a
          // face in both lists writes the same depth twice)
          let n_blend = rg.blend.1 + rg.blend_under.1;
@@ -2706,7 +2715,7 @@ index e05c38827..9ca68de5c 100644
          // Ray Reconstruction's motion, the prepass's, before the passes
          // below draw the blended faces into it (`RrInputs`), with no
          // motion of their own where the impostor cards are nearer (they
-@@ -18370,83 +18843,115 @@ impl Backend {
+@@ -18654,83 +19127,115 @@ impl Backend {
                  tex.as_image_copy(),
                  self.targets.depth_ss_tex.size(),
              );
@@ -2896,7 +2905,7 @@ index e05c38827..9ca68de5c 100644
              }
          }
          // ---- SSAO
-@@ -18592,7 +19097,7 @@ impl Backend {
+@@ -18876,7 +19381,7 @@ impl Backend {
              .rt
              .as_ref()
              .map(|t| &t.layer)
@@ -2905,7 +2914,7 @@ index e05c38827..9ca68de5c 100644
          if let Some(g) = layer {
              let mut draw_layer = |label, color, depth, pipes, range, under| {
                  let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-@@ -18638,7 +19143,7 @@ impl Backend {
+@@ -18922,7 +19427,7 @@ impl Backend {
              // (the rigged ones come first)
              let rigged = (lists.blend_depth as u32).min(rg.blend.1);
              if let Some(pipes) = &self.pipelines.pre_far_layer
@@ -2914,7 +2923,7 @@ index e05c38827..9ca68de5c 100644
                  && rigged + rg.blend_under.1 > 0
                  && !crate::rt_shadows::ab_strands_off()
              {
-@@ -18657,7 +19162,26 @@ impl Backend {
+@@ -18941,7 +19446,26 @@ impl Backend {
                  (true, Some(c)) => &c.result,
                  _ => &self.dummies.black,
              };
@@ -2942,7 +2951,7 @@ index e05c38827..9ca68de5c 100644
              // A photo (a tile of one, a 360° face, an offline film's frame)
              // has no frame before it: its passes run their rounds over its
              // view (rt_shadows.rs `STILL_ROUNDS`). The small frame that
-@@ -18670,13 +19194,6 @@ impl Backend {
+@@ -18954,13 +19478,6 @@ impl Backend {
              if !rt_still && !rt_gi_now {
                  rt.release_screen();
              }
@@ -2956,7 +2965,7 @@ index e05c38827..9ca68de5c 100644
              // (the sun's soft shadow too, whether the lights are traced or not)
              let light = crate::rt_shadows::TraceLight {
                  light_sets: traced_light_sets,
-@@ -18703,7 +19220,18 @@ impl Backend {
+@@ -18987,7 +19504,18 @@ impl Backend {
                      crate::rt_shadows::Round::Live
                  };
                  if n > 0 {
@@ -2976,7 +2985,7 @@ index e05c38827..9ca68de5c 100644
                  }
                  rt.encode_lights(
                      &self.device,
-@@ -18713,7 +19241,7 @@ impl Backend {
+@@ -18997,7 +19525,7 @@ impl Backend {
                      &light,
                      &f.lights,
                      rt_mask_depth,
@@ -2985,7 +2994,7 @@ index e05c38827..9ca68de5c 100644
                      if self.targets.ao.is_some() && !self.targets.gtao_shown {
                          self.settings.ssao
                      } else {
-@@ -20878,12 +21406,32 @@ impl Backend {
+@@ -21169,12 +21697,32 @@ impl Backend {
          // frame's the last one's, set at the frame's start)
          self.dlss_drew = None;
          stats.dlss_drawing = None;
@@ -3019,7 +3028,7 @@ index e05c38827..9ca68de5c 100644
                      dlss.encode(
                          &self.queue,
                          &mut encoder,
-@@ -20922,7 +21470,9 @@ impl Backend {
+@@ -21213,7 +21761,9 @@ impl Backend {
                  // MetalFX where DLSS is not (never on the same device)
                  let metalfx_drawn = match (&drawn, taa.metalfx.as_mut()) {
                      (None, Some((metalfx, _))) => {
@@ -3030,7 +3039,7 @@ index e05c38827..9ca68de5c 100644
                          if metalfx.reads_reactive() {
                              fsr.encode_reactive(&self.queue, &mut encoder, fsr_before_blend);
                          }
-@@ -20951,7 +21501,9 @@ impl Backend {
+@@ -21242,7 +21792,9 @@ impl Backend {
                      metalfx_cmds = Some((inputs, commands));
                      // the scene's alpha over MetalFX's, after its commands
                      if let Some((metalfx, _)) = &taa.metalfx {
@@ -3041,7 +3050,7 @@ index e05c38827..9ca68de5c 100644
                          self.dlss_drew = Some(crate::DlssDrawing::MetalFx);
                          stats.dlss_drawing = self.dlss_drew;
                      }
-@@ -20964,7 +21516,9 @@ impl Backend {
+@@ -21255,7 +21807,9 @@ impl Backend {
                      dlss_cmds = Some((inputs, commands));
                      // the scene's alpha over DLSS's, after its commands
                      if let Some((dlss, _)) = &taa.dlss {
@@ -3052,7 +3061,7 @@ index e05c38827..9ca68de5c 100644
                          self.dlss_drew = Some(if dlss.rr_on() {
                              crate::DlssDrawing::Rr
                          } else if dlss.dlaa() {
-@@ -21057,7 +21611,9 @@ impl Backend {
+@@ -21348,7 +21902,9 @@ impl Backend {
                          post_src = fsr.output();
                      }
                  }
@@ -3063,7 +3072,7 @@ index e05c38827..9ca68de5c 100644
                      post_depth = depth;
                  }
              } else if let Some(w) = taa_written {
-@@ -21208,7 +21764,14 @@ impl Backend {
+@@ -21499,7 +22055,14 @@ impl Backend {
          }
          self.glow_drawn = glow_on;
          if glow_on {
@@ -3079,7 +3088,7 @@ index e05c38827..9ca68de5c 100644
          }
          mark(&mut encoder, MARK_BLOOM_BEGIN);
          // ---- the sun's and the moon's shafts (sun_shafts.rs), into the
-@@ -21228,7 +21791,15 @@ impl Backend {
+@@ -21519,7 +22082,15 @@ impl Backend {
                  buffer: &self.post_buffer,
                  glow: &self.glow.views[1],
              };
@@ -3096,7 +3105,7 @@ index e05c38827..9ca68de5c 100644
              let forward = crate::light_tiles::view_forward(f.view);
              if ready
                  && let Some(sun) = crate::sun_shafts::sun_on_image(unjittered_vp, forward, f.sun_dir, f.sun_visible)
-@@ -25403,4 +25974,175 @@ mod tests {
+@@ -25901,4 +26472,175 @@ mod tests {
          assert!(frame_is_slow(SLOW_FRAME_MS + 0.1));
          assert!(frame_is_slow(39.5 + 20.0), "the crash report's frame time plus margin");
      }
@@ -3273,7 +3282,7 @@ index e05c38827..9ca68de5c 100644
 +    }
  }
 diff --git a/crates/aurora-render/src/rt_shadows.rs b/crates/aurora-render/src/rt_shadows.rs
-index 6f1bf3d55..d409f8ff0 100644
+index 8e35cbe6d..822238408 100644
 --- a/crates/aurora-render/src/rt_shadows.rs
 +++ b/crates/aurora-render/src/rt_shadows.rs
 @@ -473,6 +473,31 @@ const REBUILD_TRIANGLES: u64 = 1 << 19;
@@ -3530,7 +3539,7 @@ index 6f1bf3d55..d409f8ff0 100644
      /// What the glass leaves of the traced sun's red, green and blue, 1
      /// where it meets none (rt_shadows.wgsl `out_glass`): the frame's
      /// binding 31 (common.wgsl `sun_glass`).
-@@ -3576,11 +3715,16 @@ struct Lights {
+@@ -3632,11 +3771,16 @@ struct Lights {
      filter_layout: wgpu::BindGroupLayout,
      trace: wgpu::ComputePipeline,
      reuse: wgpu::ComputePipeline,
@@ -3547,7 +3556,7 @@ index 6f1bf3d55..d409f8ff0 100644
      /// Which of the two traces them, and this frame's choice.
      sun_pass: SunMorePass,
      own_pass: bool,
-@@ -3735,6 +3879,9 @@ struct DenoiseU {
+@@ -3791,6 +3935,9 @@ struct DenoiseU {
  /// The denoiser of a traced pass's history (shaders/rt_denoise.wgsl):
  /// SVGF's variance, then its à-trous wavelet.
  struct Denoise {
@@ -3557,7 +3566,7 @@ index 6f1bf3d55..d409f8ff0 100644
      layout: wgpu::BindGroupLayout,
      /// None for the shares (`Denoise::shares`), which need none: their
      /// pass marks the tiles itself.
-@@ -4340,6 +4487,25 @@ pub(crate) struct RtShadows {
+@@ -4398,6 +4545,25 @@ pub(crate) struct RtShadows {
      /// A buffer past the device's binding size was logged.
      warned: bool,
      pipeline: wgpu::ComputePipeline,
@@ -3583,7 +3592,7 @@ index 6f1bf3d55..d409f8ff0 100644
      buffer: wgpu::Buffer,
      bottoms: HashMap<Key, Bottom>,
      /// The making of the levels, which a full video memory refuses
-@@ -4792,7 +4958,13 @@ impl RtShadows {
+@@ -4850,7 +5016,13 @@ impl RtShadows {
      /// `options` ([`traced`], with the sun's shadows). Its pipelines are
      /// the driver's to compile, seconds the first time on a PC: the
      /// renderer makes it on a worker thread.
@@ -3598,7 +3607,7 @@ index 6f1bf3d55..d409f8ff0 100644
          static MADE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
          let made = MADE.fetch_add(1, std::sync::atomic::Ordering::Relaxed).wrapping_add(1).max(1);
          // (a renderer made again, after a device lost, measures its card
-@@ -4874,6 +5046,20 @@ impl RtShadows {
+@@ -4932,6 +5104,20 @@ impl RtShadows {
                      count: None,
                  },
                  storage_entry(7, false),
@@ -3619,7 +3628,7 @@ index 6f1bf3d55..d409f8ff0 100644
              ],
          });
          let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-@@ -4889,6 +5075,145 @@ impl RtShadows {
+@@ -4947,6 +5133,145 @@ impl RtShadows {
              compilation_options: Default::default(),
              cache: None,
          });
@@ -3765,7 +3774,7 @@ index 6f1bf3d55..d409f8ff0 100644
          let buffer = device.create_buffer(&wgpu::BufferDescriptor {
              label: Some("rt shadows"),
              size: std::mem::size_of::<ParamsU>() as u64,
-@@ -4899,6 +5224,21 @@ impl RtShadows {
+@@ -4957,6 +5282,21 @@ impl RtShadows {
          Self {
              layout,
              pipeline,
@@ -3787,7 +3796,7 @@ index 6f1bf3d55..d409f8ff0 100644
              buffer,
              bottoms: HashMap::new(),
              making: crate::rt_levels::Making::new(),
-@@ -4950,9 +5290,9 @@ impl RtShadows {
+@@ -5008,9 +5348,9 @@ impl RtShadows {
              timer: Timer::pacing(device, queue, 4),
              paced: Paced::new(std::time::Instant::now()),
              poser: Poser::new(device, &scene_layout),
@@ -3800,7 +3809,7 @@ index 6f1bf3d55..d409f8ff0 100644
              noise: crate::rt_noise::asked().then(|| crate::rt_noise::NoiseMeter::new(device)),
              posed_live: false,
              scene_layout,
-@@ -5526,13 +5866,14 @@ impl Targets {
+@@ -5584,13 +5924,14 @@ impl Targets {
              return None;
          }
          let size = (width.max(1), height.max(1));
@@ -3818,7 +3827,7 @@ index 6f1bf3d55..d409f8ff0 100644
                          depth_or_array_layers: 1,
                      },
                      mip_level_count: 1,
-@@ -5544,8 +5885,41 @@ impl Targets {
+@@ -5602,8 +5943,41 @@ impl Targets {
                  })
                  .create_view(&wgpu::TextureViewDescriptor::default())
          };
@@ -3862,7 +3871,7 @@ index 6f1bf3d55..d409f8ff0 100644
          let reflect = options.reflections.then(|| {
              let half = (size.0.div_ceil(2), size.1.div_ceil(2));
              let view = |label: &'static str, (width, height): (u32, u32), format: wgpu::TextureFormat| {
-@@ -5611,7 +5985,7 @@ impl Targets {
+@@ -5669,7 +6043,7 @@ impl Targets {
                  2 * half.1,
                  wgpu::TextureFormat::Depth32Float,
                  1,
@@ -3871,7 +3880,7 @@ index 6f1bf3d55..d409f8ff0 100644
              )
              .1,
              direct: crate::renderer::make_view(
-@@ -5724,8 +6098,13 @@ impl Targets {
+@@ -5782,8 +6156,13 @@ impl Targets {
          static MADE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
          Some(Targets {
              size,
@@ -3885,7 +3894,7 @@ index 6f1bf3d55..d409f8ff0 100644
              glass,
              reflect,
              layer,
-@@ -5848,53 +6227,152 @@ struct HeldScreen {
+@@ -5911,53 +6290,152 @@ struct HeldScreen {
      size: (u32, u32),
  }
  
@@ -4054,7 +4063,7 @@ index 6f1bf3d55..d409f8ff0 100644
      pub(crate) fn retrace(
          &mut self,
          device: &wgpu::Device,
-@@ -5903,6 +6381,8 @@ impl RtShadows {
+@@ -5966,6 +6444,8 @@ impl RtShadows {
          t: &Targets,
          depth: &wgpu::TextureView,
          contact: &wgpu::TextureView,
@@ -4063,7 +4072,7 @@ index 6f1bf3d55..d409f8ff0 100644
          scene: &crate::packet::SceneGpu,
          round: Round,
      ) {
-@@ -5910,14 +6390,15 @@ impl RtShadows {
+@@ -5973,14 +6453,15 @@ impl RtShadows {
              self.sun.soft[1] = (l.frame % (1 << 20)) as f32;
          }
          put(device, queue, encoder, &self.buffer, bytemuck::bytes_of(&self.sun), round);
@@ -4081,7 +4090,7 @@ index 6f1bf3d55..d409f8ff0 100644
      #[allow(clippy::too_many_arguments)]
      pub(crate) fn encode(
          &mut self,
-@@ -5927,6 +6408,8 @@ impl RtShadows {
+@@ -5990,6 +6471,8 @@ impl RtShadows {
          t: &Targets,
          depth: &wgpu::TextureView,
          contact: &wgpu::TextureView,
@@ -4090,7 +4099,7 @@ index 6f1bf3d55..d409f8ff0 100644
          scene: &crate::packet::SceneGpu,
          faces: &Faces,
      ) {
-@@ -5969,13 +6452,18 @@ impl RtShadows {
+@@ -6033,13 +6516,18 @@ impl RtShadows {
                  let paced = std::mem::replace(&mut self.paced, Paced::new(started));
                  let frame_ms = paced.ms / f64::from(paced.frames.max(1));
                  let budget = POSE_BUDGET.load(std::sync::atomic::Ordering::Relaxed);
@@ -4110,7 +4119,7 @@ index 6f1bf3d55..d409f8ff0 100644
                      self.poser.ceiling,
                  );
                  POSE_BUDGET.store(next, std::sync::atomic::Ordering::Relaxed);
-@@ -6444,11 +6932,12 @@ impl RtShadows {
+@@ -6508,11 +6996,12 @@ impl RtShadows {
          drop(movers);
          part(3);
          self.posed_live = skeletons > 0 || moving > 0;
@@ -4124,7 +4133,7 @@ index 6f1bf3d55..d409f8ff0 100644
          );
          self.stats = RtStats {
              instances: self.scene_instances + self.merged_faces + moving,
-@@ -6466,7 +6955,7 @@ impl RtShadows {
+@@ -6530,7 +7019,7 @@ impl RtShadows {
              skeletons,
              skeletons_built,
          };
@@ -4133,7 +4142,7 @@ index 6f1bf3d55..d409f8ff0 100644
          part(4);
          let us = started.elapsed().as_micros() as u64;
          self.cpu.frames += 1;
-@@ -6505,6 +6994,7 @@ impl RtShadows {
+@@ -6569,6 +7058,7 @@ impl RtShadows {
      }
  
      /// The trace of the mask through the top level as it stands.
@@ -4141,7 +4150,7 @@ index 6f1bf3d55..d409f8ff0 100644
      fn trace(
          &mut self,
          device: &wgpu::Device,
-@@ -6512,10 +7002,17 @@ impl RtShadows {
+@@ -6576,10 +7066,17 @@ impl RtShadows {
          t: &Targets,
          depth: &wgpu::TextureView,
          contact: &wgpu::TextureView,
@@ -4159,7 +4168,7 @@ index 6f1bf3d55..d409f8ff0 100644
          let scene_group = self.scene_group(device, scene);
          let Some(tlas) = self.tlas.as_ref() else {
              return;
-@@ -6542,8 +7039,17 @@ impl RtShadows {
+@@ -6606,8 +7103,17 @@ impl RtShadows {
                  },
                  wgpu::BindGroupEntry {
                      binding: 4,
@@ -4179,7 +4188,7 @@ index 6f1bf3d55..d409f8ff0 100644
                  },
                  wgpu::BindGroupEntry {
                      binding: 5,
-@@ -6552,19 +7058,188 @@ impl RtShadows {
+@@ -6616,19 +7122,188 @@ impl RtShadows {
                  },
                  wgpu::BindGroupEntry {
                      binding: 6,
@@ -4372,7 +4381,7 @@ index 6f1bf3d55..d409f8ff0 100644
              let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
                  label: Some("rt shadows"),
                  timestamp_writes: self
-@@ -6577,7 +7252,11 @@ impl RtShadows {
+@@ -6641,7 +7316,11 @@ impl RtShadows {
                          end_of_pass_write_index: Some(3),
                      }),
              });
@@ -4385,7 +4394,7 @@ index 6f1bf3d55..d409f8ff0 100644
              pass.set_bind_group(0, &group, &[]);
              pass.set_bind_group(1, &scene_group, &[]);
              pass.set_bind_group(2, &scene.textures, &[]);
-@@ -6612,7 +7291,13 @@ pub(crate) fn tlas_entry(binding: u32) -> wgpu::BindGroupLayoutEntry {
+@@ -6676,7 +7355,13 @@ pub(crate) fn tlas_entry(binding: u32) -> wgpu::BindGroupLayoutEntry {
  }
  
  impl Reflect {
@@ -4400,7 +4409,7 @@ index 6f1bf3d55..d409f8ff0 100644
          let module = device.create_compute_module(wgpu::ShaderModuleDescriptor {
              label: Some("rt reflections"),
              source: wgpu::ShaderSource::Wgsl(reflect_source().into()),
-@@ -6744,7 +7429,7 @@ impl Reflect {
+@@ -6808,7 +7493,7 @@ impl Reflect {
              buffer,
              denoise: Denoise {
                  kept_under_rr: Some(&KEEP_REFLECTIONS),
@@ -4409,7 +4418,7 @@ index 6f1bf3d55..d409f8ff0 100644
              },
              timer: Timer::new(device, queue, 5),
              last: 0,
-@@ -7207,11 +7892,29 @@ fn sun_more_named(value: Option<&str>) -> Option<u32> {
+@@ -7271,11 +7956,29 @@ fn sun_more_named(value: Option<&str>) -> Option<u32> {
      value?.trim().parse::<u32>().ok().map(|more| more.min(SUN_MORE_MOST))
  }
  
@@ -4440,7 +4449,7 @@ index 6f1bf3d55..d409f8ff0 100644
          let variance = if pair { "cs_variance_pair" } else { "cs_variance" };
          Self::with(
              device,
-@@ -7221,6 +7924,7 @@ impl Denoise {
+@@ -7285,6 +7988,7 @@ impl Denoise {
              Some(variance),
              if pair { "cs_atrous_pair" } else { "cs_atrous" },
              ATROUS_PASSES,
@@ -4448,7 +4457,7 @@ index 6f1bf3d55..d409f8ff0 100644
          )
      }
  
-@@ -7233,10 +7937,10 @@ impl Denoise {
+@@ -7297,10 +8001,10 @@ impl Denoise {
      /// and handed on unpooled it showed as grain and blotches on skin while
      /// the view moved (on the grid, 2026-12-05: clean again with
      /// `AURORA_RT_RAW=0`, the same build and place).
@@ -4461,7 +4470,7 @@ index 6f1bf3d55..d409f8ff0 100644
          }
      }
  
-@@ -7248,10 +7952,12 @@ impl Denoise {
+@@ -7312,10 +8016,12 @@ impl Denoise {
          variance: Option<&'static str>,
          atrous: &'static str,
          passes: usize,
@@ -4475,7 +4484,7 @@ index 6f1bf3d55..d409f8ff0 100644
          });
          let unfiltered = wgpu::TextureSampleType::Float { filterable: false };
          let mut entries = vec![
-@@ -7294,6 +8000,9 @@ impl Denoise {
+@@ -7358,6 +8064,9 @@ impl Denoise {
              })
              .collect();
          Denoise {
@@ -4485,7 +4494,7 @@ index 6f1bf3d55..d409f8ff0 100644
              variance: variance.map(&pipeline),
              atrous: pipeline(atrous),
              layout,
-@@ -7306,6 +8015,33 @@ impl Denoise {
+@@ -7370,6 +8079,33 @@ impl Denoise {
          }
      }
  
@@ -4519,7 +4528,7 @@ index 6f1bf3d55..d409f8ff0 100644
      /// The passes' constants for images of `size`, written before the
      /// denoiser's compute pass begins (`encode`). `first` is the frame
      /// number of an instance that keeps its first à-trous pass as the next
-@@ -7459,7 +8195,13 @@ fn calm_held(k: usize, kept: bool) -> (bool, bool) {
+@@ -7523,7 +8259,13 @@ fn calm_held(k: usize, kept: bool) -> (bool, bool) {
  }
  
  impl Gi {
@@ -4534,7 +4543,7 @@ index 6f1bf3d55..d409f8ff0 100644
          let diag = GiDiag::from_env();
          let counts = (diag.asked == Some(GI_DIAG_COUNT)).then(|| crate::rt_gi_counts::GiCounts::new(device));
          let module = device.create_compute_module(wgpu::ShaderModuleDescriptor {
-@@ -7628,9 +8370,9 @@ impl Gi {
+@@ -7692,9 +8434,9 @@ impl Gi {
              buffer,
              denoise: Denoise {
                  kept_under_rr: Some(&KEEP_GI),
@@ -4546,7 +4555,7 @@ index 6f1bf3d55..d409f8ff0 100644
              // the trace, the reuse, the denoiser, the sky, its shares'
              // pooling, the upsample
              timer: Timer::new(device, queue, 7),
-@@ -7684,6 +8426,7 @@ impl Lights {
+@@ -7748,6 +8490,7 @@ impl Lights {
          scene_layout: &wgpu::BindGroupLayout,
          textures: &wgpu::BindGroupLayout,
          points: bool,
@@ -4554,7 +4563,7 @@ index 6f1bf3d55..d409f8ff0 100644
      ) -> Self {
          let noted = lights_diag().is_some();
          let module = device.create_compute_module(wgpu::ShaderModuleDescriptor {
-@@ -7813,11 +8556,21 @@ impl Lights {
+@@ -7877,11 +8620,21 @@ impl Lights {
              &[Some(&reuse_layout), Some(scene_layout), Some(textures)],
              "cs_lights_reuse",
          );
@@ -4576,7 +4585,7 @@ index 6f1bf3d55..d409f8ff0 100644
          let more = pipeline(
              "rt lights sun more",
              &[Some(&reuse_layout), Some(scene_layout), Some(textures)],
-@@ -7828,6 +8581,11 @@ impl Lights {
+@@ -7892,6 +8645,11 @@ impl Lights {
              &[Some(&reuse_layout), Some(scene_layout), Some(textures)],
              "cs_lights_reuse_list",
          );
@@ -4588,7 +4597,7 @@ index 6f1bf3d55..d409f8ff0 100644
          let filter = pipeline("rt lights filter", &[Some(&filter_layout)], "cs_lights_filter");
          let buffer = device.create_buffer(&wgpu::BufferDescriptor {
              label: Some("rt lights"),
-@@ -7849,9 +8607,12 @@ impl Lights {
+@@ -7913,9 +8671,12 @@ impl Lights {
              filter_layout,
              trace,
              reuse,
@@ -4601,7 +4610,7 @@ index 6f1bf3d55..d409f8ff0 100644
              sun_pass: SunMorePass::new(device),
              own_pass: false,
              filter,
-@@ -7860,7 +8621,7 @@ impl Lights {
+@@ -7924,7 +8685,7 @@ impl Lights {
              sun_list,
              denoise: Denoise {
                  kept_under_rr: Some(&KEEP_LIGHTS),
@@ -4610,7 +4619,7 @@ index 6f1bf3d55..d409f8ff0 100644
              },
              listed: Vec::new(),
              places: HashMap::new(),
-@@ -8061,6 +8822,10 @@ fn traced_lights(lights: &[crate::types::PointLight], places: &mut HashMap<u32,
+@@ -8125,6 +8886,10 @@ fn traced_lights(lights: &[crate::types::PointLight], places: &mut HashMap<u32,
          .collect()
  }
  
@@ -4621,7 +4630,7 @@ index 6f1bf3d55..d409f8ff0 100644
  impl RtShadows {
      /// Follows `options` with what it has: drops what an effect turned off
      /// held. What an effect turned on lacks is made apart
-@@ -8078,6 +8843,43 @@ impl RtShadows {
+@@ -8142,6 +8907,43 @@ impl RtShadows {
          }
      }
  
@@ -4665,7 +4674,7 @@ index 6f1bf3d55..d409f8ff0 100644
      /// What makes, on a worker thread, the parts `options` asks for and it
      /// lacks; None when it lacks none.
      pub(crate) fn parts_maker(
-@@ -8086,6 +8888,7 @@ impl RtShadows {
+@@ -8150,6 +8952,7 @@ impl RtShadows {
          queue: &wgpu::Queue,
          textures: &wgpu::BindGroupLayout,
          options: crate::RayTracing,
@@ -4673,7 +4682,7 @@ index 6f1bf3d55..d409f8ff0 100644
      ) -> Option<impl FnOnce() -> Parts + Send + 'static> {
          let reflect = options.reflections && self.reflect.is_none();
          let gi = options.indirect && self.gi.is_none();
-@@ -8094,8 +8897,8 @@ impl RtShadows {
+@@ -8158,8 +8961,8 @@ impl RtShadows {
          }
          let (device, queue, scene, textures) = (device.clone(), queue.clone(), self.scene_layout.clone(), textures.clone());
          Some(move || Parts {
@@ -4684,7 +4693,7 @@ index 6f1bf3d55..d409f8ff0 100644
          })
      }
  
-@@ -8132,6 +8935,21 @@ impl RtShadows {
+@@ -8196,6 +8999,21 @@ impl RtShadows {
          self.lights.as_ref().is_some_and(|l| l.points)
      }
  
@@ -4706,7 +4715,7 @@ index 6f1bf3d55..d409f8ff0 100644
      /// Averages and filters the sun's soft shadow and, with the traced
      /// lights, traces the point lights' share by colour into the mask's
      /// `.gba`: after
-@@ -8183,9 +9001,89 @@ impl RtShadows {
+@@ -8247,9 +9065,89 @@ impl RtShadows {
              }
              put(device, queue, encoder, &self.lamps, bytemuck::cast_slice(&self.lamps_still), round);
          }
@@ -4729,7 +4738,7 @@ index 6f1bf3d55..d409f8ff0 100644
 +                    world_from_clip: clip_from_world.inverse().to_cols_array_2d(),
 +                    prev_clip_from_world: glam::Mat4::IDENTITY.to_cols_array_2d(),
 +                    prev_clip_from_clip: glam::Mat4::IDENTITY.to_cols_array_2d(),
-+                    camera: camera.extend(round.normal_mode(motion.is_some())).to_array(),
++                    camera: camera.extend(round.normal_mode(motion.is_some(), ab_smooth_off())).to_array(),
 +                    prev_camera: [0.0; 4],
 +                    screen: [w, h, 1.0 / w, 1.0 / h],
 +                    mode: [0.0, if self.posed_live { 1.0 } else { 0.0 }, (l.frame % (1 << 20)) as f32, 0.0],
@@ -4796,7 +4805,7 @@ index 6f1bf3d55..d409f8ff0 100644
          let mesh_normals = motion.is_some();
          let motion = motion.unwrap_or(black);
          if let Some(timer) = l.timer.as_mut().filter(|_| round.first())
-@@ -8475,9 +9373,9 @@ impl RtShadows {
+@@ -8539,9 +9437,9 @@ impl RtShadows {
              pass.set_bind_group(1, &scene_group, &[]);
              pass.set_bind_group(2, &scene.textures, &[]);
              if list.is_some() {
@@ -4808,7 +4817,7 @@ index 6f1bf3d55..d409f8ff0 100644
              }
              pass.dispatch_workgroups(groups.0, groups.1, 1);
          }
-@@ -8498,7 +9396,7 @@ impl RtShadows {
+@@ -8562,7 +9460,7 @@ impl RtShadows {
                  label: Some("rt lights reuse list"),
                  timestamp_writes: None,
              });
@@ -4817,7 +4826,7 @@ index 6f1bf3d55..d409f8ff0 100644
              pass.set_bind_group(0, &reuse_group, &[]);
              pass.set_bind_group(1, &scene_group, &[]);
              pass.set_bind_group(2, &scene.textures, &[]);
-@@ -8588,7 +9486,11 @@ impl RtShadows {
+@@ -8652,7 +9550,11 @@ impl RtShadows {
      /// The rounds of a photo's traced passes into `t`: one when none of
      /// them averages over frames (the sun's hard shadow alone).
      pub(crate) fn still_rounds(&self, t: &Targets) -> u32 {
@@ -4830,7 +4839,7 @@ index 6f1bf3d55..d409f8ff0 100644
      }
  
      /// A frame of the view that traces no indirect light: the screen kept
-@@ -10049,9 +10951,10 @@ mod tests {
+@@ -10312,9 +11214,10 @@ mod tests {
          );
          assert!(!common.contains("way.z &&"));
          assert_eq!(ab_of("lying").map(|ab| (ab.lying, ab.facet)), Ok((true, false)));
@@ -4844,7 +4853,7 @@ index 6f1bf3d55..d409f8ff0 100644
          assert!(common.contains("return way.z > 0.0 && (tex_clock.w & 2u) == 0u;"));
          assert!(!lamps.contains("turned_ray_starts"));
          assert_eq!(ab_of("facet").map(|ab| (ab.facet, ab.own)), Ok((true, false)));
-@@ -10097,8 +11000,9 @@ mod tests {
+@@ -10360,8 +11263,9 @@ mod tests {
          assert!(view.contains("return vec4<f32>(mix(vec3<f32>(1.0), leaves, casts), casts);"));
          assert!(include_str!("shaders/rt_common.wgsl").contains("fn pane_leaves(record: u32, uv: vec2<f32>) -> vec3<f32> {"));
          let sun = include_str!("shaders/rt_sun_ray.wgsl");
@@ -4856,7 +4865,42 @@ index 6f1bf3d55..d409f8ff0 100644
          assert_eq!(sun.matches("glass_passes(c").count(), 0);
          assert_eq!(ab_of("layer").map(|ab| (ab.layer, ab.facet)), Ok((true, false)));
      }
-@@ -12688,7 +13592,7 @@ mod tests {
+@@ -10385,12 +11289,14 @@ mod tests {
+             "    if (c.front_face && !two_sided(h.record) && (tex_clock.w & 16u) == 0u) {\n        return false;\n    }\n    let s = surface_at("
+         ));
+         assert!(view.contains("return abs(dot(s.normal, flat)) > LAYER_TURN;"));
+-        // (the sun's rays alone weigh the masked faces by it)
++        // (the sun's rays alone weigh the masked faces by it: sun_meets,
++        // sun_meets_sharp, and sun_meets_solid reuse the decoded hit via
++        // `lies_on_at`)
+         assert_eq!(
+             include_str!("shaders/rt_sun_ray.wgsl")
+-                .matches("lies_on(c, posed, dir, flat, lying)")
++                .matches("lies_on_at(c, h, dir, flat, lying)")
+                 .count(),
+-            1
++            3
+         );
+         assert_eq!(ab_of("fold").map(|ab| (ab.fold, ab.layer)), Ok((true, false)));
+         assert_eq!(ab_of("fold+layer").map(|ab| (ab.fold, ab.layer)), Ok((true, true)));
+@@ -10561,7 +11467,15 @@ fn rule(v: vec4<f32>) -> f32 {{
+                 .contains("    sun_met_mask = true;\n    return !masked_out(h.record, s.uv);")
+         );
+         assert!(sun.contains("if ((flags & FLAG_ALPHA_MASK) == 0u || (flags & FLAG_ALPHA_BLEND) != 0u || two_sided(h.record)) {"));
+-        assert_eq!(sun.matches("var rq: ray_query;").count(), 1);
++        for func in ["sun_ray_impl", "sun_ray_sharp", "sun_ray_sharp_solid"] {
++            assert_eq!(
++                crate::blend_tests::shader_function(&sun, func, &[])
++                    .matches("var rq: ray_query;")
++                    .count(),
++                1,
++                "{func} must reuse a single ray_query"
++            );
++        }
+     }
+ 
+     // `AURORA_RT_AB`'s value: every name, the seconds of each half, and a
+@@ -13161,7 +14075,7 @@ fn rule(v: vec4<f32>) -> f32 {{
          let marks: Vec<u32> = (0..tiles_wide * h.div_ceil(8))
              .map(|t| u32::from(t % tiles_wide < 14 || t / tiles_wide < 8))
              .collect();
@@ -4865,7 +4909,7 @@ index 6f1bf3d55..d409f8ff0 100644
          // kept under Ray Reconstruction as GI's own filter is
          assert!(shares.kept_under_rr.is_some_and(|keep| std::ptr::eq(keep, &KEEP_GI)));
          let mut encoder = device.create_command_encoder(&Default::default());
-@@ -13352,6 +14256,20 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -13825,6 +14739,20 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
          assert_eq!(read(half(kept(40.0, 9.0))), (15.0, 6.0));
      }
  
@@ -4886,7 +4930,7 @@ index 6f1bf3d55..d409f8ff0 100644
      #[test]
      fn rt_shadows_row_major_keeps_the_translation_last() {
          let m = glam::Mat4::from_scale_rotation_translation(
-@@ -13487,4 +14405,381 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -13960,4 +14888,381 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
              assert!((0.0..1000.0).contains(&ms), "step {step} took {ms} ms");
          }
      }
@@ -5269,7 +5313,7 @@ index 6f1bf3d55..d409f8ff0 100644
 +    }
  }
 diff --git a/crates/aurora-render/src/shaders/common.wgsl b/crates/aurora-render/src/shaders/common.wgsl
-index 0d66efeb2..1cf80ef45 100644
+index 07aa7c418..1b66a0f93 100644
 --- a/crates/aurora-render/src/shaders/common.wgsl
 +++ b/crates/aurora-render/src/shaders/common.wgsl
 @@ -376,6 +376,10 @@ const FOLD_AVATAR_DRY: bool = false;
@@ -5301,7 +5345,7 @@ index 0d66efeb2..1cf80ef45 100644
  fn frame_water_air() -> vec4<f32> {
      if (FOLD_FRAME) { return vec4<f32>(FOLD_WATER_AIR_X, FOLD_WATER_AIR_Y, frame.water_air.z, frame.water_air.w); }
      return frame.water_air;
-@@ -821,6 +836,13 @@ fn light_walk(world_pos: vec3<f32>, frag: vec2<f32>) -> LightWalk {
+@@ -825,6 +840,13 @@ fn light_walk(world_pos: vec3<f32>, frag: vec2<f32>) -> LightWalk {
  // The walk of the fragment's projectors.
  fn projector_walk(walk: LightWalk) -> LightWalk {
      var w: LightWalk;
@@ -5315,7 +5359,7 @@ index 0d66efeb2..1cf80ef45 100644
      w.held = walk.projectors;
      w.projectors = vec2<u32>(0u);
      return w;
-@@ -1534,6 +1556,37 @@ fn atmos_eval(dir: vec3<f32>, for_clouds: bool) -> Atmos {
+@@ -1538,6 +1560,37 @@ fn atmos_eval(dir: vec3<f32>, for_clouds: bool) -> Atmos {
      return a;
  }
  
@@ -5353,7 +5397,7 @@ index 0d66efeb2..1cf80ef45 100644
  // The login illustration's four curtain waves (ui/aurora_bg.rs), lifted
  // onto sky directions so water and material reflections see the same sky.
  // Palette colours and time are supplied only by the local studio frame.
-@@ -1550,33 +1603,10 @@ fn studio_sky_color(dir: vec3<f32>) -> vec3<f32> {
+@@ -1554,33 +1607,10 @@ fn studio_sky_color(dir: vec3<f32>) -> vec3<f32> {
      let violet = frame.studio_aurora[2].rgb;
      let indigo = frame.studio_aurora[3].rgb;
      var c = mix(navy * 0.55, mix(navy, indigo, 0.22), clamp(h, 0.0, 1.0));
@@ -5391,7 +5435,7 @@ index 0d66efeb2..1cf80ef45 100644
      // Low distant ridgelines, leaving the water and avatar unobstructed.
      for (var k = 0u; k < 2u; k++) {
          let seed = select(0.7, 2.9, k == 1u);
-@@ -1591,7 +1621,7 @@ fn studio_sky_color(dir: vec3<f32>) -> vec3<f32> {
+@@ -1595,7 +1625,7 @@ fn studio_sky_color(dir: vec3<f32>) -> vec3<f32> {
  
  /// Linear HDR sky radiance for a direction, without clouds (reflections).
  fn sky_color(dir: vec3<f32>) -> vec3<f32> {
@@ -5400,7 +5444,7 @@ index 0d66efeb2..1cf80ef45 100644
          return studio_sky_color(dir);
      }
      let a = atmos_eval(dir, false);
-@@ -2205,6 +2235,12 @@ const GRAIN_OWN_OFF: u32 = 0x10000u;
+@@ -2200,6 +2230,12 @@ const GRAIN_OWN_OFF: u32 = 0x10000u;
  // which works it out again from the G-buffer's roughness (object.wgsl
  // `env_roughness`)
  const TRACED_REFLECTIONS: u32 = 0x4000u;
@@ -5413,21 +5457,7 @@ index 0d66efeb2..1cf80ef45 100644
  // frame.light_mode.z: normal maps on a unit, orthogonal tangent frame as the
  // Legacy Viewer's per-vertex tangents (AURORA_TANGENTS, perturb_normal)
  const TANGENT_UNIT: u32 = 0x800u;
-@@ -2346,7 +2382,12 @@ fn cascade_shadow(world_pos: vec3<f32>, n: vec3<f32>, cascade: u32) -> f32 {
-     let spacing = clamp(half_uv * (2.0 / 3.0), 0.5 * texel, 2.0 * texel);
-     let span = 3.0 * spacing;
-     var taps = shadow_taps(span, texel);
--    if ((frame_light_mode_z() & SHADOW_FILTER_GAPS) != 0u) {
-+    // When RT sun shadows are active in the main view, `cascade_shadow` is
-+    // only the fallback for semi-transparent blended layers (`alpha < 0.88`):
-+    // use a lean 2x2 hardware bilinear compare kernel (4 taps) instead of 7x7.
-+    if (TRACE_PATH && frame_contact().z > 0.5 && !in_reflection_pass()) {
-+        taps = 2u;
-+    } else if ((frame_light_mode_z() & SHADOW_FILTER_GAPS) != 0u) {
-         taps = 4u;
-     }
-     let step = span / f32(taps - 1u);
-@@ -2684,6 +2725,9 @@ fn local_share(frag: vec2<f32>) -> vec3<f32> {
+@@ -2698,6 +2734,9 @@ fn local_share(frag: vec2<f32>) -> vec3<f32> {
      if (any(p < vec2<i32>(0)) || any(p >= size)) {
          return vec3<f32>(1.0);
      }
@@ -5437,7 +5467,7 @@ index 0d66efeb2..1cf80ef45 100644
      if (fiber_direct) {
          // The solid-depth pixel can be the shirt or arm behind a curl. Its
          // lamp visibility stays with that surface even if their depths nearly match.
-@@ -2818,35 +2862,59 @@ fn sun_shadow(world_pos: vec3<f32>, n: vec3<f32>, vertex_depth: f32, frag: vec2<
+@@ -2832,35 +2871,59 @@ fn sun_shadow(world_pos: vec3<f32>, n: vec3<f32>, vertex_depth: f32, frag: vec2<
      // (what the path below gives without the shadows: nothing traced, no
      // mask, `shadow_factor` 1)
      if (!SHADOW_PATH) { return 1.0; }
@@ -5508,7 +5538,7 @@ index 0d66efeb2..1cf80ef45 100644
      if (frame_params_z() < 0.5) {
          return s;
      }
-@@ -2907,29 +2975,40 @@ fn shadow_factor(world_pos: vec3<f32>, n: vec3<f32>, vertex_depth: f32) -> f32 {
+@@ -2921,29 +2984,40 @@ fn shadow_factor(world_pos: vec3<f32>, n: vec3<f32>, vertex_depth: f32) -> f32 {
      if (view_depth > splits.z) {
          return 1.0;
      }
@@ -5564,7 +5594,7 @@ index 0d66efeb2..1cf80ef45 100644
      }
      if (s < 0.0) {
          return 1.0;
-@@ -3050,7 +3129,7 @@ fn fiber_guide_coverage(alpha: f32, texture_mean: f32) -> f32 {
+@@ -3064,7 +3138,7 @@ fn fiber_guide_coverage(alpha: f32, texture_mean: f32) -> f32 {
  // The share of the screen-space terms the fragment being shaded takes (see
  // screen_share).
  fn screen_terms() -> f32 {
@@ -5573,7 +5603,7 @@ index 0d66efeb2..1cf80ef45 100644
          return 1.0;
      }
      return screen_share;
-@@ -3061,7 +3140,10 @@ fn screen_ao(frag: vec2<f32>) -> f32 {
+@@ -3075,7 +3149,10 @@ fn screen_ao(frag: vec2<f32>) -> f32 {
      if (!SCREEN_PATH || frame_misc().x < 0.5 || in_reflection_pass()) {
          return 1.0;
      }
@@ -5585,7 +5615,7 @@ index 0d66efeb2..1cf80ef45 100644
      if (share <= 0.0) { return foreground; }
      let ao = max(textureSampleLevel(ao_tex, lin_clamp, screen_uv(frag), 0.0).r - surface_occlusion, 0.0);
      return mix(foreground, ao, share);
-@@ -3076,11 +3158,17 @@ fn screen_ao(frag: vec2<f32>) -> f32 {
+@@ -3090,11 +3167,17 @@ fn screen_ao(frag: vec2<f32>) -> f32 {
  // a crease the light reaching them and coming back is occluded too; left
  // as is, it lit the creases and contacts back up and the occlusion seemed
  // gone.
@@ -5603,7 +5633,7 @@ index 0d66efeb2..1cf80ef45 100644
      let fiber = fiber_bounce * (1.0 - screen_gi_weight);
      if (screen_gi_weight <= 0.0) { return fiber; }
      let foreground = layer_bounce * min(1.0 - traced_room_share, 1.0 - share);
-@@ -3270,6 +3358,15 @@ fn mirror_tap(world_pos: vec3<f32>, r: vec3<f32>, gloss: f32) -> vec4<f32> {
+@@ -3284,6 +3367,15 @@ fn mirror_tap(world_pos: vec3<f32>, r: vec3<f32>, gloss: f32) -> vec4<f32> {
  // projectors), for water_scene_lit. Returned aside rather than worked out
  // again: a second walk of the lights costs as much as the first.
  var<private> shade_pbr_local: vec3<f32> = vec3<f32>(0.0);
@@ -5619,7 +5649,7 @@ index 0d66efeb2..1cf80ef45 100644
  
  // Whether the lighting leaves out the lookups whose result it would
  // multiply by zero: the sun's shadow of a face turned away from the sun,
-@@ -3342,8 +3439,10 @@ fn shade_pbr(base: vec3<f32>, metallic: f32, roughness_in: f32, env_roughness_in
+@@ -3356,8 +3448,10 @@ fn shade_pbr(base: vec3<f32>, metallic: f32, roughness_in: f32, env_roughness_in
              }
          }
      }
@@ -5632,7 +5662,7 @@ index 0d66efeb2..1cf80ef45 100644
      }
      col += local;
      shade_pbr_local = local;
-@@ -3352,10 +3451,14 @@ fn shade_pbr(base: vec3<f32>, metallic: f32, roughness_in: f32, env_roughness_in
+@@ -3366,10 +3460,14 @@ fn shade_pbr(base: vec3<f32>, metallic: f32, roughness_in: f32, env_roughness_in
      // that colour, and it has no reflection of its own. Only its local
      // lights' highlights, which do not take the colour, are left. Its
      // occlusion, its probes and its sky are not looked up.
@@ -5649,7 +5679,7 @@ index 0d66efeb2..1cf80ef45 100644
      // ambient: hemisphere diffuse + sky reflection
      let up = n.z * 0.5 + 0.5;
      let hemi = mix(mix(frame.ground_color.rgb, frame.sky_horizon.rgb, clamp(up * 2.0, 0.0, 1.0)),
-@@ -3371,32 +3474,81 @@ fn shade_pbr(base: vec3<f32>, metallic: f32, roughness_in: f32, env_roughness_in
+@@ -3385,32 +3483,81 @@ fn shade_pbr(base: vec3<f32>, metallic: f32, roughness_in: f32, env_roughness_in
      var env = hemi;
      var spec_ao = ao;
      var occl = 0.0;
@@ -5741,7 +5771,7 @@ index 0d66efeb2..1cf80ef45 100644
      if (lazy && !legacy && env_of_sky) {
          env = mix(sky_color(vec3<f32>(r.x, r.y, max(r.z, -0.2))), hemi, env_rough);
          occl = (0.35 + 0.65 * shadow) * (1.0 - 0.75 * env_rough) * spec_ao;
-@@ -3723,22 +3875,24 @@ fn projector_soft(k: u32, q: vec3<f32>, n: vec3<f32>, uv: vec2<f32>, receiver: f
+@@ -3737,22 +3884,24 @@ fn projector_soft(k: u32, q: vec3<f32>, n: vec3<f32>, uv: vec2<f32>, receiver: f
      // map units across one metre at one metre from the apex, each way
      let per_metre = 0.5 * vec2<f32>(length(row_x), length(row_y));
      // the receiver's plane: depth change per map unit, from two steps of 5 cm
@@ -5777,7 +5807,7 @@ index 0d66efeb2..1cf80ef45 100644
      }
      let light = frame_soft().z;
      // the widest half width of the filter at the receiver: 25 light radii,
-@@ -4173,8 +4327,10 @@ fn ll_local_diffuse(base: vec3<f32>, n: vec3<f32>, world_pos: vec3<f32>, frag: v
+@@ -4187,8 +4336,10 @@ fn ll_local_diffuse(base: vec3<f32>, n: vec3<f32>, world_pos: vec3<f32>, frag: v
              }
          }
      }
@@ -5790,7 +5820,7 @@ index 0d66efeb2..1cf80ef45 100644
      }
      return local * ll_local_scale();
  }
-@@ -4273,8 +4429,10 @@ fn ll_classic_pbr_local(base: vec3<f32>, metallic: f32, roughness_in: f32, n: ve
+@@ -4287,8 +4438,10 @@ fn ll_classic_pbr_local(base: vec3<f32>, metallic: f32, roughness_in: f32, n: ve
              }
          }
      }
@@ -5803,7 +5833,7 @@ index 0d66efeb2..1cf80ef45 100644
      }
      return col * ll_local_scale();
  }
-@@ -5091,6 +5249,7 @@ fn water_caustic_light(pos:vec3<f32>,normal:vec3<f32>)->vec3<f32> {
+@@ -5105,6 +5258,7 @@ fn water_caustic_light(pos:vec3<f32>,normal:vec3<f32>)->vec3<f32> {
      return frame.sun_color.rgb*energy*extinction*max(dot(normal,light),0.0)*frame.sun_dir.w*smoothstep(0.03,0.3,depth);
  }
  fn water_caustics(pos:vec3<f32>,normal:vec3<f32>)->vec3<f32> {
@@ -6004,7 +6034,7 @@ index 99a72918c..300552c62 100644
                          result = min(hard_shadow, dot(shadow_value, vec4<f32>(0.25)));
                      }
 diff --git a/crates/aurora-render/src/shaders/env.wgsl b/crates/aurora-render/src/shaders/env.wgsl
-index 2e1b3fbbf..44e38aa14 100644
+index 90e522ab0..5969a479c 100644
 --- a/crates/aurora-render/src/shaders/env.wgsl
 +++ b/crates/aurora-render/src/shaders/env.wgsl
 @@ -487,7 +487,7 @@ fn sky_full(dir: vec3<f32>) -> vec3<f32> {
@@ -6248,7 +6278,7 @@ index ae138e4cf..053920bd0 100644
 +    return vec4<f32>(max(h4(col.rgb * h1(glow.strength), col.a), h4(0.0)));
  }
 diff --git a/crates/aurora-render/src/shaders/gtao.wgsl b/crates/aurora-render/src/shaders/gtao.wgsl
-index e56bd4e5d..cb5d3c2da 100644
+index 0d35d4d05..73af8f31b 100644
 --- a/crates/aurora-render/src/shaders/gtao.wgsl
 +++ b/crates/aurora-render/src/shaders/gtao.wgsl
 @@ -73,6 +73,15 @@
@@ -6267,7 +6297,7 @@ index e56bd4e5d..cb5d3c2da 100644
  struct GtaoParams {
      // the projection: P00, P11 (scales), P20, P21 (off-centre terms of a
      // photo tile)
-@@ -147,11 +156,13 @@ struct GtaoParams {
+@@ -149,11 +158,13 @@ struct GtaoParams {
  
  const PI: f32 = 3.1415926535897932;
  const PI_HALF: f32 = 1.5707963267948966;
@@ -6282,7 +6312,7 @@ index e56bd4e5d..cb5d3c2da 100644
  // the sky (depth 0) and anything this far count as no surface
  const FAR: f32 = 100000.0;
  
-@@ -313,25 +324,25 @@ fn pixel_noise(px_in: vec2<u32>, t: u32) -> vec2<f32> {
+@@ -315,25 +326,25 @@ fn pixel_noise(px_in: vec2<u32>, t: u32) -> vec2<f32> {
  // XeGTAO_CalculateEdges: how much each neighbour (left, right, top,
  // bottom) lies on the same surface, 1 for yes; a neighbour on the slope the
  // opposite one continues counts as the same surface.
@@ -6316,7 +6346,7 @@ index e56bd4e5d..cb5d3c2da 100644
      let n = accepted.x * cross(dl, dt) + accepted.y * cross(dt, dr) + accepted.z * cross(dr, db)
          + accepted.w * cross(db, dl);
      return normalize(n);
-@@ -340,12 +351,12 @@ fn calculate_normal(edges: vec4<f32>, c: vec3<f32>, l: vec3<f32>, r: vec3<f32>,
+@@ -342,12 +353,12 @@ fn calculate_normal(edges: vec4<f32>, c: vec3<f32>, l: vec3<f32>, r: vec3<f32>,
  // The octahedral normal of the G-buffer (ssr.wgsl). The prepass adds 2 to x
  // on the faces FSR must not trust (NORMAL_COMPOSITION, common.wgsl): taken
  // off here.
@@ -6335,7 +6365,7 @@ index e56bd4e5d..cb5d3c2da 100644
      }
      return normalize(n);
  }
-@@ -357,11 +368,13 @@ fn oct_decode(e_in: vec2<f32>) -> vec3<f32> {
+@@ -359,11 +370,13 @@ fn oct_decode(e_in: vec2<f32>) -> vec3<f32> {
  // it is (near a silhouette it may face slightly away, and the slices clamp
  // its angle). Without, the flat triangle's, XeGTAO_CalculateNormal from the
  // depths around it (`z`: left, right, top, bottom) turned towards the camera.
@@ -6351,7 +6381,7 @@ index e56bd4e5d..cb5d3c2da 100644
      }
      var n = calculate_normal(
          edges,
-@@ -371,7 +384,7 @@ fn surface_normal(px: vec2<i32>, uv: vec2<f32>, pixel: vec2<f32>, centre: vec3<f
+@@ -373,7 +386,7 @@ fn surface_normal(px: vec2<i32>, uv: vec2<f32>, pixel: vec2<f32>, centre: vec3<f
          view_position(uv + vec2<f32>(0.0, -pixel.y), z.z),
          view_position(uv + vec2<f32>(0.0, pixel.y), z.w),
      );
@@ -6360,7 +6390,7 @@ index e56bd4e5d..cb5d3c2da 100644
          n = -n;
      }
      return n;
-@@ -393,57 +406,57 @@ fn surface_normal(px: vec2<i32>, uv: vec2<f32>, pixel: vec2<f32>, centre: vec3<f
+@@ -395,57 +408,57 @@ fn surface_normal(px: vec2<i32>, uv: vec2<f32>, pixel: vec2<f32>, centre: vec3<f
  // legs) counted more on one triangle than on the next, and showed the
  // facets again in concave folds (#993). What it gives up is the occlusion
  // of the shallowest folds, slightly lighter than before.
@@ -6437,7 +6467,7 @@ index e56bd4e5d..cb5d3c2da 100644
  }
  
  @compute @workgroup_size(8, 8)
-@@ -462,9 +475,9 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -464,9 +477,9 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
      let zt = depth0(px + vec2<i32>(0, -1));
      let zb = depth0(px + vec2<i32>(0, 1));
      let edges = calculate_edges(zc, zl, zr, zt, zb);
@@ -6449,7 +6479,7 @@ index e56bd4e5d..cb5d3c2da 100644
          return;
      }
  
-@@ -473,7 +486,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -475,7 +488,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
      let z = zc * 0.99999;
      let centre = view_position(uv, z);
      let n = surface_normal(px, uv, pixel, centre, edges, vec4<f32>(zl, zr, zt, zb));
@@ -6458,7 +6488,7 @@ index e56bd4e5d..cb5d3c2da 100644
  
      let effect_radius = g.radius.x;
      let sample_distribution_power = g.radius.z;
-@@ -492,10 +505,10 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -494,10 +507,10 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
      let pixel_view_size = z * 2.0 / (g.proj.x * size.x);
      let screen_radius = effect_radius / pixel_view_size;
      // fade out where the radius covers only a few pixels
@@ -6471,7 +6501,7 @@ index e56bd4e5d..cb5d3c2da 100644
  
      for (var si = 0; si < i32(slice_count); si++) {
          let slice = f32(si);
-@@ -507,18 +520,18 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -509,18 +522,18 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
          // in pixels (screen y goes down)
          let omega = vec2<f32>(cos_phi, -sin_phi) * screen_radius;
          // lines 8 to 10
@@ -6494,7 +6524,7 @@ index e56bd4e5d..cb5d3c2da 100644
          var horizon0 = low_horizon0;
          var horizon1 = low_horizon1;
  
-@@ -546,14 +559,14 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -548,14 +561,14 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
              let dist0 = length(delta0);
              let dist1 = length(delta1);
              // lines 23, 24
@@ -6513,7 +6543,7 @@ index e56bd4e5d..cb5d3c2da 100644
              if (g.misc.w > 0.5) {
                  // (the mesh normal: the facets' own samples left out)
                  weight0 *= above_surface(horizon_vec0, n);
-@@ -569,30 +582,31 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -571,30 +584,31 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
  
          // the fudge XeGTAO adds against a slight over-darkening on steep
          // slopes
@@ -6560,7 +6590,7 @@ index e56bd4e5d..cb5d3c2da 100644
  }
  
  // ---- 3 bis: the indirect light, on a visibility bitmask
-@@ -601,14 +615,14 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -603,14 +617,14 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
  // the normal to the other, each covering the same share of the cosine-
  // weighted half disc (uniform in sin of the angle from the normal): their
  // count is the slice's cosine-weighted visibility as is.
@@ -6580,7 +6610,7 @@ index e56bd4e5d..cb5d3c2da 100644
      if (hi <= lo) {
          return 0u;
      }
-@@ -618,20 +632,20 @@ fn sectors_between(t0: f32, t1: f32) -> u32 {
+@@ -620,20 +634,20 @@ fn sectors_between(t0: f32, t1: f32) -> u32 {
  }
  
  // The lit colour of the previous frame where the view-space point `p` was.
@@ -6605,7 +6635,7 @@ index e56bd4e5d..cb5d3c2da 100644
  }
  
  // Therrien, Levesque and Gilet, "Screen Space Indirect Lighting with
-@@ -667,7 +681,7 @@ fn main_bitmask(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -669,7 +683,7 @@ fn main_bitmask(@builtin(global_invocation_id) id: vec3<u32>) {
      let z = zc * 0.99999;
      let centre = view_position(uv, z);
      let n = surface_normal(px, uv, pixel, centre, edges, vec4<f32>(zl, zr, zt, zb));
@@ -6614,7 +6644,7 @@ index e56bd4e5d..cb5d3c2da 100644
  
      let thickness = g.il.x;
      let radius = g.il.y;
-@@ -679,8 +693,8 @@ fn main_bitmask(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -681,8 +695,8 @@ fn main_bitmask(@builtin(global_invocation_id) id: vec3<u32>) {
      let pixel_view_size = z * 2.0 / (g.proj.x * size.x);
      let screen_radius = radius / pixel_view_size;
      let min_s = 1.3 / screen_radius;
@@ -6625,7 +6655,7 @@ index e56bd4e5d..cb5d3c2da 100644
  
      for (var si = 0; si < i32(slice_count); si++) {
          let slice_k = (f32(si) + noise.x) / slice_count;
-@@ -688,16 +702,16 @@ fn main_bitmask(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -690,16 +704,16 @@ fn main_bitmask(@builtin(global_invocation_id) id: vec3<u32>) {
          let cos_phi = cos(phi);
          let sin_phi = sin(phi);
          let omega = vec2<f32>(cos_phi, -sin_phi) * screen_radius;
@@ -6645,7 +6675,7 @@ index e56bd4e5d..cb5d3c2da 100644
  
          for (var st = 0; st < i32(steps_per_slice); st++) {
              let step_noise = fract(noise.y + f32(si + st * i32(steps_per_slice)) * 0.6180339887498948482);
-@@ -709,8 +723,9 @@ fn main_bitmask(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -711,8 +725,9 @@ fn main_bitmask(@builtin(global_invocation_id) id: vec3<u32>) {
              // side 0 along the slice's direction (positive angles), side 1
              // against it
              for (var side = 0; side < 2; side++) {
@@ -6657,7 +6687,7 @@ index e56bd4e5d..cb5d3c2da 100644
                  let zs = depth_at(suv, mip);
                  if (zs >= FAR * 0.5) {
                      continue;
-@@ -719,30 +734,30 @@ fn main_bitmask(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -721,30 +736,30 @@ fn main_bitmask(@builtin(global_invocation_id) id: vec3<u32>) {
                  if (distance(front, centre) > radius) {
                      continue;
                  }
@@ -6695,7 +6725,7 @@ index e56bd4e5d..cb5d3c2da 100644
                  }
                  occluded |= mask;
              }
-@@ -751,14 +766,14 @@ fn main_bitmask(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -753,14 +768,14 @@ fn main_bitmask(@builtin(global_invocation_id) id: vec3<u32>) {
          light += projected_length * slice_light;
          weight_sum += projected_length;
      }
@@ -6713,7 +6743,32 @@ index e56bd4e5d..cb5d3c2da 100644
      return select(v, fallback, v != v);
  }
  
-@@ -788,24 +803,26 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -802,9 +817,9 @@ const SURFACE_STRIDE: i32 = 2;
+ // the pixel's depth within its slope over the texels between. What it
+ // softens is a crease's line by a few levels while its point moves, where
+ // the grain was as much and crawled.
+-fn surface_occlusion(px: vec2<i32>, cur: vec4<f32>, zc: f32, slope: f32, lack: f32) -> vec4<f32> {
++fn surface_occlusion(px: vec2<i32>, cur: h4, zc: f32, slope: f32, lack: f32) -> h4 {
+     let isize = vec2<i32>(target_size());
+-    var sum = cur;
++    var sum = vec4<f32>(cur);
+     var total = 1.0;
+     for (var k = 0; k < 9; k++) {
+         let q = px + vec2<i32>(k % 3 - 1, k / 3 - 1) * SURFACE_STRIDE;
+@@ -814,10 +829,10 @@ fn surface_occlusion(px: vec2<i32>, cur: vec4<f32>, zc: f32, slope: f32, lack: f
+         if (abs(depth0(q) - zc) > 0.01 * zc + slope * f32(SURFACE_STRIDE)) {
+             continue;
+         }
+-        sum += finite_or(ao_at(q), cur) * lack;
++        sum += vec4<f32>(finite_or(ao_at(q), cur)) * lack;
+         total += lack;
+     }
+-    return sum / total;
++    return h4(sum / total);
+ }
+ 
+ // One pixel of `main`'s result (`ao_in`) blended with the history where its
+@@ -842,24 +857,26 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
      }
      let px = vec2<i32>(id.xy);
      // (a NaN in the history would stay there: none is let in)
@@ -6749,7 +6804,7 @@ index e56bd4e5d..cb5d3c2da 100644
  
      var count = 0.0;
      var moved = 0.0;
-@@ -859,8 +876,8 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -921,8 +938,8 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
          let slope = 1.5 * (gx + gy);
          let z_lo = select(clip.w, min(clip.w, zc), own);
          let z_hi = select(clip.w, max(clip.w, zc), own);
@@ -6760,7 +6815,7 @@ index e56bd4e5d..cb5d3c2da 100644
          for (var k = 0; k < 4; k++) {
              let o = vec2<i32>(k & 1, k >> 1u);
              let q = base + o;
-@@ -868,27 +885,28 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -930,27 +947,28 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
                  continue;
              }
              let m = history_meta(q);
@@ -6797,14 +6852,19 @@ index e56bd4e5d..cb5d3c2da 100644
              hist = clamp(sum / weight, m1 - gamma * sigma, m1 + gamma * sigma);
          } else {
              count = 0.0;
-@@ -896,27 +914,27 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
-     }
+@@ -959,32 +977,32 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
      // (a shorter history where the point moves: the long one lags behind
      // the camera, and the motion hides the grain it quiets)
--    let alpha = max(max(1.0 / (count + 1.0), mix(g.temporal.z, g.il.w, moved)), own_w);
--    textureStore(hist_out, px, mix(hist, cur, alpha));
-+    let alpha = h1(max(max(1.0 / (count + 1.0), mix(g.temporal.z, g.il.w, moved)), own_w));
-+    textureStore(hist_out, px, vec4<f32>(mix(hist, cur, alpha)));
+     let floor_w = max(mix(g.temporal.z, g.il.w, moved), own_w);
+-    let alpha = max(1.0 / (count + 1.0), floor_w);
++    let alpha = h1(max(1.0 / (count + 1.0), floor_w));
+     var fresh = cur;
+     let lack = history_lack(count, floor_w, g.temporal.z) * g.own.z;
+     if (lack > 0.0) {
+         fresh = surface_occlusion(px, cur, zc, tilt, lack);
+     }
+-    textureStore(hist_out, px, mix(hist, fresh, alpha));
++    textureStore(hist_out, px, vec4<f32>(mix(hist, fresh, alpha)));
      let frames = min(count + 1.0, 255.0);
      textureStore(meta_out, px, vec4<u32>(pack2x16float(vec2<f32>(min(zc, 60000.0), frames)), 0u, 0u, 0u));
  }
@@ -6833,7 +6893,7 @@ index e56bd4e5d..cb5d3c2da 100644
  }
  
  // XeGTAO_Denoise's weights for one pixel: its own (`centre`), its four
-@@ -925,29 +943,29 @@ fn il_at(p: vec2<i32>) -> vec4<f32> {
+@@ -993,29 +1011,29 @@ fn il_at(p: vec2<i32>) -> vec4<f32> {
  // last pass weights the centre more (DenoiseBlurBeta) so the image stays
  // sharp.
  struct BlurWeights {
@@ -6875,7 +6935,7 @@ index e56bd4e5d..cb5d3c2da 100644
          ec.x * el.z + ec.z * et.x,
          ec.z * et.y + ec.y * er.z,
          ec.w * eb.x + ec.x * el.w,
-@@ -958,7 +976,7 @@ fn blur_weights(px: vec2<i32>, final_apply: bool) -> BlurWeights {
+@@ -1026,7 +1044,7 @@ fn blur_weights(px: vec2<i32>, final_apply: bool) -> BlurWeights {
  
  // The light of the indirect pass blurred with the same weights as the
  // occlusion.
@@ -6884,7 +6944,7 @@ index e56bd4e5d..cb5d3c2da 100644
      let w = blur_weights(px, final_apply);
      var sum = il_at(px) * w.centre;
      sum += il_at(px + vec2<i32>(-1, 0)) * w.sides.x;
-@@ -969,7 +987,7 @@ fn denoised_il(px: vec2<i32>, final_apply: bool) -> vec4<f32> {
+@@ -1037,7 +1055,7 @@ fn denoised_il(px: vec2<i32>, final_apply: bool) -> vec4<f32> {
      sum += il_at(px + vec2<i32>(1, -1)) * w.diagonals.y;
      sum += il_at(px + vec2<i32>(-1, 1)) * w.diagonals.z;
      sum += il_at(px + vec2<i32>(1, 1)) * w.diagonals.w;
@@ -6893,7 +6953,7 @@ index e56bd4e5d..cb5d3c2da 100644
  }
  
  @compute @workgroup_size(8, 8)
-@@ -978,7 +996,7 @@ fn denoise_il(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -1046,7 +1064,7 @@ fn denoise_il(@builtin(global_invocation_id) id: vec3<u32>) {
          return;
      }
      let px = vec2<i32>(id.xy);
@@ -6902,7 +6962,7 @@ index e56bd4e5d..cb5d3c2da 100644
  }
  
  @compute @workgroup_size(8, 8)
-@@ -987,11 +1005,11 @@ fn denoise_il_final(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -1055,11 +1073,11 @@ fn denoise_il_final(@builtin(global_invocation_id) id: vec3<u32>) {
          return;
      }
      let px = vec2<i32>(id.xy);
@@ -6916,7 +6976,7 @@ index e56bd4e5d..cb5d3c2da 100644
      let w = blur_weights(px, final_apply);
      var sum = ao_at(px) * w.centre;
      sum += ao_at(px + vec2<i32>(-1, 0)) * w.sides.x;
-@@ -1002,7 +1020,7 @@ fn denoised(px: vec2<i32>, final_apply: bool) -> vec4<f32> {
+@@ -1070,7 +1088,7 @@ fn denoised(px: vec2<i32>, final_apply: bool) -> vec4<f32> {
      sum += ao_at(px + vec2<i32>(1, -1)) * w.diagonals.y;
      sum += ao_at(px + vec2<i32>(-1, 1)) * w.diagonals.z;
      sum += ao_at(px + vec2<i32>(1, 1)) * w.diagonals.w;
@@ -6925,7 +6985,7 @@ index e56bd4e5d..cb5d3c2da 100644
  }
  
  // The specular occlusion's visibility and the bent normal blurred once
-@@ -1016,7 +1034,7 @@ fn denoise_bent(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -1084,7 +1102,7 @@ fn denoise_bent(@builtin(global_invocation_id) id: vec3<u32>) {
          return;
      }
      let px = vec2<i32>(id.xy);
@@ -6934,7 +6994,7 @@ index e56bd4e5d..cb5d3c2da 100644
  }
  
  @compute @workgroup_size(8, 8)
-@@ -1025,7 +1043,7 @@ fn denoise(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -1093,7 +1111,7 @@ fn denoise(@builtin(global_invocation_id) id: vec3<u32>) {
          return;
      }
      let px = vec2<i32>(id.xy);
@@ -6943,7 +7003,7 @@ index e56bd4e5d..cb5d3c2da 100644
  }
  
  @compute @workgroup_size(8, 8)
-@@ -1037,7 +1055,7 @@ fn denoise_final(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -1105,7 +1123,7 @@ fn denoise_final(@builtin(global_invocation_id) id: vec3<u32>) {
      let d = denoised(px, true);
      let v = saturate(d.rg * OCCLUSION_TERM_SCALE);
      let b = bent_of(d.ba);
@@ -6952,7 +7012,7 @@ index e56bd4e5d..cb5d3c2da 100644
  }
  
  // ---- 5: back to the scene's resolution
-@@ -1048,99 +1066,169 @@ fn denoise_final(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -1116,99 +1134,169 @@ fn denoise_final(@builtin(global_invocation_id) id: vec3<u32>) {
  // surface seen at a grazing angle two pixels apart, by a few percent.
  const UPSAMPLE_DEPTH_FALLOFF: f32 = 30.0;
  
@@ -7203,7 +7263,7 @@ index e56bd4e5d..cb5d3c2da 100644
 +    }
  }
 diff --git a/crates/aurora-render/src/shaders/object.wgsl b/crates/aurora-render/src/shaders/object.wgsl
-index 5fcad5d3e..17939861d 100644
+index 30eddec5d..9b07b1d35 100644
 --- a/crates/aurora-render/src/shaders/object.wgsl
 +++ b/crates/aurora-render/src/shaders/object.wgsl
 @@ -186,7 +186,8 @@ fn portal_noise(p: vec2<f32>) -> f32 {
@@ -7216,7 +7276,7 @@ index 5fcad5d3e..17939861d 100644
      let q = (uv * 2.0 - vec2<f32>(1.0)) * PORTAL_SURFACE_SCALE;
      let r = length(q);
      let angle = atan2(q.y, q.x);
-@@ -2578,10 +2579,18 @@ fn eval_material(in: VsOut, front: bool) -> Material {
+@@ -2578,11 +2579,19 @@ fn eval_material(in: VsOut, front: bool) -> Material {
      return avatar_snow_on(avatar_wet_on(eval_material_base(in, front), in), in, front, d);
  }
  
@@ -7225,6 +7285,7 @@ index 5fcad5d3e..17939861d 100644
 +}
 +
  fn eval_material_base(in: VsOut, front: bool) -> Material {
+     set_shadow_surface(in.clip, in.world_pos, in.normal);
 -    portal_clip(records[in.record], in.world_pos);
 -    rez_fw = fwidth(in.world_pos);
 -    let rec = records[in.record];
@@ -7238,7 +7299,7 @@ index 5fcad5d3e..17939861d 100644
      var m: Material;
      let base_s = sample_tex(rec.tex.x, in.uv);
      // each map with its own transform (legacy and PBR materials). A map the
-@@ -2835,25 +2844,29 @@ fn legacy_light(col_in: vec3<f32>, base: vec3<f32>, unlit: f32, spec: vec4<f32>,
+@@ -2836,25 +2845,29 @@ fn legacy_light(col_in: vec3<f32>, base: vec3<f32>, unlit: f32, spec: vec4<f32>,
      var gloss_sky = sky;
      var env_sky = sky;
      if (probes_on()) {
@@ -7284,7 +7345,7 @@ index 5fcad5d3e..17939861d 100644
          }
      }
      // and both take the mirror, the environment as fully glossy
-@@ -2898,17 +2911,20 @@ fn legacy_light(col_in: vec3<f32>, base: vec3<f32>, unlit: f32, spec: vec4<f32>,
+@@ -2899,17 +2912,20 @@ fn legacy_light(col_in: vec3<f32>, base: vec3<f32>, unlit: f32, spec: vec4<f32>,
  // material with an environment, or a glossy one with a local light or a
  // projector over it (the sun's highlight never glares). A glossy hair far
  // from any local light keeps leaving before the lighting (fs_blend).
@@ -7309,7 +7370,7 @@ index 5fcad5d3e..17939861d 100644
      return any((lights.held | lights.projectors) != vec2<u32>(0u));
  }
  
-@@ -2929,7 +2945,6 @@ fn legacy_local_spec(spec: vec4<f32>, env: f32, n: vec3<f32>, v: vec3<f32>, worl
+@@ -2930,7 +2946,6 @@ fn legacy_local_spec(spec: vec4<f32>, env: f32, n: vec3<f32>, v: vec3<f32>, worl
          return col;
      }
      var lights = light_walk(world_pos, frag);
@@ -7317,7 +7378,7 @@ index 5fcad5d3e..17939861d 100644
      if (spec.a > 0.0) {
          let share = local_share(frag);
          for (var i = next_light(&lights); i >= 0; i = next_light(&lights)) {
-@@ -2946,30 +2961,33 @@ fn legacy_local_spec(spec: vec4<f32>, env: f32, n: vec3<f32>, v: vec3<f32>, worl
+@@ -2947,30 +2962,33 @@ fn legacy_local_spec(spec: vec4<f32>, env: f32, n: vec3<f32>, v: vec3<f32>, worl
              }
          }
      }
@@ -7375,7 +7436,7 @@ index 5fcad5d3e..17939861d 100644
                  }
              }
          }
-@@ -3067,18 +3085,18 @@ fn rez_hologram(col: vec3<f32>, in: VsOut, n: vec3<f32>, g: f32, h: f32, t: f32,
+@@ -3068,18 +3086,18 @@ fn rez_hologram(col: vec3<f32>, in: VsOut, n: vec3<f32>, g: f32, h: f32, t: f32,
  
  // The effect's progress, 0 to 1, over the time held above the mode's byte
  // (ms).
@@ -7401,7 +7462,7 @@ index 5fcad5d3e..17939861d 100644
      if (derez) {
          t = clamp(t / REZ_DEREZ_LINE, 0.0, 1.0);
      }
-@@ -3092,68 +3110,78 @@ fn rez_line(rec: DrawRecord, elapsed: f32) -> vec2<f32> {
+@@ -3093,68 +3111,78 @@ fn rez_line(rec: DrawRecord, elapsed: f32) -> vec2<f32> {
  }
  
  // A derez's fading front, in heights from the bottom (above 1: none yet).
@@ -7502,7 +7563,7 @@ index 5fcad5d3e..17939861d 100644
      let level = rez_level(n);
      if (mode == REZ_HOLOGRAM) {
          // the gradient from the bottom up; its lines trace in from the
-@@ -3168,11 +3196,11 @@ fn rez_apply(rec: DrawRecord, in: VsOut, n: vec3<f32>, col: vec3<f32>) -> vec3<f
+@@ -3169,11 +3197,11 @@ fn rez_apply(rec: DrawRecord, in: VsOut, n: vec3<f32>, col: vec3<f32>) -> vec3<f
      }
      if (mode == REZ_FADE) {
          // loaded with no line for it: the grid gives way to the textures
@@ -7516,7 +7577,7 @@ index 5fcad5d3e..17939861d 100644
      let above = in.world_pos.z - lb.x;
      let band = lb.y;
      if (mode == REZ_GLINT) {
-@@ -3181,7 +3209,7 @@ fn rez_apply(rec: DrawRecord, in: VsOut, n: vec3<f32>, col: vec3<f32>) -> vec3<f
+@@ -3182,7 +3210,7 @@ fn rez_apply(rec: DrawRecord, in: VsOut, n: vec3<f32>, col: vec3<f32>) -> vec3<f
          // as without the glint), the others show their surface, with a
          // short trail under the line
          var base = col;
@@ -7525,7 +7586,7 @@ index 5fcad5d3e..17939861d 100644
              base = rez_hologram(col, in, n, h, h, f32(frame.anim_clock.x) * 0.001, style);
          }
          let below = 1.0 - smoothstep(-band * 0.5, band * 0.5, above);
-@@ -3205,7 +3233,7 @@ fn rez_apply(rec: DrawRecord, in: VsOut, n: vec3<f32>, col: vec3<f32>) -> vec3<f
+@@ -3206,7 +3234,7 @@ fn rez_apply(rec: DrawRecord, in: VsOut, n: vec3<f32>, col: vec3<f32>) -> vec3<f
      c = c + mix(rez_gradient(0.0), vec3<f32>(1.0), 0.65) * core * 5.0 + rez_gradient(0.15) * halo * 1.6;
      if (mode == REZ_DEREZ) {
          // the fading front, in the gradient's deep end
@@ -7534,7 +7595,7 @@ index 5fcad5d3e..17939861d 100644
          c = c + rez_gradient(1.0) * exp(-pow(hf / 0.03, 2.0)) * 2.0 * level;
      }
      return c;
-@@ -3219,12 +3247,13 @@ fn rez_level(n: vec3<f32>) -> f32 {
+@@ -3220,12 +3248,13 @@ fn rez_level(n: vec3<f32>) -> f32 {
  
  // What the effect adds to the glow pass (fs_glow): the line and, softly,
  // the lines of the grid.
@@ -7551,7 +7612,7 @@ index 5fcad5d3e..17939861d 100644
      let n = normalize(in.normal);
      let grid = rez_lines(in.world_pos, n, 0.25) * 0.25;
      if (mode == REZ_HOLOGRAM) {
-@@ -3233,7 +3262,7 @@ fn rez_glow(rec: DrawRecord, in: VsOut) -> f32 {
+@@ -3234,7 +3263,7 @@ fn rez_glow(rec: DrawRecord, in: VsOut) -> f32 {
      if (mode == REZ_FADE) {
          return 0.0;
      }
@@ -7560,7 +7621,7 @@ index 5fcad5d3e..17939861d 100644
      let above = in.world_pos.z - lb.x;
      let line = exp(-pow(above / (lb.y * 1.2), 2.0)) * rez_level(n);
      if (mode == REZ_GLINT) {
-@@ -3248,11 +3277,38 @@ fn shade(in: VsOut, front: bool) -> Shaded {
+@@ -3249,11 +3278,38 @@ fn shade(in: VsOut, front: bool) -> Shaded {
  }
  
  // Lighting, haze and fog of an evaluated material. Nothing here takes a
@@ -7600,7 +7661,7 @@ index 5fcad5d3e..17939861d 100644
      legacy_glare = 0.0;
      legacy_nan = false;
      surface_occlusion = m.occlusion;
-@@ -3274,22 +3330,10 @@ fn shade_material(in: VsOut, m_in: Material) -> Shaded {
+@@ -3275,22 +3331,10 @@ fn shade_material(in: VsOut, m_in: Material) -> Shaded {
      screen_share = 1.0;
      contact_share = 1.0;
      contact_glass = 1.0;
@@ -7626,7 +7687,7 @@ index 5fcad5d3e..17939861d 100644
          let share = blend_screen_share(coverage);
          let screen = frame_misc().x > 0.5;
          let contact = SHADOW_PATH && frame_contact().x > 0.5 && frame_contact().y > 0.5;
-@@ -3327,7 +3371,7 @@ fn shade_material(in: VsOut, m_in: Material) -> Shaded {
+@@ -3328,7 +3372,7 @@ fn shade_material(in: VsOut, m_in: Material) -> Shaded {
                  read_layer_direct(in.clip.xy, distance(in.world_pos, frame.camera_pos.xyz));
              }
          }
@@ -7635,7 +7696,7 @@ index 5fcad5d3e..17939861d 100644
                  (traced_mode(TRACED_INDIRECT | TRACED_BLEND_DEPTH) || (TRACE_PATH && (frame_light_mode_z() & LOCAL_TRACED) != 0u))) {
              // The last mip gives the face's typical coverage, independent
              // of zoom. A tinted or uniformly translucent pane keeps the
-@@ -3414,7 +3458,7 @@ fn shade_material(in: VsOut, m_in: Material) -> Shaded {
+@@ -3415,7 +3459,7 @@ fn shade_material(in: VsOut, m_in: Material) -> Shaded {
          }
          col = (col + m.emissive) * ll_final_scale() + local;
          // the snow's glints on an avatar, in the sun only (avatar_snow_on)
@@ -7644,7 +7705,7 @@ index 5fcad5d3e..17939861d 100644
          // (ll_haze scales what it is given by a.atten, then adds its glow)
          own = (local + m.emissive * ll_final_scale()) * a.atten;
          col = ll_haze(col + caustic_light, a);
-@@ -3431,6 +3475,10 @@ fn shade_material(in: VsOut, m_in: Material) -> Shaded {
+@@ -3432,6 +3476,10 @@ fn shade_material(in: VsOut, m_in: Material) -> Shaded {
          // a sky with a probe ambiance: softenLightF's non-classic branch, a
          // face without a PBR material lit as a legacy one
          let legacy = !pbr_lit;
@@ -7655,7 +7716,7 @@ index 5fcad5d3e..17939861d 100644
          col = shade_pbr(m.color.rgb, m.metallic, m.roughness, env_roughness(m), m.ao, m.n, v, in.world_pos, sh, in.clip.xy, legacy) + m.emissive;
          own += shade_pbr_local;
          if (m.legacy_spec.a > 0.0 || m.legacy_env > 0.0 || m.unlit > 0.0) {
-@@ -3446,7 +3494,8 @@ fn shade_material(in: VsOut, m_in: Material) -> Shaded {
+@@ -3447,7 +3495,8 @@ fn shade_material(in: VsOut, m_in: Material) -> Shaded {
              own = m.emissive + shade_pbr_local * (1.0 - clamp(m.unlit, 0.0, 1.0)) * (1.0 - clamp(m.legacy_env, 0.0, 1.0)) + local_spec;
          }
          // the snow's glints on an avatar, in the sun only (avatar_snow_on)
@@ -7665,7 +7726,7 @@ index 5fcad5d3e..17939861d 100644
      }
      if ((rec.flags.x & FLAG_HIGHLIGHT) != 0u) {
          col = mix(col, vec3<f32>(0.55, 0.36, 0.96), 0.35);
-@@ -3455,7 +3504,7 @@ fn shade_material(in: VsOut, m_in: Material) -> Shaded {
+@@ -3456,7 +3505,7 @@ fn shade_material(in: VsOut, m_in: Material) -> Shaded {
      if(water_fx_on(256u) && in.world_pos.z<water_level_over(in.world_pos.xy) && (rec.flags.x & FLAG_FULLBRIGHT) == 0u) {
          col = water_scene_lit(col, own, in.world_pos);
      }
@@ -7674,7 +7735,7 @@ index 5fcad5d3e..17939861d 100644
      let in_water = water_fogs_source(in.world_pos);
      if (!hazed || in_water) {
          col = apply_fog_known(col, in.world_pos, in_water);
-@@ -3468,14 +3517,15 @@ fn shade_material(in: VsOut, m_in: Material) -> Shaded {
+@@ -3469,14 +3518,15 @@ fn shade_material(in: VsOut, m_in: Material) -> Shaded {
      // Studio isolation leaves the live avatar and attachments in this pass.
      // Blend the final radiance, preserving material alpha/cutouts and never
      // editing their records. HUDs use fs_hud and scenery carries its own bit.
@@ -7693,7 +7754,7 @@ index 5fcad5d3e..17939861d 100644
          alpha = max(alpha, legacy_glare_alpha(m.unlit) * rec.base_color.a);
      }
      s.color = vec4<f32>(finite_hdr(light_tiles_checked(col, in.world_pos, in.clip.xy)), alpha);
-@@ -3551,12 +3601,12 @@ fn fs_opaque(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec4
+@@ -3552,12 +3602,12 @@ fn fs_opaque(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec4
  
  @fragment
  fn fs_mask(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
@@ -7709,7 +7770,7 @@ index 5fcad5d3e..17939861d 100644
      if ((ALPHA_TO_COVERAGE && alpha <= 0.0) || edge_out(in.record, in.clip.xy)) { discard; }
      return vec4<f32>(shade_material(in, m).color.rgb, alpha);
  }
-@@ -3585,10 +3635,10 @@ fn fs_opaque_g(in: VsOut, @builtin(front_facing) front: bool) -> GOut {
+@@ -3586,10 +3636,10 @@ fn fs_opaque_g(in: VsOut, @builtin(front_facing) front: bool) -> GOut {
  
  @fragment
  fn fs_mask_g(in: VsOut, @builtin(front_facing) front: bool) -> GOut {
@@ -7723,7 +7784,7 @@ index 5fcad5d3e..17939861d 100644
      if ((ALPHA_TO_COVERAGE && alpha <= 0.0) || edge_out(in.record, in.clip.xy)) { discard; }
      let s = shade_material(in, m);
      var o: GOut;
-@@ -3601,7 +3651,7 @@ fn fs_mask_g(in: VsOut, @builtin(front_facing) front: bool) -> GOut {
+@@ -3602,7 +3652,7 @@ fn fs_mask_g(in: VsOut, @builtin(front_facing) front: bool) -> GOut {
  // Planar reflection passes (water, mirror): clip plane + alpha test.
  @fragment
  fn fs_reflect(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
@@ -7732,7 +7793,7 @@ index 5fcad5d3e..17939861d 100644
      // A mirrored view (water, mirror, the faces of a probe) flips the winding: the side facing
      // its camera is the one rasterized as a back face. Single-sided faces
      // show that side only, as in the Legacy Viewer's culled reflection and
-@@ -3611,7 +3661,7 @@ fn fs_reflect(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec
+@@ -3612,7 +3662,7 @@ fn fs_reflect(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec
      if (!facing && (rec.flags.x & FLAG_DOUBLE_SIDED) == 0u) {
          discard;
      }
@@ -7741,7 +7802,7 @@ index 5fcad5d3e..17939861d 100644
      // The clip plane and the alpha mask before the lights, as fs_mask
      // (#2185): a grass blade's empty texels and what lies beyond the water
      // plane were lit in full, then thrown away (#3442: the water reflection
-@@ -3643,20 +3693,20 @@ fn fs_reflect(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec
+@@ -3644,20 +3694,20 @@ fn fs_reflect(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec
  // renderGeomPostDeferred). fs_blend's rules with fs_reflect's side and clip.
  @fragment
  fn fs_reflect_blend(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
@@ -7765,7 +7826,7 @@ index 5fcad5d3e..17939861d 100644
      if (c.a < 0.004) {
          discard;
      }
-@@ -3682,12 +3732,14 @@ fn fs_blend(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec4<
+@@ -3683,12 +3733,14 @@ fn fs_blend(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec4<
      // The batch mixes material sidedness: reject single-sided backs before
      // texture samples, keeping glTF doubleSided backs and their flipped normals.
      if (!front && (records[in.record].flags.x & FLAG_DOUBLE_SIDED) == 0u) { discard; }
@@ -7786,7 +7847,7 @@ index 5fcad5d3e..17939861d 100644
      }
      // (not the portal surfaces above: they are not split by the water, and
      // stay drawn whole after it, as before. The ban lines are clipped to the
-@@ -3698,7 +3750,7 @@ fn fs_blend(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec4<
+@@ -3699,7 +3751,7 @@ fn fs_blend(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec4<
      // fainter ones, by the alpha of fs_depth_contact; tested before the
      // material, which the other pass's texels then never evaluate
      if (BLEND_SPLIT != 0u) {
@@ -7795,7 +7856,7 @@ index 5fcad5d3e..17939861d 100644
          let half = sample_tex(rec.tex.x, in.uv).a * rec.base_color.a >= 0.5;
          if ((BLEND_SPLIT == 1u) != half) {
              discard;
-@@ -3707,17 +3759,17 @@ fn fs_blend(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec4<
+@@ -3708,17 +3760,17 @@ fn fs_blend(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec4<
      let m = eval_material(in, front);
      // a legacy material's empty texels may still glare (materialF.glsl has
      // no early test): lit first, their alpha is known after shade_material
@@ -7816,7 +7877,7 @@ index 5fcad5d3e..17939861d 100644
      if (c.a < 0.004) {
          discard;
      }
-@@ -3864,23 +3916,23 @@ fn blend_alpha(in: VsOut, front: bool) -> f32 {
+@@ -3865,23 +3917,23 @@ fn blend_alpha(in: VsOut, front: bool) -> f32 {
      }
      let portal_aa = max(length(fwidth(in.uv)) * 2.0 * PORTAL_SURFACE_SCALE, 0.001);
      if ((records[in.record].flags.x & FLAG_PORTAL_EFFECT) != 0u) {
@@ -7845,7 +7906,7 @@ index 5fcad5d3e..17939861d 100644
  }
  
  @fragment
-@@ -4292,10 +4344,10 @@ fn blend_sample(idx: u32, uv: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>) -> vec4<f
+@@ -4293,10 +4345,10 @@ fn blend_sample(idx: u32, uv: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>) -> vec4<f
  // The glow of a blended fragment (`glow_amount`, which leaves where this
  // gives 0).
  fn blend_glow(in: VsOut, dx: vec2<f32>, dy: vec2<f32>) -> f32 {
@@ -7858,7 +7919,7 @@ index 5fcad5d3e..17939861d 100644
      }
      var a = 0.0;
      if (rec.emissive.w > 0.0) {
-@@ -4308,7 +4360,7 @@ fn blend_glow(in: VsOut, dx: vec2<f32>, dy: vec2<f32>) -> f32 {
+@@ -4309,7 +4361,7 @@ fn blend_glow(in: VsOut, dx: vec2<f32>, dy: vec2<f32>) -> f32 {
              a = blend_sample(rec.tex.x, in.uv, dx, dy).a * rec.emissive.w;
          }
      }
@@ -7867,7 +7928,7 @@ index 5fcad5d3e..17939861d 100644
  }
  
  // What the pass of the blended faces draws, of the fragments that take no
-@@ -4334,7 +4386,7 @@ fn fs_blend_once(in: VsOut, @builtin(front_facing) front: bool) -> BlendOnce {
+@@ -4335,7 +4387,7 @@ fn fs_blend_once(in: VsOut, @builtin(front_facing) front: bool) -> BlendOnce {
      let dx = dpdx(in.uv);
      let dy = dpdy(in.uv);
      rez_fw = fwidth(in.world_pos);
@@ -7876,7 +7937,7 @@ index 5fcad5d3e..17939861d 100644
      // (the batch mixes material sidedness)
      if (!front && (rec.flags.x & FLAG_DOUBLE_SIDED) == 0u) {
          discard;
-@@ -4342,14 +4394,14 @@ fn fs_blend_once(in: VsOut, @builtin(front_facing) front: bool) -> BlendOnce {
+@@ -4343,14 +4395,14 @@ fn fs_blend_once(in: VsOut, @builtin(front_facing) front: bool) -> BlendOnce {
      }
      // its material and its alpha, as fs_blend: an empty texel, which most
      // are, leaves here unless it may glare or glow
@@ -7894,7 +7955,7 @@ index 5fcad5d3e..17939861d 100644
      } else {
          water_clip(in.world_pos);
          m = eval_material(in, front);
-@@ -4358,7 +4410,7 @@ fn fs_blend_once(in: VsOut, @builtin(front_facing) front: bool) -> BlendOnce {
+@@ -4359,7 +4411,7 @@ fn fs_blend_once(in: VsOut, @builtin(front_facing) front: bool) -> BlendOnce {
              return out;
          }
          a = m.color.a * rez;
@@ -7903,7 +7964,7 @@ index 5fcad5d3e..17939861d 100644
      }
      var a8 = u32(clamp(a, 0.0, 1.0) * 255.0 + 0.5);
      let shows = (a >= 0.004 && a8 != 0u) || glare;
-@@ -4379,7 +4431,7 @@ fn fs_blend_once(in: VsOut, @builtin(front_facing) front: bool) -> BlendOnce {
+@@ -4380,7 +4432,7 @@ fn fs_blend_once(in: VsOut, @builtin(front_facing) front: bool) -> BlendOnce {
      }
      let pixel = blend_pixel(in.clip);
      let head = pixel * 4u;
@@ -7912,7 +7973,7 @@ index 5fcad5d3e..17939861d 100644
      let key = place << 8u;
      // Ignore the count under the cut, including on an exact depth tie.
      if (place < (atomicLoad(&blend_front[head + BLEND_HEAD_CUT]) >> 8u)) {
-@@ -4393,7 +4445,7 @@ fn fs_blend_once(in: VsOut, @builtin(front_facing) front: bool) -> BlendOnce {
+@@ -4394,7 +4446,7 @@ fn fs_blend_once(in: VsOut, @builtin(front_facing) front: bool) -> BlendOnce {
      if (shows) {
          if (portal) {
              let portal_aa = max(length(abs(dx) + abs(dy)) * 2.0 * PORTAL_SURFACE_SCALE, 0.001);
@@ -7921,7 +7982,7 @@ index 5fcad5d3e..17939861d 100644
              light = rain_veiled(apply_fog(surface.color * frame.sky_cloud_pd2.w, in.world_pos), in.world_pos) * surface.alpha;
          } else {
              let c = shade_material(in, m).color;
-@@ -4987,20 +5039,22 @@ fn fs_glow(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f
+@@ -4988,20 +5040,22 @@ fn fs_glow(in: VsOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f
  fn glow_amount(in: VsOut, front: bool) -> f32 {
      let portal_aa = max(length(fwidth(in.uv)) * 2.0 * PORTAL_SURFACE_SCALE, 0.001);
      if ((records[in.record].flags.x & FLAG_PORTAL_EFFECT) != 0u) {
@@ -7948,7 +8009,7 @@ index 5fcad5d3e..17939861d 100644
      }
      water_clip(in.world_pos);
      if (!front && (rec.flags.x & FLAG_DOUBLE_SIDED) == 0u) {
-@@ -5020,7 +5074,7 @@ fn glow_amount(in: VsOut, front: bool) -> f32 {
+@@ -5021,7 +5075,7 @@ fn glow_amount(in: VsOut, front: bool) -> f32 {
      } else {
          a = base.a * rec.emissive.w;
      }
@@ -7957,7 +8018,7 @@ index 5fcad5d3e..17939861d 100644
      if (a <= 0.0) {
          discard;
      }
-@@ -6030,7 +6084,7 @@ fn fs_impostor_capture_blend(in: VsOut, @builtin(front_facing) front: bool) -> @
+@@ -6058,7 +6112,7 @@ fn fs_impostor_capture_blend(in: VsOut, @builtin(front_facing) front: bool) -> @
      if ((rec.flags.x & FLAG_ALPHA_MASK) != 0u && m.color.a < rec.params.w) {
          discard;
      }
@@ -7966,7 +8027,7 @@ index 5fcad5d3e..17939861d 100644
          discard;
      }
      let s = shade_material(in, m);
-@@ -6063,7 +6117,7 @@ fn fs_impostor_capture_faint(in: VsOut, @builtin(front_facing) front: bool) -> @
+@@ -6091,7 +6145,7 @@ fn fs_impostor_capture_faint(in: VsOut, @builtin(front_facing) front: bool) -> @
      // (the lighting only raises an alpha: a solid texel stays the other
      // pass's, an empty one stays empty unless it may glare)
      if (m.color.a >= IMPOSTOR_SOLID_ALPHA ||
@@ -8645,10 +8706,10 @@ index 79cf4552c..26b33e63a 100644
                  continue;
              }
 diff --git a/crates/aurora-render/src/shaders/rt_gi.wgsl b/crates/aurora-render/src/shaders/rt_gi.wgsl
-index 272d8e5fd..fc0a45e49 100644
+index 8f59b1ca6..bf2cc1a03 100644
 --- a/crates/aurora-render/src/shaders/rt_gi.wgsl
 +++ b/crates/aurora-render/src/shaders/rt_gi.wgsl
-@@ -1303,20 +1303,23 @@ fn cs_gi_reuse(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -1314,20 +1314,23 @@ fn cs_gi_reuse(@builtin(global_invocation_id) id: vec3<u32>) {
      var sum = worth(own.light, own.hit, origin, n) * own.weight * own.rays;
      // the neighbours taken: where their rays start, facing what, how far
      // from the eye, the rays of their pick
@@ -8680,7 +8741,7 @@ index 272d8e5fd..fc0a45e49 100644
      for (var k = 0u; k < taken; k++) {
          let radius = NEIGHBOUR_REACH * params.grid.y * sqrt((f32(k) + u.x) / f32(taken));
          let angle = 2.0 * PI * (u.y + f32(k) * 0.61803399);
-@@ -1342,10 +1345,17 @@ fn cs_gi_reuse(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -1353,10 +1356,17 @@ fn cs_gi_reuse(@builtin(global_invocation_id) id: vec3<u32>) {
          let theirs = unpack_pick(textureLoad(hit_tex, q, 0), textureLoad(pick_tex, q, 0));
          let dist_q = distance(at_q, params.camera.xyz);
          let origin_q = ray_origin(at_q, flat_q, dist_q);
@@ -8702,7 +8763,7 @@ index 272d8e5fd..fc0a45e49 100644
          if (theirs.weight <= 0.0) {
              continue;
          }
-@@ -1394,21 +1404,24 @@ fn cs_gi_reuse(@builtin(global_invocation_id) id: vec3<u32>) {
+@@ -1405,21 +1415,24 @@ fn cs_gi_reuse(@builtin(global_invocation_id) id: vec3<u32>) {
          let facing = max(dot(n, normalize(pick.hit - origin)), 0.0);
          var among = own.rays * facing;
          var drawn = facing;
@@ -8742,7 +8803,7 @@ index 272d8e5fd..fc0a45e49 100644
          }
          let weight = min(sum * drawn / (among * p), WEIGHT_MAX);
 diff --git a/crates/aurora-render/src/shaders/rt_lights.wgsl b/crates/aurora-render/src/shaders/rt_lights.wgsl
-index 497faea0e..5a794a664 100644
+index 7d2ceb8c3..e02230238 100644
 --- a/crates/aurora-render/src/shaders/rt_lights.wgsl
 +++ b/crates/aurora-render/src/shaders/rt_lights.wgsl
 @@ -748,26 +748,32 @@ fn lamp_meets(c: RayIntersection, posed: bool, dir: vec3<f32>, curved: bool, own
@@ -9985,10 +10046,10 @@ index 000000000..4bdd3a95d
 +    textureStore(out_tex, pixel, vec4<f32>(mask, sh, 0.0, 0.0));
 +}
 diff --git a/crates/aurora-render/src/shaders/rt_sun_ray.wgsl b/crates/aurora-render/src/shaders/rt_sun_ray.wgsl
-index 46b307d16..70fd04fed 100644
+index 7da6f395b..86a2daf4a 100644
 --- a/crates/aurora-render/src/shaders/rt_sun_ray.wgsl
 +++ b/crates/aurora-render/src/shaders/rt_sun_ray.wgsl
-@@ -67,8 +67,150 @@ fn sun_ray(
+@@ -67,8 +67,180 @@ fn sun_ray(
      stopped_at: ptr<function, f32>,
      shift: ptr<function, f32>,
  ) -> vec4<f32> {
@@ -10036,6 +10097,7 @@ index 46b307d16..70fd04fed 100644
 +    glass_rode = ride_glass;
 +    let ray = RayDesc(flags, select(SOLID, SOLID | GLASS, ride_glass) | STRANDS, 0.0, reach, origin, dir);
 +    let lying = lying_on(n, dir, dist);
++    lain = 0.0;
 +    var shadow = 0.0;
 +    var glass = vec3<f32>(1.0);
 +    if (curved) {
@@ -10048,7 +10110,21 @@ index 46b307d16..70fd04fed 100644
 +            rayQueryConfirmIntersection(&rq);
 +        }
 +    }
-+    if (rayQueryGetCommittedIntersection(&rq).kind != RAY_QUERY_INTERSECTION_NONE) {
++    var met = rayQueryGetCommittedIntersection(&rq);
++    if (met.kind == RAY_QUERY_INTERSECTION_NONE && lain > 0.0) {
++        rayQueryInitialize(
++            &rq,
++            scene_tlas,
++            RayDesc(RAY_FLAG_CULL_BACK_FACING | RAY_FLAG_FORCE_NO_OPAQUE | RAY_FLAG_TERMINATE_ON_FIRST_HIT, SOLID, 0.0, lain, origin, dir),
++        );
++        while (rayQueryProceed(&rq)) {
++            if (way_in(rayQueryGetCandidateIntersection(&rq), dir)) {
++                rayQueryConfirmIntersection(&rq);
++            }
++        }
++        met = rayQueryGetCommittedIntersection(&rq);
++    }
++    if (met.kind != RAY_QUERY_INTERSECTION_NONE) {
 +        shadow = 1.0;
 +    } else if (posed) {
 +        rayQueryInitialize(&rq, posed_tlas, ray);
@@ -10098,6 +10174,7 @@ index 46b307d16..70fd04fed 100644
 +    let flags = select(SHADOW_CULL, RAY_FLAG_NONE, curved) | RAY_FLAG_TERMINATE_ON_FIRST_HIT
 +        | select(RAY_FLAG_NONE, RAY_FLAG_FORCE_NO_OPAQUE, curved);
 +    let lying = lying_on(n, dir, dist);
++    lain = 0.0;
 +    var shadow = 0.0;
 +    if (curved) {
 +        turned_ray_starts();
@@ -10109,7 +10186,21 @@ index 46b307d16..70fd04fed 100644
 +            rayQueryConfirmIntersection(&rq);
 +        }
 +    }
-+    if (rayQueryGetCommittedIntersection(&rq).kind != RAY_QUERY_INTERSECTION_NONE) {
++    var met = rayQueryGetCommittedIntersection(&rq);
++    if (met.kind == RAY_QUERY_INTERSECTION_NONE && lain > 0.0) {
++        rayQueryInitialize(
++            &rq,
++            scene_tlas,
++            RayDesc(RAY_FLAG_CULL_BACK_FACING | RAY_FLAG_FORCE_NO_OPAQUE | RAY_FLAG_TERMINATE_ON_FIRST_HIT, SOLID, 0.0, lain, origin, dir),
++        );
++        while (rayQueryProceed(&rq)) {
++            if (way_in(rayQueryGetCandidateIntersection(&rq), dir)) {
++                rayQueryConfirmIntersection(&rq);
++            }
++        }
++        met = rayQueryGetCommittedIntersection(&rq);
++    }
++    if (met.kind != RAY_QUERY_INTERSECTION_NONE) {
 +        shadow = 1.0;
 +    } else if (posed) {
 +        rayQueryInitialize(&rq, posed_tlas, RayDesc(flags, SOLID | STRANDS, 0.0, reach, origin, dir));
@@ -10141,7 +10232,7 @@ index 46b307d16..70fd04fed 100644
      // the faces turned from the sun let it through (#3895, rt_common.wgsl
      // `SHADOW_CULL`), but on a curved pixel, whose own mesh `shadows` sorts
      // (and lets those faces through itself: `shadows_at`)
-@@ -121,7 +263,7 @@ fn sun_ray(
+@@ -143,7 +315,7 @@ fn sun_ray(
          if (worn.kind != RAY_QUERY_INTERSECTION_NONE) {
              shadow = 1.0;
              *stopped_at = worn.t;
@@ -10150,7 +10241,7 @@ index 46b307d16..70fd04fed 100644
              *shift = max(*shift, caster_shift(worn.instance_custom_data, origin + dir * worn.t));
          }
      }
-@@ -188,7 +330,7 @@ fn sun_meets(c: RayIntersection, posed: bool, dir: vec3<f32>, flat: vec3<f32>, l
+@@ -231,7 +403,7 @@ fn sun_meets(c: RayIntersection, posed: bool, dir: vec3<f32>, flat: vec3<f32>, l
      let h = hit_of(posed, c.instance_custom_data, c.geometry_index, c.primitive_index);
      let blended = (record_vec(h.record, RECORD_FLAGS).x & FLAG_ALPHA_BLEND) != 0u;
      if (blended && is_strand(h)) {
@@ -10159,16 +10250,16 @@ index 46b307d16..70fd04fed 100644
          if (stops) {
              stop_note(5u);
          }
-@@ -201,7 +343,7 @@ fn sun_meets(c: RayIntersection, posed: bool, dir: vec3<f32>, flat: vec3<f32>, l
+@@ -244,7 +416,7 @@ fn sun_meets(c: RayIntersection, posed: bool, dir: vec3<f32>, flat: vec3<f32>, l
          glass_weighed += u32(pane.a > 0.0);
          return false;
      }
 -    if (lies_on(c, posed, dir, flat, lying)) {
 +    if (lies_on_at(c, h, dir, flat, lying)) {
-         return false;
-     }
-     if ((record_vec(h.record, RECORD_FLAGS).x & FLAG_ALPHA_MASK) != 0u) {
-@@ -209,3 +351,43 @@ fn sun_meets(c: RayIntersection, posed: bool, dir: vec3<f32>, flat: vec3<f32>, l
+         // (`sun_ray` asks for the front this ray entered by, which the
+         // culling left out; not with `AURORA_RT_AB`'s `fold` taken out)
+         if (!posed && cull_leaves_out(true) && !two_sided(h.record) && (tex_clock.w & 16u) == 0u) {
+@@ -257,3 +429,49 @@ fn sun_meets(c: RayIntersection, posed: bool, dir: vec3<f32>, flat: vec3<f32>, l
      }
      return shadows_at(c, h, dir, curved, 0.0);
  }
@@ -10190,6 +10281,9 @@ index 46b307d16..70fd04fed 100644
 +        return false;
 +    }
 +    if (lies_on_at(c, h, dir, flat, lying)) {
++        if (!posed && cull_leaves_out(true) && !two_sided(h.record) && (tex_clock.w & 16u) == 0u) {
++            lain = max(lain, c.t);
++        }
 +        return false;
 +    }
 +    return shadows_at(c, h, dir, curved, 0.0);
@@ -10208,37 +10302,46 @@ index 46b307d16..70fd04fed 100644
 +        return is_strand(h) && strand_stops_alpha(c, h, lying);
 +    }
 +    if (lies_on_at(c, h, dir, flat, lying)) {
++        if (!posed && cull_leaves_out(true) && !two_sided(h.record) && (tex_clock.w & 16u) == 0u) {
++            lain = max(lain, c.t);
++        }
 +        return false;
 +    }
 +    return shadows_at(c, h, dir, curved, 0.0);
 +}
 diff --git a/crates/aurora-render/src/shaders/rt_view.wgsl b/crates/aurora-render/src/shaders/rt_view.wgsl
-index a08f6d081..58cc965c5 100644
+index 96bbcef33..00eed369f 100644
 --- a/crates/aurora-render/src/shaders/rt_view.wgsl
 +++ b/crates/aurora-render/src/shaders/rt_view.wgsl
-@@ -257,13 +257,20 @@ const LAYER_REACH: f32 = 0.03;
- // the surface is not, and casts. Only the alpha-masked and blended faces
- // come here (the traversal commits the opaque ones itself): an opaque
- // sheet lying on a surface still casts.
+@@ -266,11 +266,10 @@ const LAYER_REACH: f32 = 0.03;
+ // face's surface is read. Only the alpha-masked and blended faces come
+ // here (the traversal commits the opaque ones itself): an opaque sheet
+ // lying on a surface still casts.
+-fn lies_on(c: RayIntersection, posed: bool, dir: vec3<f32>, flat: vec3<f32>, lying: f32) -> bool {
+-    if (c.kind != RAY_QUERY_INTERSECTION_TRIANGLE || c.t >= lying) {
 +fn lies_on_at(c: RayIntersection, h: Hit, dir: vec3<f32>, flat: vec3<f32>, lying: f32) -> bool {
 +    if (c.t >= lying) {
-+        return false;
-+    }
-+    let s = surface_at(h.record, h.primitive, c.barycentrics, dir);
-+    return abs(dot(s.normal, flat)) > LAYER_TURN;
-+}
-+
- fn lies_on(c: RayIntersection, posed: bool, dir: vec3<f32>, flat: vec3<f32>, lying: f32) -> bool {
-     if (c.kind != RAY_QUERY_INTERSECTION_TRIANGLE || c.t >= lying) {
          return false;
      }
-     let h = hit_of(posed, c.instance_custom_data, c.geometry_index, c.primitive_index);
--    let s = surface_at(h.record, h.primitive, c.barycentrics, dir);
--    return abs(dot(s.normal, flat)) > LAYER_TURN;
-+    return lies_on_at(c, h, dir, flat, lying);
+-    let h = hit_of(posed, c.instance_custom_data, c.geometry_index, c.primitive_index);
+     // (`AURORA_RT_AB`'s `fold` taken out, rt_shadows.rs `ab_fold_off`: from
+     // either side, as before)
+     if (c.front_face && !two_sided(h.record) && (tex_clock.w & 16u) == 0u) {
+@@ -279,6 +278,14 @@ fn lies_on(c: RayIntersection, posed: bool, dir: vec3<f32>, flat: vec3<f32>, lyi
+     let s = surface_at(h.record, h.primitive, c.barycentrics, dir);
+     return abs(dot(s.normal, flat)) > LAYER_TURN;
  }
++
++fn lies_on(c: RayIntersection, posed: bool, dir: vec3<f32>, flat: vec3<f32>, lying: f32) -> bool {
++    if (c.kind != RAY_QUERY_INTERSECTION_TRIANGLE || c.t >= lying) {
++        return false;
++    }
++    let h = hit_of(posed, c.instance_custom_data, c.geometry_index, c.primitive_index);
++    return lies_on_at(c, h, dir, flat, lying);
++}
+ const LAYER_TURN: f32 = 0.9;
  
- // The cosine of the most a layer lying on a surface may be turned from it.
+ // What a pane of glass (the candidate `c` of a sun ray, as `lies_on`)
 diff --git a/crates/aurora-render/src/shaders/taa.wgsl b/crates/aurora-render/src/shaders/taa.wgsl
 index 0d5c40660..937dbdf0e 100644
 --- a/crates/aurora-render/src/shaders/taa.wgsl
@@ -10503,10 +10606,10 @@ index 9463caa6f..d825569ac 100644
 +    }
  }
 diff --git a/crates/aurora-render/src/types.rs b/crates/aurora-render/src/types.rs
-index 6294ef4b5..a5f83eb06 100644
+index def6966d0..80b987f40 100644
 --- a/crates/aurora-render/src/types.rs
 +++ b/crates/aurora-render/src/types.rs
-@@ -1620,6 +1620,24 @@ pub struct RtTuning {
+@@ -1516,6 +1516,24 @@ pub struct RtTuning {
      /// The neighbours whose picks the indirect light's reuse weighs
      /// (rt_gi.wgsl `NEIGHBOURS`, 1 or 2): one shadow ray each.
      pub gi_neighbours: u32,
@@ -10531,7 +10634,7 @@ index 6294ef4b5..a5f83eb06 100644
  }
  
  impl Default for RtTuning {
-@@ -1636,6 +1654,11 @@ impl Default for RtTuning {
+@@ -1532,6 +1550,11 @@ impl Default for RtTuning {
              gi_step: 2,
              gi_probe_updates: crate::gi::BUDGET,
              gi_neighbours: 2,
@@ -10543,10 +10646,10 @@ index 6294ef4b5..a5f83eb06 100644
          }
      }
  }
-@@ -2023,6 +2046,10 @@ pub struct RenderSettings {
-     /// (blend_exact.rs), in every anti-aliasing mode. Off (the default),
-     /// nothing of the method is made, or kept.
-     pub oit: bool,
+@@ -1924,6 +1947,10 @@ pub struct RenderSettings {
+     /// (`ShaderPaths::kept_for_photo`), in the window's own renderer (not the
+     /// second camera's nor the VR eyes'). It changes nothing drawn.
+     pub photo_paths: bool,
 +    /// Use native 16-bit half-precision floating-point math (`SHADER_F16`) in
 +    /// GTAO, ray-traced denoise/upsample, glow, post-processing, and sun
 +    /// shafts when the graphics device supports it.
@@ -10554,15 +10657,15 @@ index 6294ef4b5..a5f83eb06 100644
  }
  
  impl RenderSettings {
-@@ -2105,6 +2132,7 @@ impl Default for RenderSettings {
-             probe_slots: 32,
+@@ -2007,6 +2034,7 @@ impl Default for RenderSettings {
              occlusion: true,
              oit: false,
+             photo_paths: false,
 +            shader_f16: true,
          }
      }
  }
-@@ -4359,9 +4387,12 @@ mod tests {
+@@ -4206,9 +4234,12 @@ mod tests {
              let start = object.find(&format!("fn {name}(")).unwrap_or_else(|| panic!("{name}"));
              object[start..start + object[start..].find("\n}").expect("end")].to_string()
          };
@@ -10576,7 +10679,7 @@ index 6294ef4b5..a5f83eb06 100644
          assert!(body("fs_shadow").contains("lod_fade_hides(rec, in.clip.xy, shadow_params.anim_clock.x, false)"));
          // an opaque face drawn masked for its fade ignores its texture alpha
          assert!(body("mask_color").contains("cutoff <= 0.0 || lod_fade_opaque(rec)"));
-@@ -4370,7 +4401,7 @@ mod tests {
+@@ -4217,7 +4248,7 @@ mod tests {
          // shows at once, as its colour
          let glow = body("glow_amount");
          let fade = glow
@@ -10586,7 +10689,7 @@ index 6294ef4b5..a5f83eb06 100644
          assert!(fade < glow.find("let base = sample_tex(").expect("the glow's texel"));
      }
 diff --git a/crates/aurora-render/src/upload.rs b/crates/aurora-render/src/upload.rs
-index 00c8b5d8f..b12d32988 100644
+index f031cd6d6..2f0d998bc 100644
 --- a/crates/aurora-render/src/upload.rs
 +++ b/crates/aurora-render/src/upload.rs
 @@ -67,7 +67,26 @@ impl PoolSize {
@@ -10617,7 +10720,7 @@ index 00c8b5d8f..b12d32988 100644
              PoolSize::Small
          } else if mappable_mb.is_some_and(|mb| mb < crate::vram::SMALL_MAPPABLE_MB) {
              PoolSize::Window
-@@ -875,6 +894,14 @@ mod tests {
+@@ -964,6 +983,14 @@ mod tests {
              assert!(size.chunks().is_sorted());
          }
          assert!(total(PoolSize::Window) << 2 <= 256 << 20);
@@ -10633,10 +10736,10 @@ index 00c8b5d8f..b12d32988 100644
  
      /// Two large uploads can stay in flight without blocking the next
 diff --git a/crates/aurora-render/src/vram.rs b/crates/aurora-render/src/vram.rs
-index e817644d1..7dfaa9c97 100644
+index 48166c630..ca24f4f59 100644
 --- a/crates/aurora-render/src/vram.rs
 +++ b/crates/aurora-render/src/vram.rs
-@@ -216,9 +216,35 @@ fn mappable_mb_of(adapter: &wgpu::Adapter) -> Option<u64> {
+@@ -303,9 +303,35 @@ fn mappable_mb_of(adapter: &wgpu::Adapter) -> Option<u64> {
      mappable_heap_bytes(&memory).map(|bytes| bytes >> 20)
  }
  
@@ -10674,7 +10777,7 @@ index e817644d1..7dfaa9c97 100644
  }
  
  /// Under this much mappable video memory, the staging pool keeps to 64 MB
-@@ -1212,4 +1238,111 @@ mod tests {
+@@ -1507,4 +1533,111 @@ mod tests {
          // the readings kept stay few: each lower than the next
          assert!(f.readings.len() <= 2, "{:?}", f.readings);
      }
@@ -11027,10 +11130,10 @@ index a2d98eea2..4f41f8f7b 100644
                  label: Some("shore map cells"),
                  layout: &self.layout,
 diff --git a/crates/aurora-viewer/src/app.rs b/crates/aurora-viewer/src/app.rs
-index 164d9cbaa..e1042f5b3 100644
+index 7cfc481b6..0365891af 100644
 --- a/crates/aurora-viewer/src/app.rs
 +++ b/crates/aurora-viewer/src/app.rs
-@@ -15883,6 +15883,7 @@ impl App {
+@@ -16012,6 +16012,7 @@ impl App {
                      depth,
                      self.settings.draw_distance,
                      self.clicks.waiting(),
@@ -11039,7 +11142,7 @@ index 164d9cbaa..e1042f5b3 100644
                  // the same pick gives the look-at its point
                  self.look_hover = point.map(|p| (idx, p));
 diff --git a/crates/aurora-viewer/src/app/gpu_recovery.rs b/crates/aurora-viewer/src/app/gpu_recovery.rs
-index 78d003227..0ce2808cc 100644
+index 754c1a582..242e1b479 100644
 --- a/crates/aurora-viewer/src/app/gpu_recovery.rs
 +++ b/crates/aurora-viewer/src/app/gpu_recovery.rs
 @@ -155,6 +155,7 @@ impl App {
@@ -11294,10 +11397,10 @@ index 38ce7c86b..cf42554b5 100644
      fn every_chunk_runs_once() {
          for chunks in [0, 1, 2, 7, 64, 1000] {
 diff --git a/crates/aurora-viewer/src/scene/jobs.rs b/crates/aurora-viewer/src/scene/jobs.rs
-index 6fee354c3..32bb76dd1 100644
+index 17ec53746..3e3a27725 100644
 --- a/crates/aurora-viewer/src/scene/jobs.rs
 +++ b/crates/aurora-viewer/src/scene/jobs.rs
-@@ -427,6 +427,15 @@ pub(crate) fn below_normal_priority() {
+@@ -451,6 +451,15 @@ pub(crate) fn below_normal_priority() {
          let nice = libc::getpriority(libc::PRIO_PROCESS, tid);
          libc::setpriority(libc::PRIO_PROCESS, tid, (nice + 10).min(19));
      }
@@ -11313,7 +11416,7 @@ index 6fee354c3..32bb76dd1 100644
  }
  
  impl JobResult {
-@@ -2761,4 +2770,21 @@ mod tests {
+@@ -3064,4 +3073,21 @@ mod tests {
              std::thread::sleep(std::time::Duration::from_millis(1));
          }
      }
@@ -11336,10 +11439,10 @@ index 6fee354c3..32bb76dd1 100644
 +    }
  }
 diff --git a/crates/aurora-viewer/src/settings.rs b/crates/aurora-viewer/src/settings.rs
-index 775abb3c3..6f073c600 100644
+index ce98128ba..3d3c7dd77 100644
 --- a/crates/aurora-viewer/src/settings.rs
 +++ b/crates/aurora-viewer/src/settings.rs
-@@ -2362,6 +2362,31 @@ pub struct Settings {
+@@ -2370,6 +2370,31 @@ pub struct Settings {
      /// (aurora-render `LampQuality` and `RtTuning::with_gi_quality`). Apart
      /// from the graphics levels, like the softness.
      pub rt_quality: u8,
@@ -11371,7 +11474,7 @@ index 775abb3c3..6f073c600 100644
      /// Anisotropic filtering: 1 (off), 2, 4, 8, 16.
      pub anisotropy: u16,
      /// Disk cache size (MB) for textures, meshes, animations, objects and inventory.
-@@ -3511,6 +3536,13 @@ impl Default for Settings {
+@@ -3524,6 +3549,13 @@ impl Default for Settings {
              rt_lamp_softness: RT_SOFTNESS,
              rt_shadow_lamps: RT_SHADOW_LAMPS_MAX,
              rt_quality: RT_QUALITY_HIGH,
@@ -11385,7 +11488,7 @@ index 775abb3c3..6f073c600 100644
              // an opt-in: the Legacy Viewer sorts its blended faces, and the
              // method's targets take video memory while it is on
              anisotropy: 8,
-@@ -5079,6 +5111,11 @@ impl Settings {
+@@ -5102,6 +5134,11 @@ impl Settings {
              lamp_softness: self.rt_lamp_softness.clamp(0.0, RT_SOFTNESS_MAX),
              projectors: self.projector_shadows,
              probes: self.rt_gi_probes,
@@ -11397,15 +11500,15 @@ index 775abb3c3..6f073c600 100644
              ..aurora_render::RtTuning::default()
          };
          let gi = aurora_render::RtTuning::gi_quality_from_env().unwrap_or(usize::from(level));
-@@ -5195,6 +5232,7 @@ impl Settings {
-             occlusion: self.occlusion_culling,
-             // the stochastic choice of the order of the blended faces
+@@ -5220,6 +5257,7 @@ impl Settings {
              oit: self.blend_order == crate::graphics_presets::BLEND_ORDER_STOCHASTIC,
+             // the photo window's (`snapshot::light::render_settings`)
+             photo_paths: false,
 +            shader_f16: self.shader_f16,
          }
      }
  
-@@ -6001,6 +6039,55 @@ mod tests {
+@@ -6026,6 +6064,55 @@ mod tests {
          }
      }
  
@@ -11474,7 +11577,7 @@ index 5e48e6f1c..04a8585e1 100644
          let input = egui::RawInput {
              screen_rect: Some(screen),
 diff --git a/crates/aurora-viewer/src/ui/options.rs b/crates/aurora-viewer/src/ui/options.rs
-index e5ad24466..2e6ad8fb4 100644
+index f09dd0ebc..3e60ff3ea 100644
 --- a/crates/aurora-viewer/src/ui/options.rs
 +++ b/crates/aurora-viewer/src/ui/options.rs
 @@ -624,6 +624,9 @@ pub struct OptionsUi {
@@ -11496,7 +11599,7 @@ index e5ad24466..2e6ad8fb4 100644
  
      pub fn set_chat_log_status(&mut self, text: impl Into<String>, warn: bool) {
 diff --git a/crates/aurora-viewer/src/ui/options/pages/graphics.rs b/crates/aurora-viewer/src/ui/options/pages/graphics.rs
-index 311e8909b..c2cafadee 100644
+index 25dcb1c23..732e1b908 100644
 --- a/crates/aurora-viewer/src/ui/options/pages/graphics.rs
 +++ b/crates/aurora-viewer/src/ui/options/pages/graphics.rs
 @@ -37,6 +37,7 @@ pub fn page(cx: &mut Cx, tab: usize) {
@@ -11607,10 +11710,10 @@ index 311e8909b..c2cafadee 100644
  /// are kept out at startup unless allowed (`aurora_render::vulkan_layers`),
  /// so the choice applies at the next start. `AURORA_VULKAN_LAYERS=keep`
 diff --git a/crates/aurora-viewer/src/ui/options/tests.rs b/crates/aurora-viewer/src/ui/options/tests.rs
-index 46ed30200..068268d12 100644
+index 9ad6d55f7..062c747d4 100644
 --- a/crates/aurora-viewer/src/ui/options/tests.rs
 +++ b/crates/aurora-viewer/src/ui/options/tests.rs
-@@ -2164,6 +2164,58 @@ fn the_ray_tracing_group_says_why_the_card_cannot_trace() {
+@@ -2165,6 +2165,58 @@ fn the_ray_tracing_group_says_why_the_card_cannot_trace() {
      assert_eq!(counts(&mut s, "").modified(Page::Graphics), 1);
  }
  
@@ -11670,10 +11773,10 @@ index 46ed30200..068268d12 100644
  /// card cannot trace; elsewhere it can be chosen.
  #[test]
 diff --git a/crates/aurora-viewer/src/ui/perf.rs b/crates/aurora-viewer/src/ui/perf.rs
-index 592a6d0c5..4c745fd92 100644
+index 93e1fd7d6..c0779837b 100644
 --- a/crates/aurora-viewer/src/ui/perf.rs
 +++ b/crates/aurora-viewer/src/ui/perf.rs
-@@ -976,6 +976,7 @@ mod tests {
+@@ -996,6 +996,7 @@ mod tests {
              dlss_folder: None,
              metalfx: Default::default(),
              metalfx_fg: Default::default(),

@@ -23,7 +23,7 @@ in
 
     src = source;
 
-    cargoHash = "sha256-qZxJiZ4Ir24A/JOTzBWXDBapq3v77yMn4DekYZuDT9w=";
+    cargoHash = "sha256-hCNWUvyC02nkm8yKmC188CeKysKhf7xRAgLmbD2jv3E=";
 
     # The source patches are tack patches on the aurora-viewer pin. These
     # patch the vendored Aurora-Viewer/wgpu crates to batch bindless Metal

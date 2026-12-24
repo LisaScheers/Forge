@@ -105,7 +105,7 @@ python3 "$(nix build --no-link --print-out-paths path:.#aurora-control)/lib/auro
 
 ## Port and package
 
-The source is currently pinned to upstream `main` (`aa29b051e`, past `v0.9.14`)
+The source is currently pinned to upstream `main` (`d4d4db1c5`, past `v0.9.14`)
 through the `aurora-viewer` tack pin; the package takes its revision and date
 from `.tack/pins.lock.json` via `packages/tack-pin.nix`. Tack applies the
 source patches in `.tack/patches/aurora-viewer/` to the pin, so an update stops
@@ -122,14 +122,20 @@ well as the former `metal-outlined-debug-view.patch`,
 `wgpu-hal-outlined-functions.patch`, and `metal-shader-cost.patch`), Apple
 MetalFX Temporal Scaler (`#5856`, `#5988`) and Frame Interpolation (`#6360` —
 wired to `metalfx_fg` via stock `wgpu`'s `as_hal_mut`, superseding our local
-`metalfx2` / `push_hal_command` wrapper), 2× faster FSR and display upscaling
-on M5 (`#6140`, `#6141`), Apple GPU GTAO upsample (`#6282`), M5 Pro RT GPU
-timer fixes (`#6359`), compute shader modules without loop bounding (`#6361`),
-reflection probe `REFRESH_CAPTURES_PER_SEC` pacing (`#6383`, superseding our
-local `scene/probes.rs` cadence patch), hybrid P-core reservation (`#6463`),
-4K ray-traced GI / lights / shadows optimizations (`#5689`, `#6293`, `#6485`),
-adaptive texture and mesh loading (`#6812`), the pass-by-pass Metal GPU timer
-(`#5532`), and macOS Resource Monitor CPU/memory/thread metrics (`#5535`).
+`metalfx2` / `push_hal_command` wrapper; plus drawn-cap pacing `#6874` and
+flicker-free frame-gen nameplates `#6953`, `#7033`), 2× faster FSR and display
+upscaling on M5 (`#6140`, `#6141`), Apple GPU GTAO upsample (`#6282`), M5 Pro
+RT GPU timer fixes (`#6359`), compute shader modules without loop bounding
+(`#6361`), reflection probe `REFRESH_CAPTURES_PER_SEC` pacing (`#6383`,
+superseding our local `scene/probes.rs` cadence patch), hybrid P-core
+reservation (`#6463`), 4K ray-traced GI / lights / shadows optimizations
+(`#5689`, `#6293`, `#6485`), adaptive texture and mesh loading (`#6812`),
+mesh-body skin RT/GTAO artifact fixes (`#6887`), superseded pipeline build
+cancellation (`#6983`), configurable concurrent download limits (`#6998`),
+non-blocking photo shader waits (`#7029`), Quasar Mesh Processing and default
+distant mesh lightening (`#7043`, `#7059`), shadow-plane ledge shadows
+(`#7044`), the pass-by-pass Metal GPU timer (`#5532`), and macOS Resource
+Monitor CPU/memory/thread metrics (`#5535`).
 The former `journal-texture-staging.patch` was dropped at `0.9.14`, and
 `metal-outlined-debug-view.patch`, `wgpu-hal-outlined-functions.patch`, and
 `metal-shader-cost.patch` were dropped with this `main` pin.
@@ -179,8 +185,7 @@ Two tack patches remain on the viewer source:
   projector, rez, and portal branches in `frame.light_mode.w`
   (`NO_PROJECTORS`/`NO_REZ`/`NO_PORTAL` via O(1) `RecordStore` refcounts),
   deduplicates `sample_probes_pair` across `shade_pbr` and `legacy_light` on
-  EEP skies, deduplicates `shadow_factor`/`cascade_shadow` call sites (capping
-  fallback CSM PCF to 2×2 hardware bilinear compare taps when RT sun is active)
+  EEP skies, deduplicates `shadow_factor`/`cascade_shadow` call sites
   and gates traced-layer state for `shader_prune`, specializes sun-only RT
   reuse without local-light ReSTIR registers, adds alpha-only/glass-only ray
   candidate helpers (`base_alpha`, `glass_base_color`, `strand_stops_alpha`,
@@ -235,7 +240,8 @@ to disable per session), hardware ray-traced 512 m sun shadows
 `rt_half_res_shadows = true`, `rt_checkerboard = true`,
 `rt_translucent_shadows = false`, `rt_skeleton_pacing = true`,
 `rt_csm_cache = true`, `shader_f16 = true`, `hover_pick_throttle = true`,
-`shadows = true`, `shadow_quality = 1`, `contact_shadows = false`), standard
+`shadows = true`, `shadow_quality = 1`, `contact_shadows = false`), Quasar
+distant mesh lightening (`lod_lighten = true`), standard
 sorted blending (`blend_order = 0`), half-res GTAO Low (`gtao_quality = 0`),
 RT local lights/indirect/reflections, SSR/mirrors/planar reflections,
 DoF/motion blur, far terrain/objects, and overlays off, explicit 10 GB manual
@@ -248,7 +254,7 @@ unthrottled), and autotune disabled.
 The package builds upstream's release profile with fat LTO and 16 codegen units
 in place of thin LTO; the tests run in the dev profile. It identifies itself
 as the pin's version plus the commit, for example
-`0.9.14-unstable-2026-12-20+macos.aa29b051`. The app bundle includes an icon
+`0.9.14-unstable-2026-12-23+macos.d4d4db1c`. The app bundle includes an icon
 and microphone usage description. Earlier performance measurements below
 describe the October build; they have not been repeated for this source revision.
 

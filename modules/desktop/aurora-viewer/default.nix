@@ -8,10 +8,10 @@
   # working set, Metal via wgpu) graphics and performance overrides layered
   # over the exported settings dumps.
   m5Common = {
-    # Match upstream aa29b051e (SETTINGS_VERSION = 56) so activation does not
-    # downgrade the live file back to v28 and re-trigger v29-v56 migrations
+    # Match upstream d4d4db1c5 (SETTINGS_VERSION = 57) so activation does not
+    # downgrade the live file back to v28 and re-trigger v29-v57 migrations
     # (which would overwrite blend_order, render_scale_auto, and camera limits).
-    settings_version = 56;
+    settings_version = 57;
     bar_scale = 1.0;
 
     # Apple MetalFX Temporal Scaler (antialiasing = 7 + metalfx = true) is ~3x
@@ -81,7 +81,9 @@
     smooth_lod = true;
     object_fade = true;
     lod_repair = false;
-    lod_lighten = false;
+    # Follow upstream #7043/#7059 (Quasar Mesh Processing): lighten dense
+    # distant meshes by default while keeping original detail close up.
+    lod_lighten = true;
     avatar_cache = true;
     probe_range = 128.0;
 
