@@ -24,7 +24,7 @@ route.
 | Codex CLI, desktop app and T3's Codex driver | OpenAI, built-in `openai` provider | Local session files in `~/.codex/sessions` only | `otel` events |
 | Zed agent | Codex subscription; OpenRouter for commit messages | Not captured | None; provider dashboards |
 | Antigravity driver in T3 | T3's managed runtime | Not captured | None; provider dashboard |
-| Grok driver in T3 | xAI, direct, through `grok` | Not captured | None; provider dashboard |
+| Grok Build driver in T3 | xAI / Cursor SDK (`cursor` driver) | Not captured | None; provider dashboard |
 | Muse driver in T3 | Meta, direct, through `muse` | Not captured | None; provider dashboard |
 | Copilot CLI | GitHub, direct | Local files only | None; provider dashboard |
 

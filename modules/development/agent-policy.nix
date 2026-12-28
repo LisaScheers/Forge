@@ -47,6 +47,17 @@
     claude = [["env" "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"]];
     antigravity = [["modelProvider"]];
     zed = [];
+    t3code = [
+      ["providers"]
+      ["providerInstances" "grok"]
+    ];
+    t3code-client = [
+      ["composerCollapseOnScroll"]
+      ["contextWindowMeterEnabled"]
+      ["legacySidebarEnabled"]
+      ["planModeEnabled"]
+      ["sidebarThreadPreviewCount"]
+    ];
   };
   # Every leaf key path Nix sets in a settings file, such as
   # ["mcp_servers" "cognee" "url"]; a nested key dropped from Nix is then retired
@@ -105,7 +116,19 @@ in {
         name = "zed";
         path = "${config.xdg.configHome}/zed/settings.json";
         declared = declaredPaths config.programs.zed-editor.userSettings;
-      };
+      }
+      ++ lib.optionals config.programs.t3code.enable [
+        {
+          name = "t3code";
+          path = "${home}/.t3/userdata/settings.json";
+          declared = declaredPaths config.programs.t3code.userSettings;
+        }
+        {
+          name = "t3code-client";
+          path = "${home}/.t3/userdata/client-settings.json";
+          declared = declaredPaths config.programs.t3code.clientSettings;
+        }
+      ];
     retire = file: ''
       run ${retireCommand pkgs} ${file.path} ${config.xdg.stateHome}/forge-agent-policy/${file.name}-managed.json \
         ${pkgs.writeText "${file.name}-declared.json" (builtins.toJSON (lib.unique file.declared))} \
@@ -115,7 +138,10 @@ in {
     # The merges never remove keys; retire the ones Nix stopped declaring. The
     # step keeps its old name, so earlier manifests and ordering still apply.
     home.activation.codexRetireSettings =
-      lib.hm.dag.entryAfter ["codexMutableSettings" "claudeCodeSettings" "antigravitySettings" "zedSettingsActivation"]
+      lib.hm.dag.entryAfter (
+        ["codexMutableSettings" "claudeCodeSettings" "antigravitySettings" "zedSettingsActivation"]
+        ++ lib.optionals config.programs.t3code.enable ["t3codeSettingsActivation" "t3codeClientSettingsActivation"]
+      )
       (lib.concatMapStrings retire settingsFiles);
     # Mutable settings can drift from Nix between activations; report it at
     # every switch, and on demand with `agent-policy-status`.
@@ -240,6 +266,7 @@ in {
     codexServers = vegaHome.programs.codex.settings.mcp_servers;
     zedServers = builtins.attrNames vegaHome.programs.zed-editor.userSettings.context_servers;
     antigravityServers = builtins.attrNames vegaHome.programs.antigravity-cli.mcpServers;
+    t3Servers = vegaHome.programs.t3code.userSettings.mcpServers or {};
     claudeDefers = (vegaHome.programs.claude-code.settings.env.ENABLE_TOOL_SEARCH or "") == "true";
     claudeOnDemand = name: vegaHome.home.file ? ".claude/mcp-available/${name}.json";
     loading = present: deferred:
@@ -252,13 +279,19 @@ in {
       if builtins.elem name antigravityServers
       then "lazy"
       else "not installed";
+    t3Loading = name:
+      if !(t3Servers ? ${name})
+      then "not installed"
+      else if t3Servers.${name}.enabled
+      then "enabled"
+      else "on demand";
     serverRow = name: let
       codexServer = codexServers.${name} or {};
     in "| ${name} | ${
       if claudeOnDemand name
       then "on demand"
       else loading (builtins.elem name claudeServers) claudeDefers
-    } | ${loading (codexServers ? ${name}) (builtins.elem "direct" (codexServer.omit_tools_from or []))} | ${loading (builtins.elem name zedServers) false} | ${antigravityLoading name} |";
+    } | ${loading (codexServers ? ${name}) (builtins.elem "direct" (codexServer.omit_tools_from or []))} | ${loading (builtins.elem name zedServers) false} | ${antigravityLoading name} | ${t3Loading name} |";
     skillCount = client: toString (builtins.length (builtins.attrNames vegaHome.programs.${client}.skills));
     catalogue = lib.concatStringsSep "\n" ([
         "<!-- catalogue:start: rendered from Nix; checks.agent-policy prints the current version when this differs -->"
@@ -266,8 +299,8 @@ in {
         "| --- | ---: | ---: | ---: | ---: |"
         "| Installed | ${skillCount "claude-code"} | ${skillCount "codex"} | ${skillCount "antigravity-cli"} | ${skillCount "github-copilot-cli"} |"
         ""
-        "| MCP server | Claude | Codex | Zed | Antigravity |"
-        "| --- | --- | --- | --- | --- |"
+        "| MCP server | Claude | Codex | Zed | Antigravity | T3 Code |"
+        "| --- | --- | --- | --- | --- | --- |"
       ]
       ++ map serverRow (lib.unique (lib.sort builtins.lessThan (claudeServers ++ builtins.attrNames codexServers)))
       ++ ["<!-- catalogue:end -->"]);
@@ -322,22 +355,45 @@ in {
     allSetNames = lib.concatLists (builtins.attrValues skillSets);
     duplicateSkills = lib.unique (builtins.filter (name: builtins.length (builtins.filter (other: other == name) allSetNames) > 1) allSetNames);
 
-    # T3 Code and Zed on Vega: the drivers and models Lisa uses.
+    # T3 Code and Zed on Vega: the drivers, models and MCP servers Lisa uses.
     t3 = vegaHome.programs.t3code.userSettings;
+    t3ServerMatchesCodex = name: let
+      server = t3Servers.${name};
+      codexServer = codexServers.${name};
+      inherit (server) transport;
+    in
+      if transport.type == "stdio"
+      then
+        lib.hasPrefix "${builtins.storeDir}/" transport.command
+        && !(lib.hasInfix "/../" transport.command)
+        && builtins.unsafeDiscardStringContext transport.command == builtins.unsafeDiscardStringContext codexServer.command
+        && (transport.args or []) == (codexServer.args or [])
+      else transport.type == "http" && transport.url == codexServer.url;
     clientContracts =
-      expect "T3 must enable its Codex, Claude, Antigravity, Grok and Muse drivers, with Codex on its own provider, Claude, Grok and Muse from the profile, and Claude as the default"
+      expect "T3 must enable its Codex, Claude, Antigravity, Grok Build (cursor) and Muse drivers, drop legacy providers/grok, and use Codex gpt-6.3-astra as the default"
       (t3.providerInstances.codex.enabled
         && t3.providerInstances.codex.config.launchArgs == "-c model_provider=\"openai\""
         && t3.providerInstances.claudeAgent.enabled
         && t3.providerInstances.claudeAgent.config.binaryPath == "${vegaHome.home.profileDirectory}/bin/claude"
         && t3.providerInstances.antigravity.enabled
-        && t3.providerInstances.grok.enabled
-        && t3.providerInstances.grok.config.binaryPath == "${vegaHome.home.profileDirectory}/bin/grok"
+        && t3.providerInstances.cursor.enabled
+        && t3.providerInstances.cursor.driver == "cursor"
+        && !(t3.providerInstances ? grok)
+        && !(t3 ? providers)
         && builtins.elem pkgs.grok-build vegaHome.home.packages
         && t3.providerInstances.muse.enabled
         && t3.providerInstances.muse.config.binaryPath == "${vegaHome.home.profileDirectory}/bin/muse"
         && builtins.elem pkgs.muse-code vegaHome.home.packages
-        && t3.defaultModelSelection.instanceId == "claudeAgent")
+        && t3.defaultModelSelection.instanceId == "codex"
+        && t3.defaultModelSelection.model == "gpt-6.3-astra"
+        && t3.fallbackModelSelection.instanceId == "antigravity"
+        && t3.fallbackModelSelection.model == "gemini-4-neon")
+      ++ expect "T3 must declare the shared MCP servers matching Codex, with aurora and rea off by default"
+      (builtins.attrNames t3Servers
+        == ["aurora" "clerk_mcp" "cognee" "nixos" "rea" "webmcp"]
+        && builtins.all (name: t3Servers.${name}.enabled) ["clerk_mcp" "cognee" "nixos" "webmcp"]
+        && builtins.all (name: !t3Servers.${name}.enabled) ["aurora" "rea"]
+        && builtins.all t3ServerMatchesCodex (builtins.attrNames t3Servers))
       ++ expect "Zed's agent must use the Codex subscription"
       (vegaHome.programs.zed-editor.userSettings.agent.default_model.provider == "codex");
 
@@ -401,7 +457,9 @@ in {
         // lib.optionalAttrs workstation {zed.agent = home.programs.zed-editor.userSettings.agent // {inherit (home.programs.zed-editor.userSettings) context_servers;};}
         // lib.optionalAttrs (name == "lisa@vega") {
           antigravity = home.programs.antigravity-cli.settings // {inherit (home.programs.antigravity-cli) mcpServers;};
-          t3.providerInstances = home.programs.t3code.userSettings.providerInstances;
+          t3 = {
+            inherit (home.programs.t3code.userSettings) defaultModelSelection fallbackModelSelection mcpServers providerInstances sourceControlWriterModelSelection;
+          };
         });
     snapshotFile = name: ../../tests/agent-config + "/${name}.json";
     staleSnapshots =
@@ -444,10 +502,12 @@ in {
     # Home Manager's own merge steps, which write the live files at activation.
     antigravityMerges = local.home.activation ? antigravitySettings;
     zedMerges = local.home.activation ? zedSettingsActivation;
+    t3Merges = local.home.activation ? t3codeSettingsActivation;
     merge = pkgs.writeText "agent-settings-merge.sh" (lib.concatMapStringsSep "\n" (step: local.home.activation.${step}.data) (
       ["codexMutableSettings" "claudeCodeSettings"]
       ++ lib.optional antigravityMerges "antigravitySettings"
       ++ lib.optional zedMerges "zedSettingsActivation"
+      ++ lib.optionals t3Merges ["t3codeSettingsActivation" "t3codeClientSettingsActivation"]
       ++ ["codexRetireSettings"]
     ));
   in {
@@ -508,7 +568,16 @@ in {
             mkdir -p "$home/.config/zed" "$home/.local/state/forge-agent-policy"
             echo '{"app_owned": "kept", "context_servers": {"retired": {"command": "old"}}}' > "$home/.config/zed/settings.json"
             echo '[["context_servers", "retired", "command"]]' > "$home/.local/state/forge-agent-policy/zed-managed.json"
-          ''}        # `!` would not stop the script under errexit, so the old home must fail explicitly.
+          ''}
+          ${lib.optionalString t3Merges ''
+            # T3 Code: previous Claude default, legacy providers/grok, obsolete client keys, and app-owned keys.
+            mkdir -p "$home/.t3/userdata"
+            echo '{"defaultModelSelection": {"instanceId": "claudeAgent", "model": "Opus-5.5"}, "providers": {"cursor": {"enabled": false}}, "providerInstances": {"grok": {"driver": "grok", "enabled": true}}, "projectSettingsOverrides": {"proj-1": {"defaultAutoPull": false}}}' \
+              > "$home/.t3/userdata/settings.json"
+            echo '{"composerCollapseOnScroll": true, "legacySidebarEnabled": false, "fontFamilySans": "ComicCodeLigatures Nerd Font", "voiceMicrophones": [{"kind": "default"}]}' \
+              > "$home/.t3/userdata/client-settings.json"
+          ''}
+          # `!` would not stop the script under errexit, so the old home must fail explicitly.
           if python3 -B policy_status.py ${policyFile pkgs} "$home" ${ownedCodexServers pkgs local.programs.codex.settings} 2> "$TMPDIR/drift"; then
             echo "policy_status passed settings left from the approval policy" >&2
             exit 1
@@ -544,6 +613,21 @@ in {
               zed = json.loads(zed_path.read_text())
               assert zed["app_owned"] == "kept", "the Zed merge dropped a key it does not own"
               assert sorted(zed["context_servers"]) == ["nixos", "webmcp"], "a removed Zed server survived"
+          t3_path = home / ".t3/userdata/settings.json"
+          if t3_path.exists():
+              t3 = json.loads(t3_path.read_text())
+              assert t3["projectSettingsOverrides"] == {"proj-1": {"defaultAutoPull": False}}, "the T3 merge dropped app-owned project overrides"
+              assert t3["defaultModelSelection"]["instanceId"] == "codex" and t3["defaultModelSelection"]["model"] == "gpt-6.3-astra"
+              assert "providers" not in t3 and "grok" not in t3["providerInstances"], "retired T3 provider keys survived"
+              assert t3["providerInstances"]["cursor"]["enabled"] is True
+              assert sorted(t3["mcpServers"]) == ["aurora", "clerk_mcp", "cognee", "nixos", "rea", "webmcp"]
+              assert t3["mcpServers"]["cognee"]["enabled"] is True and t3["mcpServers"]["rea"]["enabled"] is False
+          t3_client_path = home / ".t3/userdata/client-settings.json"
+          if t3_client_path.exists():
+              t3_client = json.loads(t3_client_path.read_text())
+              assert t3_client["voiceMicrophones"] == [{"kind": "default"}], "the T3 client merge dropped device state"
+              assert t3_client["fontFamilyCode"] == "ComicCodeLigatures Nerd Font" and t3_client["fontFamilySans"] == ""
+              assert "composerCollapseOnScroll" not in t3_client and "legacySidebarEnabled" not in t3_client, "retired T3 client keys survived"
           PY
           touch "$out"
         '';

@@ -86,6 +86,18 @@
             omit_tools_from = ["direct"];
           };
       };
+      # Off by default in T3 Code so Claude and Antigravity sessions stay lean,
+      # ready to toggle on per-project or per-thread; Codex keeps its deferred entry.
+      programs.t3code = lib.mkIf config.programs.t3code.enable {
+        userSettings.mcpServers.aurora = {
+          enabled = false;
+          transport = {
+            type = "stdio";
+            inherit (mcpServer) command args;
+            env = [];
+          };
+        };
+      };
     };
   };
   home.lisa-vega.imports = [config.home.aurora-control];

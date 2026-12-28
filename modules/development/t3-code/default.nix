@@ -19,8 +19,9 @@ in {
     ...
   }: {
     imports = [t3Home];
-    # xAI's and Meta's coding agents, for T3's Grok and Muse drivers; sign in
-    # once with `grok login` and `muse login`.
+    # xAI's and Meta's coding agents. T3's Grok Build driver now uses the
+    # built-in `cursor` SDK driver rather than legacy `grok` ACP, while `grok`
+    # stays installed for CLI use and `muse` backs T3's Muse driver (`muse login`).
     home.packages = [pkgs.grok-build pkgs.muse-code];
     # The native module manages userdata; its legacy dev profile has no option.
     forge.mutablePreferences = {
@@ -65,10 +66,11 @@ in {
       channel = "nightly";
       packageVariant = "prebuilt";
       userSettings = {
+        addProjectBaseDirectory = "~/Projects";
         defaultAutoPull = true;
         defaultModelSelection = {
-          instanceId = "claudeAgent";
-          model = "Opus-5.5";
+          instanceId = "codex";
+          model = "gpt-6.3-astra";
           options = [
             {
               id = "reasoningEffort";
@@ -78,11 +80,40 @@ in {
               id = "serviceTier";
               value = "default";
             }
+            {
+              id = "cyberAccessProgram";
+              value = "standard";
+            }
           ];
+        };
+        defaultProjectScripts = [
+          {
+            command = "direnv allow";
+            icon = "play";
+            id = "direnv-allow";
+            name = "direnv allow";
+            runOnWorktreeCreate = true;
+          }
+        ];
+        fallbackModelSelection = {
+          instanceId = "antigravity";
+          model = "gemini-4-neon";
+          options = [
+            {
+              id = "thought_level";
+              value = "high";
+            }
+          ];
+        };
+        githubStarPromptDismissed = true;
+        idleCompaction = "onReturn";
+        offeredSourceControlProviders = {
+          forgejo = true;
         };
         providerInstances = {
           antigravity = {
             config = {
+              authMethod = "oauth-personal";
               # Empty uses T3's managed ACP runtime; the agy CLI has no ACP harness.
               binaryPath = "";
               customModels = [];
@@ -112,17 +143,18 @@ in {
             driver = "codex";
             enabled = true;
           };
-          grok = {
+          # T3 retired the legacy `grok` ACP driver in favor of the built-in
+          # `cursor` SDK driver (displayed as "Grok Build").
+          cursor = {
             config = {
-              # Same login-shell PATH issue as claudeAgent above.
-              binaryPath = "${config.home.profileDirectory}/bin/grok";
               customModels = [];
             };
-            driver = "grok";
+            driver = "cursor";
             enabled = true;
           };
           muse = {
             config = {
+              # Same login-shell PATH issue as claudeAgent above.
               binaryPath = "${config.home.profileDirectory}/bin/muse";
               customModels = [];
             };
@@ -135,14 +167,6 @@ in {
               customModels = [];
             };
             driver = "opencode";
-            enabled = false;
-          };
-        };
-        providers = {
-          cursor = {
-            enabled = false;
-          };
-          opencode = {
             enabled = false;
           };
         };
@@ -159,6 +183,12 @@ in {
               value = "default";
             }
           ];
+        };
+        storageCleanup = {
+          worktreeOnDelete = true;
+          worktreeOnMerge = true;
+          worktreeSettledAfterDays = 20;
+          worktreeUnchanged = true;
         };
         usagePriceOverrides = {
           gpt-6-astra = {
@@ -223,40 +253,43 @@ in {
         browserDefaultZoomFactor = 1;
         browserLinkTarget = "system";
         browserRecordingFrameRate = 30;
-        composerCollapseOnScroll = true;
+        browserSearchEngine = "google";
+        composerRichTextEnabled = true;
         confirmQuit = "hold";
+        confirmTerminalClose = true;
         confirmThreadArchive = false;
         confirmThreadDelete = true;
         confirmThreadUnpin = false;
-        contextWindowMeterEnabled = false;
         diffColorScheme = "red-green";
+        diffFilesCollapsed = true;
         diffIgnoreWhitespace = true;
         diffLayout = "stacked";
-        environmentIdentificationMode = "artwork";
-        fontFamilyCode = "";
+        environmentIdentificationMode = "dev-artwork";
+        followUpBehavior = "steer";
+        fontFamilyCode = "ComicCodeLigatures Nerd Font";
         fontFamilyComposer = "";
-        fontFamilySans = "ComicCodeLigatures Nerd Font";
+        fontFamilySans = "";
         fontFamilyTerminal = "";
         fontSizeCode = 13;
         fontSizeInterface = 15;
         fontSizePrompt = 14;
         fontSizeTerminal = 12;
         fontSmoothing = true;
+        githubStarPromptDismissed = true;
         glassOpacity = 80;
-        legacySidebarEnabled = false;
+        labsWarningAccepted = true;
         loadBalancingEnabled = false;
-        loadBalancingWeights = {};
+        mathRenderingEnabled = true;
+        notificationMode = "notifications-and-sound";
         panelAnimationDurationMs = 0;
-        planModeEnabled = false;
         proactivePanelsEnabled = false;
-        providerModelPreferences = {};
-        pullRequestMergeMethodOverrides = {};
+        pullRequestLinksOpenInApp = true;
+        sendShortcut = "enter";
         showSkillsInSlashMenu = true;
         sidebarProjectGroupingMode = "repository";
-        sidebarProjectGroupingOverrides = {};
         sidebarProjectSortOrder = "updated_at";
-        sidebarThreadPreviewCount = 6;
         sidebarThreadSortOrder = "updated_at";
+        sidebarWorkingShelfEnabled = true;
         snapShotAnimations = true;
         snapShotEnabled = false;
         snapShotFlash = true;

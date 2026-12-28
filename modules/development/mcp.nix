@@ -28,6 +28,35 @@
     command = lib.getExe pkgs.mcp-nixos;
     env.FASTMCP_CHECK_FOR_UPDATES = "off";
   };
+  t3Stdio = {
+    command,
+    args ? [],
+    env ? {},
+    enabled ? true,
+  }: {
+    inherit enabled;
+    transport = {
+      type = "stdio";
+      inherit command args;
+      env =
+        lib.mapAttrsToList (name: value: {
+          inherit name value;
+          sensitive = false;
+        })
+        env;
+    };
+  };
+  t3Http = {
+    url,
+    enabled ? true,
+  }: {
+    inherit enabled;
+    transport = {
+      type = "http";
+      inherit url;
+      headers = [];
+    };
+  };
   # Codex finds these servers' tools through tool search instead of loading
   # their schemas into every session, as Claude does with ENABLE_TOOL_SEARCH.
   deferred = {omit_tools_from = ["direct"];};
@@ -94,6 +123,15 @@ in {
       cognee = antigravityCognee;
       nixos = nixos pkgs;
       webmcp = webmcp pkgs;
+    };
+    # T3 Code shares these environment MCP servers across its drivers (Codex
+    # deep-merges them with its own deferred entries; Antigravity skips servers
+    # already in its profile config).
+    programs.t3code.userSettings.mcpServers = {
+      clerk_mcp = t3Http {inherit (clerk) url;};
+      cognee = t3Http {inherit (cognee) url;};
+      nixos = t3Stdio (nixos pkgs);
+      webmcp = t3Stdio (webmcp pkgs);
     };
   };
 

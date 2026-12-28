@@ -404,9 +404,186 @@
     }
   },
   "t3": {
+    "defaultModelSelection": {
+      "instanceId": "codex",
+      "model": "gpt-6.3-astra",
+      "options": [
+        {
+          "id": "reasoningEffort",
+          "value": "high"
+        },
+        {
+          "id": "serviceTier",
+          "value": "default"
+        },
+        {
+          "id": "cyberAccessProgram",
+          "value": "standard"
+        }
+      ]
+    },
+    "fallbackModelSelection": {
+      "instanceId": "antigravity",
+      "model": "gemini-4-neon",
+      "options": [
+        {
+          "id": "thought_level",
+          "value": "high"
+        }
+      ]
+    },
+    "mcpServers": {
+      "aurora": {
+        "enabled": false,
+        "transport": {
+          "args": [
+            "--directory",
+            "/Users/lisa/Library/Caches/aurora-control"
+          ],
+          "command": "<store>/bin/aurora-control-mcp",
+          "env": [],
+          "type": "stdio"
+        }
+      },
+      "clerk_mcp": {
+        "enabled": true,
+        "transport": {
+          "headers": [],
+          "type": "http",
+          "url": "https://mcp.clerk.com/mcp"
+        }
+      },
+      "cognee": {
+        "enabled": true,
+        "transport": {
+          "headers": [],
+          "type": "http",
+          "url": "https://cognee.local.bylisa.dev/mcp"
+        }
+      },
+      "nixos": {
+        "enabled": true,
+        "transport": {
+          "args": [],
+          "command": "<store>/bin/mcp-nixos",
+          "env": [
+            {
+              "name": "FASTMCP_CHECK_FOR_UPDATES",
+              "sensitive": false,
+              "value": "off"
+            }
+          ],
+          "type": "stdio"
+        }
+      },
+      "rea": {
+        "enabled": false,
+        "transport": {
+          "args": [
+            "mcp"
+          ],
+          "command": "<store>/lib/node_modules/rea-agents/scripts/rea.mjs",
+          "env": [
+            {
+              "name": "GHIDRA_INSTALL_DIR",
+              "sensitive": false,
+              "value": "<store>/lib/ghidra"
+            },
+            {
+              "name": "JAVA_HOME",
+              "sensitive": false,
+              "value": "<store>"
+            },
+            {
+              "name": "PATH",
+              "sensitive": false,
+              "value": "<store>/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+            },
+            {
+              "name": "REA_ADB_PATH",
+              "sensitive": false,
+              "value": "<store>/bin/adb"
+            },
+            {
+              "name": "REA_ANALYSIS_PROVIDER",
+              "sensitive": false,
+              "value": "ghidra"
+            },
+            {
+              "name": "REA_APKTOOL_COMMAND",
+              "sensitive": false,
+              "value": "<store>/bin/apktool"
+            },
+            {
+              "name": "REA_BROWSER_EXECUTABLE",
+              "sensitive": false,
+              "value": "<store>/bin/helium"
+            },
+            {
+              "name": "REA_CAPINFOS_COMMAND",
+              "sensitive": false,
+              "value": "<store>/bin/capinfos"
+            },
+            {
+              "name": "REA_GHIDRA_NATIVEAOT_JAR",
+              "sensitive": false,
+              "value": "<store>/share/java/rea-ghidra-nativeaot.jar"
+            },
+            {
+              "name": "REA_ILSPY_CMD_PATH",
+              "sensitive": false,
+              "value": "<store>/bin/ilspycmd"
+            },
+            {
+              "name": "REA_JADX_MCP_JAR",
+              "sensitive": false,
+              "value": "<store>"
+            },
+            {
+              "name": "REA_KUNA_COMMAND",
+              "sensitive": false,
+              "value": "<store>/bin/kuna"
+            },
+            {
+              "name": "REA_OBJDUMP_COMMAND",
+              "sensitive": false,
+              "value": "<store>/bin/objdump"
+            },
+            {
+              "name": "REA_RIZIN_COMMAND",
+              "sensitive": false,
+              "value": "<store>/bin/rizin"
+            },
+            {
+              "name": "REA_TSHARK_COMMAND",
+              "sensitive": false,
+              "value": "<store>/bin/tshark"
+            },
+            {
+              "name": "REA_WABT_BIN_DIRECTORY",
+              "sensitive": false,
+              "value": "<store>/bin"
+            }
+          ],
+          "type": "stdio"
+        }
+      },
+      "webmcp": {
+        "enabled": true,
+        "transport": {
+          "args": [
+            "--mcp"
+          ],
+          "command": "<store>/bin/webmcp",
+          "env": [],
+          "type": "stdio"
+        }
+      }
+    },
     "providerInstances": {
       "antigravity": {
         "config": {
+          "authMethod": "oauth-personal",
           "binaryPath": "",
           "customModels": []
         },
@@ -432,12 +609,11 @@
         "driver": "codex",
         "enabled": true
       },
-      "grok": {
+      "cursor": {
         "config": {
-          "binaryPath": "/Users/lisa/.nix-profile/bin/grok",
           "customModels": []
         },
-        "driver": "grok",
+        "driver": "cursor",
         "enabled": true
       },
       "muse": {
@@ -456,6 +632,20 @@
         "driver": "opencode",
         "enabled": false
       }
+    },
+    "sourceControlWriterModelSelection": {
+      "instanceId": "codex",
+      "model": "gpt-6-luna",
+      "options": [
+        {
+          "id": "reasoningEffort",
+          "value": "low"
+        },
+        {
+          "id": "serviceTier",
+          "value": "default"
+        }
+      ]
     }
   },
   "zed": {

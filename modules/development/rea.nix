@@ -117,6 +117,24 @@ in {
           };
         skills.reverse-engineer-anything = "${cfg.package}/lib/node_modules/rea-agents/skills/reverse-engineer-anything";
       };
+      # Available in T3 Code's MCP list for per-project or per-thread use, off
+      # by default so Claude and Antigravity sessions do not pay for its 229
+      # tool names; Codex keeps its own deferred config.toml entry.
+      programs.t3code = lib.mkIf config.programs.t3code.enable {
+        userSettings.mcpServers.rea = {
+          enabled = false;
+          transport = {
+            type = "stdio";
+            inherit (mcpServer) command args;
+            env =
+              lib.mapAttrsToList (name: value: {
+                inherit name value;
+                sensitive = false;
+              })
+              mcpServer.env;
+          };
+        };
+      };
     };
   };
 }

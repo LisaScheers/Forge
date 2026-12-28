@@ -13,8 +13,8 @@ records why each part is the way it is.
 | Claude Code | Vega, Asterion, Nook (Lisa) | `modules/development/claude-code.nix` | Anthropic, direct |
 | Codex CLI and desktop app | Vega, Asterion, Nook (Lisa) | `modules/development/codex/` | OpenAI, direct |
 | Codex remote control | Nook (`codex` account, disabled until its login is renewed) | `modules/development/codex/nook.nix` | OpenAI, direct |
-| T3 Code (Codex, Claude, Antigravity, Grok, Muse drivers) | Vega | `modules/development/t3-code/` | Each driver's own route |
-| Grok Build CLI (`grok`), for T3's Grok driver | Vega | `modules/development/t3-code/` | xAI, direct |
+| T3 Code (Codex, Claude, Antigravity, Grok Build, Muse drivers) | Vega | `modules/development/t3-code/` | Each driver's own route |
+| Grok Build CLI (`grok`) | Vega | `modules/development/t3-code/` | xAI, direct |
 | Muse Code CLI (`muse`), for T3's Muse driver | Vega | `modules/development/t3-code/` | Meta, direct |
 | Antigravity CLI (`agy`) | Vega | `modules/development/antigravity.nix` | Google, direct |
 | Zed agent | Vega, Asterion | `modules/development/zed/` | Codex subscription; OpenRouter for commit messages |
@@ -118,14 +118,14 @@ lists every skill with its clients and what it does, generated the same way.
 | --- | ---: | ---: | ---: | ---: |
 | Installed | 12 | 13 | 12 | 12 |
 
-| MCP server | Claude | Codex | Zed | Antigravity |
-| --- | --- | --- | --- | --- |
-| aurora | on demand | tool search | not installed | not installed |
-| clerk_mcp | tool search | tool search | not installed | not installed |
-| cognee | tool search | tool search | not installed | lazy |
-| nixos | tool search | tool search | loaded at start | lazy |
-| rea | on demand | tool search | not installed | not installed |
-| webmcp | tool search | tool search | loaded at start | lazy |
+| MCP server | Claude | Codex | Zed | Antigravity | T3 Code |
+| --- | --- | --- | --- | --- | --- |
+| aurora | on demand | tool search | not installed | not installed | on demand |
+| clerk_mcp | tool search | tool search | not installed | not installed | enabled |
+| cognee | tool search | tool search | not installed | lazy | enabled |
+| nixos | tool search | tool search | loaded at start | lazy | enabled |
+| rea | on demand | tool search | not installed | not installed | on demand |
+| webmcp | tool search | tool search | loaded at start | lazy | enabled |
 <!-- catalogue:end -->
 
 | Skill set | Source | Claude | Codex | Antigravity, Copilot |
@@ -171,7 +171,11 @@ REA from `modules/development/rea.nix`. The catalogue above shows how each
 client loads them. Zed's agent gets only `mcp-nixos` and webmcp because it loads
 every tool schema up front and has no tool search. Antigravity lazy-loads MCP
 tool schemas by default and supports OAuth over Streamable HTTP, so it also gets
-Cognee (with a 600-second timeout). No MCP tool asks for approval, and `checks.agent-policy`
+Cognee (with a 600-second timeout). T3 Code gets the shared servers (`cognee`,
+`clerk_mcp`, `nixos` and `webmcp`) enabled in its environment settings, while
+`rea` and `aurora` are declared disabled so Claude and Antigravity sessions keep
+their token budget and can enable them per-project or per-thread when needed
+(Codex keeps its own deferred `config.toml` entries). No MCP tool asks for approval, and `checks.agent-policy`
 fails if one is set to. Every stdio server must run from the Nix store: the
 check rejects package runners such as `npx` or `uvx`.
 
@@ -317,16 +321,18 @@ runs `ai-ssh-agent` (`tools/ai-ssh-agent/`) as a `launchd` user agent listening 
 
 ## Mutable settings
 
-Claude Code, Codex, Antigravity and Zed use mutable settings. Activation merges the
+Claude Code, Codex, Antigravity, Zed and T3 Code use mutable settings. Activation merges the
 declared values into the writable files, so declared keys win, and settings an
 app writes for itself survive (for example, the Codex app's own `node_repl` and
-`computer-use` servers). The merge itself never removes a key, so a later step,
+`computer-use` servers, or T3 Code's per-project overrides). The merge itself never removes a key, so a later step,
 `codexRetireSettings`, keeps a manifest per file of the keys Nix declared at the
 last activation, in `~/.local/state/forge-agent-policy/`, and deletes the ones
 Nix no longer declares from `~/.codex/config.toml`, `~/.claude/settings.json`,
-Antigravity's `settings.json` and Zed's `settings.json`, where a removed MCP
-server would otherwise stay in `context_servers`. That is how the old gateway provider
-`model_providers.nook` and Claude's former `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` left
+Antigravity's `settings.json`, Zed's `settings.json` (where a removed MCP
+server would otherwise stay in `context_servers`), and T3 Code's `settings.json`
+and `client-settings.json`. That is how the old gateway provider
+`model_providers.nook`, Claude's former `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`, and
+T3 Code's retired `providers` and legacy `grok` driver left
 the live files. Keys the app or Lisa added were never in a manifest and stay.
 
 `checks.agent-policy` runs Home Manager's real merge and retirement steps for the
@@ -350,7 +356,7 @@ Nook's collector ([AI gateway](ai-usage.md#usage-telemetry)).
 
 `tests/agent-config/` holds a snapshot of each home's rendered agent settings:
 Codex, Claude, the shared MCP servers, and on workstations Zed's agent, plus
-Antigravity and T3's drivers on Vega. Store paths appear as `<store>`, so a
+Antigravity and T3's drivers, default models and MCP servers on Vega. Store paths appear as `<store>`, so a
 Nixpkgs update alone changes nothing. `checks.agent-policy` fails when the
 rendered settings differ from the snapshot, so every change to a client's
 settings shows up as a diff in review. Each system's check covers the home it
