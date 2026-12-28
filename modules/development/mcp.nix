@@ -74,15 +74,26 @@ in {
     webmcp = final.callPackage ../../packages/webmcp/package.nix {};
   };
 
-  # nixpkgs 08188e7 (2026-12-26) predates upstream commit 71854ae3 (2026-12-27),
-  # which disables a Darwin sandbox timeout test in python3Packages.anthropic
-  # (pulled in by mcp-nixos -> fastmcp). Self-retiring once nixpkgs includes it.
-  overlays.anthropic-darwin-test = _final: prev:
-    prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
-      pythonPackagesExtensions =
-        prev.pythonPackagesExtensions
-        ++ [
-          (_pyFinal: pyPrev: {
+  # Temporary workarounds for nixpkgs 08188e7 (2026-12-26) python test failures
+  # in mcp-nixos's closure:
+  # - anthropic: Darwin sandbox timeout test disabled upstream in 71854ae3 (2026-12-27)
+  # - fastmcp 3.4.7: OAuth client snapshot test fails with newer mcp's `issuer`
+  #   field (NixOS/nixpkgs#607352)
+  # Both self-retire once nixpkgs updates.
+  overlays.mcp-nixos-python-tests = _final: prev: {
+    pythonPackagesExtensions =
+      prev.pythonPackagesExtensions
+      ++ [
+        (_pyFinal: pyPrev:
+          {
+            fastmcp = pyPrev.fastmcp.overridePythonAttrs (old: let
+              test = "test_storage_data_structure";
+            in
+              prev.lib.optionalAttrs (pyPrev.fastmcp.version == "3.4.7" && !(builtins.elem test (old.disabledTests or []))) {
+                disabledTests = (old.disabledTests or []) ++ [test];
+              });
+          }
+          // prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
             anthropic = pyPrev.anthropic.overridePythonAttrs (old: let
               test = "test_aiohttp_refused_connection_is_not_a_timeout";
             in
@@ -90,8 +101,8 @@ in {
                 disabledTests = (old.disabledTests or []) ++ [test];
               });
           })
-        ];
-    };
+      ];
+  };
 
   perSystem = {pkgs, ...}: {
     packages.webmcp = pkgs.webmcp;
