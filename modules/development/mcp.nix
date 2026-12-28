@@ -74,6 +74,25 @@ in {
     webmcp = final.callPackage ../../packages/webmcp/package.nix {};
   };
 
+  # nixpkgs 08188e7 (2026-12-26) predates upstream commit 71854ae3 (2026-12-27),
+  # which disables a Darwin sandbox timeout test in python3Packages.anthropic
+  # (pulled in by mcp-nixos -> fastmcp). Self-retiring once nixpkgs includes it.
+  overlays.anthropic-darwin-test = _final: prev:
+    prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
+      pythonPackagesExtensions =
+        prev.pythonPackagesExtensions
+        ++ [
+          (_pyFinal: pyPrev: {
+            anthropic = pyPrev.anthropic.overridePythonAttrs (old: let
+              test = "test_aiohttp_refused_connection_is_not_a_timeout";
+            in
+              prev.lib.optionalAttrs (!(builtins.elem test (old.disabledTests or []))) {
+                disabledTests = (old.disabledTests or []) ++ [test];
+              });
+          })
+        ];
+    };
+
   perSystem = {pkgs, ...}: {
     packages.webmcp = pkgs.webmcp;
   };
