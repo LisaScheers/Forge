@@ -317,19 +317,8 @@ in {
       group = "nginx";
       reloadServices = ["nginx.service"];
     };
-    services.nginx.virtualHosts.${domain} = {
-      forceSSL = true;
-      useACMEHost = domain;
-      extraConfig =
-        nginxPrivateNetworks
-        + ''
-          access_log off;
-          client_max_body_size 20m;
-          proxy_buffers 8 16k;
-          proxy_buffer_size 32k;
-        '';
-      locations."= /graph".extraConfig = "return 302 /graph/;";
-      locations."^~ /graph/" = {
+    services.nginx.virtualHosts.${domain} = let
+      graphProxy = {
         proxyPass = "http://unix:/run/cognee-graph/http.sock:";
         extraConfig = ''
           auth_request /outpost.goauthentik.io/auth/nginx;
@@ -343,6 +332,21 @@ in {
           proxy_buffering off;
         '';
       };
+    in {
+      forceSSL = true;
+      useACMEHost = domain;
+      extraConfig =
+        nginxPrivateNetworks
+        + ''
+          access_log off;
+          client_max_body_size 20m;
+          proxy_buffers 8 16k;
+          proxy_buffer_size 32k;
+        '';
+      # Proxy `/graph` through the allow/deny + auth_request boundary rather than
+      # using an nginx `return 302`, which runs before allow/deny.
+      locations."= /graph" = graphProxy;
+      locations."^~ /graph/" = graphProxy;
       locations."@graph_signin".extraConfig = ''
         internal;
         add_header Set-Cookie $graph_cookie always;

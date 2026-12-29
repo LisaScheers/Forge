@@ -73,11 +73,15 @@ def create_app(api_key: str, d3_file: Path, backend: str = "http://127.0.0.1:832
                 raise web.HTTPBadGateway(text="Cognee graph service unavailable", headers=HEADERS)
         return web.Response(text=private_assets(html), content_type="text/html", headers=HEADERS)
 
+    async def graph_redirect(request):
+        raise web.HTTPFound("/graph/", headers=HEADERS)
+
     async def d3(request):
         return web.FileResponse(d3_file, headers={**HEADERS, "Content-Type": "application/javascript"})
 
     session_key = web.AppKey("backend_session", aiohttp.ClientSession)
     app.cleanup_ctx.append(session_context)
+    app.router.add_get("/graph", graph_redirect)
     app.router.add_get("/graph/", graph)
     app.router.add_get("/graph/d3.js", d3)
     return app

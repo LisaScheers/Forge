@@ -83,3 +83,9 @@ class GraphBoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status, 200)
         self.assertIn("synthetic asset", await response.text())
         self.assertEqual(self.requests, [])
+
+    async def test_bare_graph_redirects_to_trailing_slash_without_calling_backend(self):
+        response = await self.client.get("/graph", allow_redirects=False)
+        self.assertEqual(response.status, 302)
+        self.assertEqual(response.headers["Location"], "/graph/")
+        self.assertEqual(self.requests, [])
