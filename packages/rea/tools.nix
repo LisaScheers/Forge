@@ -36,7 +36,26 @@
       hash = "sha256-zzWUYjmU833XqpnRgE/UHyb++yAwvkUTdUhNdDXIOlg=";
     };
   };
-  mitmproxy = pkgs.mitmproxy.overridePythonAttrs (old: {
+  # REA's native capture format requires mitmdump 12.2.3. That release pins
+  # aioquic 1.2.0, whose QPACK dependency must be from the 0.3.x series.
+  # Keep the older compatible pair confined to this capture engine.
+  mitmproxyPylsqpack = pkgs.python3Packages.pylsqpack.overridePythonAttrs (old: {
+    version = "0.3.24";
+    src = pkgs.fetchurl {
+      url = "https://files.pythonhosted.org/packages/7c/a0/20b34e654b911a9abb736b242cc0a11912bc79ea3e911f139ea756e39ea2/pylsqpack-0.3.24.tar.gz";
+      hash = "sha256-jsRV9EYUIo+J441AwbHjeJViDiDsayHjtWL6i3miOJA=";
+    };
+    build-system = old.build-system ++ [pkgs.python3Packages.wheel];
+  });
+  mitmproxyAioquic = (pkgs.python3Packages.aioquic.override {pylsqpack = mitmproxyPylsqpack;}).overridePythonAttrs (old: {
+    version = "1.2.0";
+    src = pkgs.fetchurl {
+      url = "https://files.pythonhosted.org/packages/4b/1a/bf10b2c57c06c7452b685368cb1ac90565a6e686e84ec6f84465fb8f78f4/aioquic-1.2.0.tar.gz";
+      hash = "sha256-+RJjuz9xlIxciRW01Q7jcABPIKQW9n+rPcyQVWx+cZk=";
+    };
+    build-system = old.build-system ++ [pkgs.python3Packages.wheel];
+  });
+  mitmproxy = pkgs.python3Packages.toPythonApplication ((pkgs.python3Packages.mitmproxy.override {aioquic = mitmproxyAioquic;}).overridePythonAttrs (old: {
     version = "12.2.3";
     # These TLS tests were added after the pinned release.
     patches = builtins.filter (patch: !(lib.hasSuffix "-fix-test-emudhra.patch" (toString patch))) (old.patches or []);
@@ -46,7 +65,7 @@
     };
     dependencies = old.dependencies ++ [pkgs.python3Packages.zstandard pkgs.python3Packages.msgpack];
     pythonRemoveDeps = [];
-  });
+  }));
   unicorn = pkgs.unicorn.overrideAttrs {
     version = "2.1.2";
     src = pkgs.fetchurl {
