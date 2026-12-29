@@ -12,7 +12,22 @@ in {
   in {
     services.home-assistant = {
       enable = true;
-      package = pkgs.home-assistant;
+      package = pkgs.home-assistant.override {
+        packageOverrides = pyFinal: pyPrev: {
+          # python-homewizard-energy 10.4.1 pins multidict<7 (nixpkgs has 7.2.1)
+          # and its test dep aresponses pulls pytest-asyncio_0 (incompatible with pytest 9.2).
+          # Self-retires once nixpkgs updates python-homewizard-energy past 10.4.1.
+          python-homewizard-energy =
+            if pyPrev.python-homewizard-energy.version == "10.4.1"
+            then
+              (pyPrev.python-homewizard-energy.override {
+                pytestCheckHook = pyFinal.pytest9_1CheckHook;
+              }).overridePythonAttrs (old: {
+                pythonRelaxDeps = (old.pythonRelaxDeps or []) ++ ["multidict"];
+              })
+            else pyPrev.python-homewizard-energy;
+        };
+      };
       configDir = "/var/lib/hass";
       extraComponents = [
         # Components required to complete the onboarding

@@ -175,7 +175,10 @@ Cognee (with a 600-second timeout). T3 Code gets the shared servers (`cognee`,
 `clerk_mcp`, `nixos` and `webmcp`) enabled in its environment settings, while
 `rea` and `aurora` are declared disabled so Claude and Antigravity sessions keep
 their token budget and can enable them per-project or per-thread when needed
-(Codex keeps its own deferred `config.toml` entries). No MCP tool asks for approval, and `checks.agent-policy`
+(Codex keeps its own deferred `config.toml` entries). T3 also lists
+`computer-use` in `disabledAgentMcpServers` so its Codex sessions skip the Codex
+app's relative-path `computer-use` entry without modifying `~/.codex/config.toml`
+(`cua_repl` and `node_repl` use absolute paths and stay active). No MCP tool asks for approval, and `checks.agent-policy`
 fails if one is set to. Every stdio server must run from the Nix store: the
 check rejects package runners such as `npx` or `uvx`.
 

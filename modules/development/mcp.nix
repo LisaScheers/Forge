@@ -74,33 +74,21 @@ in {
     webmcp = final.callPackage ../../packages/webmcp/package.nix {};
   };
 
-  # Temporary workarounds for nixpkgs 08188e7 (2026-12-26) python test failures
-  # in mcp-nixos's closure:
-  # - anthropic: Darwin sandbox timeout test disabled upstream in 71854ae3 (2026-12-27)
-  # - fastmcp 3.4.7: OAuth client snapshot test fails with newer mcp's `issuer`
-  #   field (NixOS/nixpkgs#607352)
-  # Both self-retire once nixpkgs updates.
+  # Temporary workaround for fastmcp 3.4.7 OAuth client snapshot test failure
+  # with newer mcp_1's `issuer` field (NixOS/nixpkgs#607352). Self-retires once
+  # nixpkgs updates fastmcp past 3.4.7 or disables the test upstream.
   overlays.mcp-nixos-python-tests = _final: prev: {
     pythonPackagesExtensions =
       prev.pythonPackagesExtensions
       ++ [
-        (_pyFinal: pyPrev:
-          {
-            fastmcp = pyPrev.fastmcp.overridePythonAttrs (old: let
-              test = "test_storage_data_structure";
-            in
-              prev.lib.optionalAttrs (pyPrev.fastmcp.version == "3.4.7" && !(builtins.elem test (old.disabledTests or []))) {
-                disabledTests = (old.disabledTests or []) ++ [test];
-              });
-          }
-          // prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
-            anthropic = pyPrev.anthropic.overridePythonAttrs (old: let
-              test = "test_aiohttp_refused_connection_is_not_a_timeout";
-            in
-              prev.lib.optionalAttrs (!(builtins.elem test (old.disabledTests or []))) {
-                disabledTests = (old.disabledTests or []) ++ [test];
-              });
-          })
+        (_pyFinal: pyPrev: {
+          fastmcp = pyPrev.fastmcp.overridePythonAttrs (old: let
+            test = "test_storage_data_structure";
+          in
+            prev.lib.optionalAttrs (pyPrev.fastmcp.version == "3.4.7" && !(builtins.elem test (old.disabledTests or []))) {
+              disabledTests = (old.disabledTests or []) ++ [test];
+            });
+        })
       ];
   };
 

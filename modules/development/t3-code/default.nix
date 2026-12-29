@@ -95,6 +95,11 @@ in {
             runOnWorktreeCreate = true;
           }
         ];
+        # Codex Desktop registers `computer-use` in ~/.codex/config.toml with a
+        # relative path (`./Codex Computer Use.app/...`, cwd `.`) that fails
+        # with ENOENT in T3 project workspaces; `cua_repl` and `node_repl`
+        # use absolute paths and work cleanly.
+        disabledAgentMcpServers = ["computer-use"];
         fallbackModelSelection = {
           instanceId = "antigravity";
           model = "gemini-4-neon";

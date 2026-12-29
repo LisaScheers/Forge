@@ -388,12 +388,13 @@ in {
         && t3.defaultModelSelection.model == "gpt-6.3-astra"
         && t3.fallbackModelSelection.instanceId == "antigravity"
         && t3.fallbackModelSelection.model == "gemini-4-neon")
-      ++ expect "T3 must declare the shared MCP servers matching Codex, with aurora and rea off by default"
+      ++ expect "T3 must declare the shared MCP servers matching Codex, with aurora and rea off by default, and skip Codex's relative-path computer-use server"
       (builtins.attrNames t3Servers
         == ["aurora" "clerk_mcp" "cognee" "nixos" "rea" "webmcp"]
         && builtins.all (name: t3Servers.${name}.enabled) ["clerk_mcp" "cognee" "nixos" "webmcp"]
         && builtins.all (name: !t3Servers.${name}.enabled) ["aurora" "rea"]
-        && builtins.all t3ServerMatchesCodex (builtins.attrNames t3Servers))
+        && builtins.all t3ServerMatchesCodex (builtins.attrNames t3Servers)
+        && builtins.elem "computer-use" (t3.disabledAgentMcpServers or []))
       ++ expect "Zed's agent must use the Codex subscription"
       (vegaHome.programs.zed-editor.userSettings.agent.default_model.provider == "codex");
 
@@ -458,7 +459,7 @@ in {
         // lib.optionalAttrs (name == "lisa@vega") {
           antigravity = home.programs.antigravity-cli.settings // {inherit (home.programs.antigravity-cli) mcpServers;};
           t3 = {
-            inherit (home.programs.t3code.userSettings) defaultModelSelection fallbackModelSelection mcpServers providerInstances sourceControlWriterModelSelection;
+            inherit (home.programs.t3code.userSettings) defaultModelSelection disabledAgentMcpServers fallbackModelSelection mcpServers providerInstances sourceControlWriterModelSelection;
           };
         });
     snapshotFile = name: ../../tests/agent-config + "/${name}.json";
@@ -622,6 +623,7 @@ in {
               assert t3["providerInstances"]["cursor"]["enabled"] is True
               assert sorted(t3["mcpServers"]) == ["aurora", "clerk_mcp", "cognee", "nixos", "rea", "webmcp"]
               assert t3["mcpServers"]["cognee"]["enabled"] is True and t3["mcpServers"]["rea"]["enabled"] is False
+              assert t3["disabledAgentMcpServers"] == ["computer-use"]
           t3_client_path = home / ".t3/userdata/client-settings.json"
           if t3_client_path.exists():
               t3_client = json.loads(t3_client_path.read_text())
