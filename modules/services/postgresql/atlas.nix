@@ -27,7 +27,7 @@ in {
       startAt = "*-*-* 03:00:00 UTC";
     };
 
-    # A root-owned marker also blocks updates after a reboot during maintenance.
-    systemd.services.nix-auto-sync-update.unitConfig.ConditionPathExists = ["!/var/lib/postgresql/.forge-maintenance"];
+    # A root-owned marker also blocks updates after a reboot and during in-flight builds.
+    services.autoSyncUpdate.holdPaths = ["/var/lib/postgresql/.forge-maintenance"];
   };
 }

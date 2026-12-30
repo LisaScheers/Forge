@@ -56,6 +56,7 @@
           rebuild_cmd=(${rebuildCommand})
           reboot_required_cmd=(${rebootRequiredCommand})
           schedule_reboot_cmd=(${scheduleRebootCommand})
+          hold_paths=(${lib.concatMapStringsSep " " lib.escapeShellArg cfg.holdPaths})
         ''
         + builtins.readFile ./update.sh;
     };
@@ -132,16 +133,24 @@
         default = null;
         description = "Optional command used to schedule the delayed reboot.";
       };
+
+      holdPaths = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        description = "Additional marker paths whose presence blocks automatic sync and activation, checked both as unit conditions and under the updater lock.";
+      };
     };
 
     config = lib.mkIf cfg.enable {
+      systemd.tmpfiles.rules = ["d /var/lib/forge 0700 root root -"];
+
       systemd.services.nix-auto-sync-update = {
         description = "Pull this Nix repository and apply host changes";
         restartIfChanged = false;
         stopIfChanged = false;
         wants = ["network-online.target"];
         after = ["network-online.target"];
-        unitConfig.ConditionPathExists = ["!/var/lib/forge/hold" "!/run/forge-manual"];
+        unitConfig.ConditionPathExists = ["!/var/lib/forge/hold" "!/run/forge-manual"] ++ map (path: "!${path}") cfg.holdPaths;
         serviceConfig = {
           StateDirectory = "forge";
           StateDirectoryMode = "0700";

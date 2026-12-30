@@ -7,7 +7,13 @@ exec 9>/run/forge-activation.lock
 flock -n 9 || { echo "Deployment in progress" >&2; exit 1; }
 # shellcheck disable=SC2154 # Bound by the package, never supplied by a caller.
 [[ $require_opt_in == no || -f $state/enable-comin ]]
-[[ ! -e $state/hold && ! -e /run/forge-manual ]]
+# shellcheck disable=SC2154 # Bound by the package, never supplied by a caller.
+for marker in "$state/hold" /run/forge-manual "${extra_hold_paths[@]}"; do
+  [[ ! -e $marker ]] || {
+    echo "Automatic activation held by $marker" >&2
+    exit 1
+  }
+done
 # An inhibitor can change switch to boot. Require operator review instead
 # of installing an untested boot default.
 [[ $operation == switch && -x $candidate/bin/switch-to-configuration ]]

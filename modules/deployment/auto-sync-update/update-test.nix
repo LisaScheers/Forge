@@ -1,6 +1,5 @@
 {
   config,
-  lib,
   withSystem,
   ...
 }: {
@@ -32,6 +31,7 @@
             ''))
           ];
           rebootRequiredCommand = [(toString (pkgs.writeShellScript "test-reboot-required" "test -e /run/reboot-required"))];
+          holdPaths = config.flake.nixosConfigurations.atlas.config.services.autoSyncUpdate.holdPaths;
         };
         # The checkout belongs to another user, as on Atlas, so Git's
         # ownership check applies.
@@ -40,10 +40,7 @@
         nix.package = pkgs.lixPackageSets.latest.lix;
         nix.settings.experimental-features = ["nix-command" "flakes"];
         # The test starts the unit more often than systemd's default start limit allows.
-        systemd.services.nix-auto-sync-update.unitConfig = {
-          StartLimitIntervalSec = 0;
-          ConditionPathExists = lib.mkForce config.flake.nixosConfigurations.atlas.config.systemd.services.nix-auto-sync-update.unitConfig.ConditionPathExists;
-        };
+        systemd.services.nix-auto-sync-update.unitConfig.StartLimitIntervalSec = 0;
         # A temporary directory of its own, so the cleanup subtest sees only this unit's files.
         systemd.services.nix-auto-sync-update.environment.TMPDIR = "/run/updater-tmp";
         systemd.tmpfiles.rules = ["d /run/updater-tmp 0700 root root -"];
@@ -67,8 +64,10 @@
 
         machine.succeed("git -C /root/seed commit --allow-empty -m unapproved && git -C /root/seed push origin main")
 
-        with subtest("manual and maintenance holds prevent updates"):
-            machine.succeed("mkdir -p /var/lib/postgresql /var/lib/forge")
+        with subtest("manual and maintenance holds prevent updates and hold directory exists before first run"):
+            # /var/lib/forge must exist from tmpfiles before the updater ever runs.
+            machine.succeed("test -d /var/lib/forge && test $(stat -c %a /var/lib/forge) = 700")
+            machine.succeed("mkdir -p /var/lib/postgresql")
             for marker in ("/run/forge-manual", "/var/lib/forge/hold", "/var/lib/postgresql/.forge-maintenance"):
                 machine.succeed(f"touch {marker}; systemctl start nix-auto-sync-update.service")
                 machine.fail("test -e /run/rebuild-start")

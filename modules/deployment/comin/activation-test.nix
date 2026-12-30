@@ -10,6 +10,7 @@
         inherit (pkgs.callPackage ../../../packages/forge-activation/package.nix {
           nix = config.nix.package;
           comin = false;
+          extraHoldPaths = ["/var/lib/postgresql/.forge-maintenance"];
         }) activate;
       in {
         nix.package = pkgs.lixPackageSets.latest.lix;
@@ -58,8 +59,15 @@
             machine.succeed(f"test /run/current-system -ef /run/original && test {profile} -ef /run/original")
             machine.succeed("rm /run/fail-boot")
 
+        with subtest("extra maintenance hold blocks activation under lock without leaving a recovery hold"):
+            machine.succeed("rm /var/lib/forge/hold; mkdir -p /var/lib/postgresql && touch /var/lib/postgresql/.forge-maintenance")
+            status, output = machine.execute(f"{fixed} 2>&1")
+            assert status != 0 and ".forge-maintenance" in output, (status, output)
+            machine.succeed(f"test /run/current-system -ef /run/original && test {profile} -ef /run/original")
+            machine.fail("test -e /var/lib/forge/hold")
+            machine.succeed("rm /var/lib/postgresql/.forge-maintenance")
+
         with subtest("a reviewed repair can switch after the hold is lifted"):
-            machine.succeed("rm /var/lib/forge/hold")
             machine.succeed(fixed)
             machine.succeed(f"test /run/current-system -ef /run/original/specialisation/fixed && test {profile} -ef /run/current-system")
             machine.succeed("grep -q healthy /etc/forge-fixed && test ! -e /var/lib/forge/hold")

@@ -26,7 +26,16 @@ if ! flock -n 9; then
 fi
 
 # Recheck under the same lock used to enter manual recovery.
-[[ ! -e /run/forge-manual && ! -e /var/lib/forge/hold ]] || exit 1
+check_holds() {
+  local marker
+  for marker in /run/forge-manual /var/lib/forge/hold "${hold_paths[@]}"; do
+    if [[ -e $marker ]]; then
+      echo "Automatic update held by $marker" >&2
+      return 1
+    fi
+  done
+}
+check_holds || exit 1
 
 configure_git_auth() {
   git_args=(-c "safe.directory=$repo_path")
@@ -235,6 +244,9 @@ run_update() {
     echo "Local $branch has commits that are not on origin/$branch; not rebuilding." >&2
     return 1
   fi
+
+  # Recheck holds right before starting a build or switch.
+  check_holds || return 1
 
   # Build the committed tree, as deploy.sh does, so untracked files cannot
   # change the result.

@@ -8,6 +8,7 @@
     inherit (pkgs.callPackage ../../../packages/forge-activation/package.nix {
       nix = config.nix.package;
       comin = false;
+      extraHoldPaths = config.services.autoSyncUpdate.holdPaths;
     }) prepare activate;
     rebuild = pkgs.writeShellApplication {
       name = "forge-rebuild";
