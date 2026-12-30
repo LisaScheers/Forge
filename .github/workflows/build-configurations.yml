@@ -5,10 +5,16 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      private_asterion:
+        description: Build only the offline Asterion system and deploy-rs checks with private calibration (main only)
+        type: boolean
+        default: false
   workflow_call:
     secrets:
+      # Declare the environment input for actionlint. No caller passes it.
       ASTERION_CALIBRATION_BASE64:
-        description: Fixed-output archive supplied by the protected asterion-build environment
+        description: Only the protected manual Asterion job reads this environment secret
         required: false
       FLAKE_INPUTS_TOKEN:
         description: GitHub credential with read access to private flake inputs
@@ -44,22 +50,20 @@ jobs:
             accept-flake-config = true
       - name: Discover configurations and their native runners
         id: matrix
+        env:
+          PRIVATE_ASTERION: ${{ github.event_name == 'workflow_dispatch' && inputs.private_asterion == true && inputs.revision == '' }}
         run: |
           matrix=$(nix eval --json --no-write-lock-file --option allow-import-from-derivation false .#ciMatrix)
-          echo "configurations=$matrix" >> "$GITHUB_OUTPUT"
+          bash .github/scripts/route-asterion.sh <<< "$matrix" >> "$GITHUB_OUTPUT"
 
   build:
     needs: matrix
-    name: Build ${{ matrix.target }}
+    name: ${{ matrix.mode == 'evaluate' && 'Evaluate' || 'Build' }} ${{ matrix.target }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.matrix.outputs.configurations) }}
     runs-on: ${{ matrix.runner }}
-    # Restrict the private input to its reviewed build job on the exact ref
-    # being built. An alternate revision (such as update-flake-lock's unreviewed
-    # branch SHA under refs/heads/main) must not request asterion-build. No
-    # placeholder firmware or reduced closure is accepted when missing.
-    environment: ${{ startsWith(matrix.target, 'nixosConfigurations."asterion".') && (inputs.revision == '' || inputs.revision == github.sha) && 'asterion-build' || 'public-build' }}
+    environment: ${{ matrix.mode == 'private' && github.event_name == 'workflow_dispatch' && inputs.private_asterion == true && inputs.revision == '' && github.ref == 'refs/heads/main' && 'asterion-build' || 'public-build' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -111,24 +115,23 @@ jobs:
       - name: Rebuild patched tack pins
         run: nix-build packages/tack-patched.nix -o .tack/patched
       - name: Import the fixed-output Asterion calibration on the disposable ARM runner
-        if: startsWith(matrix.target, 'nixosConfigurations."asterion".')
+        if: matrix.mode == 'private'
         env:
           ARCHIVE: ${{ secrets.ASTERION_CALIBRATION_BASE64 }}
-          REVISION: ${{ inputs.revision }}
+          PRIVATE_ASTERION: ${{ github.event_name == 'workflow_dispatch' && inputs.private_asterion == true && inputs.revision == '' }}
         run: |
           set -euo pipefail
-          if [[ -n "$REVISION" && "$REVISION" != "$GITHUB_SHA" ]]; then
-            echo "Refusing private Asterion build for alternate revision $REVISION under $GITHUB_REF" >&2
-            exit 1
-          fi
+          [[ "$PRIVATE_ASTERION" == true && "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
           umask 077
           file="$RUNNER_TEMP/asterion-factory-calibration.tar"
           trap 'rm -f "$file"' EXIT
           printf '%s' "${ARCHIVE:?private calibration is required}" | base64 --decode > "$file"
           nix-store --add-fixed sha256 "$file"
-      - name: Build target without activation
+      - name: Validate target without activation
         env:
           TARGET: ${{ matrix.target }}
+          MODE: ${{ matrix.mode }}
           CHECKS: ${{ matrix.checks }}
           # Cargo sources contain LFS pointers; fetching example media changes them.
           GIT_LFS_SKIP_SMUDGE: "1"

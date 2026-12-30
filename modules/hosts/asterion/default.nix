@@ -5,16 +5,16 @@
 in {
   network.${host}.tailscale = "100.90.119.32";
   den.hosts.${system}.${host} = {
+    # Offline test device. Retain the manual deploy-rs checks and standalone home.
+    active = false;
     deploy.enable = true;
     deploy.sshUser = "root";
     aspect = {
       name = host;
       includes = [
         aspects.base
-        aspects.deployment-reporter
         aspects.apple-silicon
         aspects.home-manager
-        aspects.forge-comin
       ];
       nixos = {
         networking.hostName = host;

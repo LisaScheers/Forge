@@ -12,7 +12,7 @@
       options.active = lib.mkOption {
         type = lib.types.bool;
         default = true;
-        description = "Include this host and its homes in routine builds and allow configured deploy-rs access.";
+        description = "Include the system in routine release builds and dashboard reporting. Explicit recovery targets and standalone homes remain available.";
       };
       options.deploy = {
         enable = lib.mkEnableOption "manual recovery through deploy-rs";

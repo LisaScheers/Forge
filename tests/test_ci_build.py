@@ -12,7 +12,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / ".github/scripts/build-configurat
 class CiBuildTest(unittest.TestCase):
     shell = "bash"
 
-    def run_build(self, message, failures=1, checks="", target="test-target"):
+    def run_build(self, message, failures=1, checks="", target="test-target", mode="build"):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             attempts = root / "attempts"
@@ -44,6 +44,7 @@ fi
                     "FAIL_MESSAGE": message,
                     "ARGS_FILE": str(root / "args"),
                     "CHECKS": checks,
+                    "MODE": mode,
                 },
             )
             args = root / "args"
@@ -54,6 +55,19 @@ fi
         result, _ = self.run_build("", failures=0, checks="checks.x86_64-linux.a checks.x86_64-linux.b")
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(self.args[-3:], [".#test-target", ".#checks.x86_64-linux.a", ".#checks.x86_64-linux.b"])
+
+    def test_evaluation_is_only_for_the_offline_system(self):
+        target = 'nixosConfigurations."asterion".config.system.build.toplevel'
+        result, count = self.run_build("", failures=0, target=target, checks="checks.a checks.b", mode="evaluate")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(count, 3)
+        self.assertEqual(self.args, ["eval", "--no-write-lock-file", "--raw", ".#checks.b.drvPath"])
+        result, count = self.run_build("", failures=1, target=target, mode="evaluate")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(count, 1)
+        result, count = self.run_build("", failures=0, mode="evaluate")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(count, 0)
 
     def test_no_checks_builds_only_the_target(self):
         result, attempts = self.run_build("", failures=0)

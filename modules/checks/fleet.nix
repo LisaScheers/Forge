@@ -29,9 +29,11 @@
     collector = nook.config.systemd.services.forge-reports.environment;
     inventory = builtins.fromJSON atlas.config.systemd.services.home-dashboard.environment.FORGE_HOSTS;
     peers = builtins.fromJSON collector.FORGE_PEERS;
-    active = ["asterion" "atlas" "nook" "vega"];
+    active = ["atlas" "nook" "vega"];
   in
-    lib.all (host: host.config.systemd.timers ? forge-report) [asterion atlas nook]
+    lib.all (host: host.config.systemd.timers ? forge-report) [atlas nook]
+    && !(asterion.config.systemd.timers ? forge-report)
+    && !inventory.asterion.active
     && flake.darwinConfigurations.vega.config.launchd.daemons ? forge-report
     && !(lyra.launchd.daemons ? forge-report)
     && !(atlas.config.systemd.services ? forge-reports)
@@ -62,8 +64,24 @@
     && !(flake.deploySystems ? lyra)
     && (flake.checks.aarch64-darwin ? lyra) == lyraHost.active
     && map (job: job.checks) lyraJobs == lib.optional lyraHost.active ''checks.aarch64-darwin."lyra"'';
+  testDevice = let
+    jobs = map (job: job.target) flake.ciMatrix.include;
+  in
+    !den.hosts.aarch64-linux.asterion.active
+    && !(asterion.config.systemd.services ? comin)
+    && !(asterion.config.systemd.services ? nix-auto-sync-update)
+    && !asterion.config.system.autoUpgrade.enable
+    && flake.deploy.nodes ? asterion
+    && lib.all (name: flake.checks.aarch64-linux ? ${name}) ["asterion" "deploy-schema-asterion" "deploy-activate-asterion" "home-lisa@asterion"]
+    && lib.all (target: builtins.elem target jobs) [
+      ''nixosConfigurations."asterion".config.system.build.toplevel''
+      ''homeConfigurations."lisa@asterion".activationPackage''
+      "packages.aarch64-linux.asterion-installer"
+      "packages.aarch64-linux.asterion-tethered-installer"
+      "ciChecks.aarch64-linux"
+    ];
   releases =
-    pull asterion "manual"
+    testDevice
     && pull nook "without"
     && !(atlas.config.systemd.services ? comin)
     && !(flake.darwinConfigurations.vega.config.launchd.daemons ? comin)

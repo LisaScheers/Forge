@@ -71,8 +71,6 @@ jobs:
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   # GITHUB_TOKEN-created PRs do not trigger pull_request workflows.
-  # Intentionally omit ASTERION_CALIBRATION_BASE64: this unreviewed alternate
-  # revision runs under refs/heads/main and must not request asterion-build.
   build:
     needs: update-flake-lock
     if: needs.update-flake-lock.outputs.revision != ''
