@@ -1,14 +1,8 @@
-{
-  config,
-  lib,
-  ...
-}: let
+{lib, ...}: let
   # Values below go into a forced SSH command, a shell script and unit
   # settings unescaped, so only plain absolute paths and names are accepted.
   safePath = lib.types.strMatching "/[A-Za-z0-9._/-]+";
   safeName = lib.types.strMatching "[A-Za-z0-9._-]+";
-  inherit (config.network) atlas;
-  hostKeys = config.secrets.pubkeys.hosts;
 in {
   # Atlas lets one key read its nightly dump and nothing else.
   den.aspects.postgresql-backup-reader.nixos = {
@@ -161,20 +155,6 @@ in {
           RestrictAddressFamilies = ["AF_INET" "AF_INET6" "AF_UNIX"];
         };
       };
-    };
-  };
-
-  flake.modules.nixos.atlas-local = {lib, ...}: {
-    services.postgresqlBackupReader.authorizedKey = lib.removeSuffix "\n" (builtins.readFile ./atlas-backup-pull.pub);
-  };
-
-  flake.modules.nixos.nook-local = {config, ...}: {
-    age.secrets.atlas-backup-pull-key.file = ../../security/agenix/secrets/nook/atlas-backup-pull-key.age;
-    services.postgresqlBackupPull = {
-      host = atlas.tailscale;
-      hostKey = hostKeys.atlas;
-      keyFile = config.age.secrets.atlas-backup-pull-key.path;
-      destination = "/srv/disks/western-digital-hdd/backups/atlas-postgresql";
     };
   };
 }

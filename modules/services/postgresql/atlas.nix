@@ -8,6 +8,8 @@ in {
     pkgs,
     ...
   }: {
+    services.postgresqlBackupReader.authorizedKey = lib.removeSuffix "\n" (builtins.readFile ./atlas-backup-pull.pub);
+
     # Pin the running major independently of system.stateVersion.
     services.postgresql = {
       package = pkgs.postgresql_18;

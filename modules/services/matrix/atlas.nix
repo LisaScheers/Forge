@@ -2,7 +2,11 @@ let
   secret = name: ../../security/agenix/secrets/atlas/${name}.age;
 in {
   # Atlas hosts Synapse, coturn and the Discord bridge on its dedicated volume.
-  flake.modules.nixos.atlas-local = {config, ...}: {
+  flake.modules.nixos.atlas-local = {
+    config,
+    lib,
+    ...
+  }: {
     forge.matrix = {
       enable = true;
       rootDomain = "bylisa.dev";
@@ -16,6 +20,20 @@ in {
         device = "/dev/disk/by-id/scsi-0HC_Volume_107199635";
       };
     };
+
+    forge.matrix.discord = {
+      enable = true;
+      initialBackfillLimit = 90000;
+      administrator = "@lisa:${config.networking.domain}";
+    };
+    age.secrets.discord-bridge-env = lib.mkIf config.forge.matrix.discord.enable {
+      file = secret "discord-bridge-env";
+      owner = "root";
+      mode = "0400";
+    };
+    forge.matrix.discord.environmentFile = lib.mkIf config.forge.matrix.discord.enable (
+      lib.mkDefault config.age.secrets.discord-bridge-env.path
+    );
 
     services.matrix-synapse.settings = {
       enable_registration = true;

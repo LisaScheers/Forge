@@ -1,24 +1,4 @@
 {
-  flake.modules.nixos.atlas-local = {
-    config,
-    lib,
-    ...
-  }: {
-    forge.matrix.discord = {
-      enable = true;
-      initialBackfillLimit = 90000;
-      administrator = "@lisa:${config.networking.domain}";
-    };
-    age.secrets.discord-bridge-env = lib.mkIf config.forge.matrix.discord.enable {
-      file = ../../security/agenix/secrets/atlas/discord-bridge-env.age;
-      owner = "root";
-      mode = "0400";
-    };
-    forge.matrix.discord.environmentFile = lib.mkIf config.forge.matrix.discord.enable (
-      lib.mkDefault config.age.secrets.discord-bridge-env.path
-    );
-  };
-
   den.aspects.matrix.nixos = {
     config,
     lib,
