@@ -44,5 +44,12 @@ if "$candidate/bin/switch-to-configuration" switch && healthy; then
 fi
 echo "Activation failed. Restoring $previous and leaving automatic activation held." >&2
 nix-env --profile "$profile" --set "$previous_profile"
-"$previous/bin/switch-to-configuration" switch
+if ! "$previous/bin/switch-to-configuration" switch; then
+  echo "Rollback switch failed. Verify the boot loader before rebooting." >&2
+  # The boot loader is updated before services. If that failed, recover
+  # the running system independently without trying to write /boot again.
+  if [[ ! /run/current-system -ef $previous ]]; then
+    "$previous/bin/switch-to-configuration" test
+  fi
+fi
 exit 1
