@@ -1,5 +1,7 @@
 # Forge migration verification
 
+See the [Den layout and Lyra follow-up](#den-layout-and-lyra) for the five-host fleet. The original migration below covered four hosts.
+
 The comparison uses baseline `e6407e5` and implementation `980b3bd` on Lix 2.96.0. No switch, push, production operation, secret decryption or live release was performed. Activations and service failures below refer to disposable VMs.
 
 **12 of 13 matrix targets built.** The only missing output was the Asterion system. The associated deploy-rs checks also require its private factory calibration. The standalone home, both installers, the GPU boot image, and the general ARM Linux checks passed. The full gate is still closed.
@@ -72,3 +74,35 @@ Repository lint passed. A separate `git diff --check e6407e5..980b3bd` flags the
 The full Asterion build and associated deploy-rs checks require the missing private fixed-output calibration archive. Its fixed-output build failed. The derivation graphs of the standalone home, both installers and general ARM checks exclude it. The documented Vega backup and the required store path were unavailable. No substitute was used. The production gate must remain closed until the complete build passes. See [Asterion recovery](asterion.md) and [release prerequisites](releases.md) for private inputs and protected environments.
 
 Keep the old Atlas updater held before merging. Provision and test the release protections and notifications before opting in any machine. Rehearse rollback and verify hardware, user sessions, database health and client access at each stage. The [rollout and recovery guide](releases.md) lists the order and holds.
+
+## Den layout and Lyra
+
+Run the snapshot command above with `a4c5355` and `095ac46` to compare the
+layout change. All 13 existing matrix entries remained intact. The only new
+entry builds `darwinConfigurations.lyra.system` and its closure check on
+`macos-15`. All 14 targets evaluated. No public module or check disappeared.
+The deploy-rs target list, package exports, apps and shells matched.
+
+The four existing systems and three standalone homes had the same inventory
+apart from Lisa's activation derivations. In particular, package membership,
+managed file names, mutable preferences, services, account names, secret
+metadata, storage, hardware and networking matched. The comparison sorts
+package names. Atlas's system path has the same derivation references but
+`forge-postgresql-restore` and `ak` moved in its output ordering. Both
+installer derivations and the complete x86 VM suite matched exactly.
+
+The closure build at `a240c44` passed for Vega, Lyra, Atlas, Nook, all three
+standalone homes and the deploy-rs checks for Vega, Atlas and Nook. The only
+subsequent Nix edit removed an unused function argument from Nook's account
+module. Compared with `a4c5355`, the rendered server probes, reporting hooks
+and selected SSH, sudo and proxy settings at `5702145` were byte-identical.
+`just lint`, `just check`, the 93 script tests, fleet and agent policies,
+mutable preferences, agenix rules, Nook wiring, Matrix and backup schedules
+passed. The builder reused successful VM results for both Comin modes,
+activation recovery, Atlas updates and session backup.
+
+Lyra assumes Apple Silicon and sets the hostname to `lyra`. It shares nine
+CLI tools with the workstation homes and manages no user. Verify the work
+Mac's architecture and device policy before any [local switch](releases.md#lyra).
+No physical system was activated. The full Asterion closure and its deploy-rs
+checks still need the private calibration archive.
