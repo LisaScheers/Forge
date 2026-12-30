@@ -13,6 +13,7 @@
     fileset =
       fileset.intersection
       (fileset.unions [
+        ../../packages/forge-activation
         ../../scripts
         ../../.github/scripts
         ../../modules

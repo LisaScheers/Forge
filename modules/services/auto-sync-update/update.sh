@@ -25,6 +25,9 @@ if ! flock -n 9; then
   exit 0
 fi
 
+# Recheck under the same lock used to enter manual recovery.
+[[ ! -e /run/forge-manual && ! -e /var/lib/forge/hold ]] || exit 1
+
 configure_git_auth() {
   git_args=(-c "safe.directory=$repo_path")
 
@@ -197,7 +200,21 @@ run_update() {
   fi
 
   cd "$repo_path"
-  git "${git_args[@]}" fetch --prune origin "$branch"
+  git "${git_args[@]}" fetch origin "refs/heads/$branch:refs/remotes/origin/$branch"
+  # A release ref may be behind the original main checkout during cutover,
+  # or behind a previous manual activation. Never switch backwards.
+  if ! git "${git_args[@]}" merge-base --is-ancestor HEAD "origin/$branch"; then
+    echo "Local commits are not on origin/$branch; not rebuilding." >&2
+    return 1
+  fi
+  if [[ -e /etc/forge/revision ]]; then
+    installed=$(cat /etc/forge/revision)
+    if [[ ! $installed =~ ^[0-9a-f]{40}$ ]] ||
+      ! git "${git_args[@]}" merge-base --is-ancestor "$installed" "origin/$branch"; then
+      echo "Release does not descend from the installed revision." >&2
+      return 1
+    fi
+  fi
   if git "${git_args[@]}" show-ref --verify --quiet "refs/heads/$branch"; then
     git "${git_args[@]}" checkout "$branch"
   else

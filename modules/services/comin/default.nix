@@ -25,16 +25,10 @@
     lib,
     ...
   }: let
-    prepare = pkgs.writeShellApplication {
-      name = "forge-prepare";
-      runtimeInputs = [config.nix.package pkgs.jq];
-      text = builtins.readFile ./prepare.sh;
-    };
-    activate = pkgs.writeShellApplication {
-      name = "forge-activate";
-      runtimeInputs = [config.nix.package pkgs.coreutils pkgs.util-linux];
-      text = builtins.readFile ./activate.sh;
-    };
+    inherit (pkgs.callPackage ../../../packages/forge-activation/package.nix {
+      nix = config.nix.package;
+      comin = true;
+    }) prepare activate;
   in {
     imports = ["${inputs.comin}/nix/module.nix"];
     services.comin = {

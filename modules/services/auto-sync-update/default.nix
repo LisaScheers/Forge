@@ -1,7 +1,41 @@
-{config, ...}: {
+{
+  config,
+  inputs,
+  ...
+}: {
   den.aspects.atlas.includes = [config.den.aspects.auto-sync-update];
-  den.aspects.atlas.nixos = {config, ...}: {
+  den.aspects.atlas.nixos = {
+    config,
+    pkgs,
+    lib,
+    ...
+  }: let
+    inherit (pkgs.callPackage ../../../packages/forge-activation/package.nix {
+      nix = config.nix.package;
+      comin = false;
+    }) prepare activate;
+    rebuild = pkgs.writeShellApplication {
+      name = "forge-rebuild";
+      runtimeInputs = [config.nix.package pkgs.coreutils prepare activate];
+      text = ''
+        [[ $1 == --flake && $2 == *#atlas ]]
+        source_url=''${2%#atlas}
+        forge-prepare "$source_url"
+        nix build --out-link /var/lib/forge/candidate "$source_url#nixosConfigurations.atlas.config.system.build.toplevel"
+        forge-activate switch "$(readlink -e /var/lib/forge/candidate)"
+      '';
+    };
+  in {
+    environment.etc."forge/revision".text = inputs.self.rev or "uncommitted";
+    assertions = [
+      {
+        assertion = !(config.services.comin.enable or false) && !config.system.autoUpgrade.enable;
+        message = "Only the guarded Atlas updater may follow releases";
+      }
+    ];
     services.autoSyncUpdate = {
+      branch = "forge-release";
+      rebuildCommand = [(lib.getExe rebuild)];
       enable = true;
       flakeHost = "atlas";
       repositoryPath = "/etc/nix-darwin";
@@ -149,7 +183,10 @@
         stopIfChanged = false;
         wants = ["network-online.target"];
         after = ["network-online.target"];
+        unitConfig.ConditionPathExists = ["!/var/lib/forge/hold" "!/run/forge-manual"];
         serviceConfig = {
+          StateDirectory = "forge";
+          StateDirectoryMode = "0700";
           Type = "oneshot";
           ExecStart = lib.getExe script;
           # "-" makes the file optional.

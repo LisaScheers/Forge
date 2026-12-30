@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   withSystem,
   ...
 }: {
@@ -9,6 +10,7 @@
       nodes.machine = {pkgs, ...}: {
         imports = [config.flake.modules.nixos.auto-sync-update];
         services.autoSyncUpdate = {
+          branch = "forge-release";
           repositoryPath = "/root/repository";
           flakeHost = "lock-fixture";
           environmentFile = "/run/auto-sync.env";
@@ -37,7 +39,10 @@
         nix.package = pkgs.lixPackageSets.latest.lix;
         nix.settings.experimental-features = ["nix-command" "flakes"];
         # The test starts the unit more often than systemd's default start limit allows.
-        systemd.services.nix-auto-sync-update.unitConfig.StartLimitIntervalSec = 0;
+        systemd.services.nix-auto-sync-update.unitConfig = {
+          StartLimitIntervalSec = 0;
+          ConditionPathExists = lib.mkForce config.flake.nixosConfigurations.atlas.config.systemd.services.nix-auto-sync-update.unitConfig.ConditionPathExists;
+        };
         # A temporary directory of its own, so the cleanup subtest sees only this unit's files.
         systemd.services.nix-auto-sync-update.environment.TMPDIR = "/run/updater-tmp";
         systemd.tmpfiles.rules = ["d /run/updater-tmp 0700 root root -"];
@@ -56,7 +61,18 @@
         machine.succeed("git clone /root/origin.git /root/repository; chown -R fixture /root/repository")
         old = machine.succeed("git -c safe.directory='*' -C /root/repository rev-parse HEAD").strip()
         machine.succeed("echo update >> /root/seed/value; git -C /root/seed -c commit.gpgsign=false commit -am update; git -C /root/seed push origin main")
+        machine.succeed("git -C /root/seed push origin main:forge-release")
         latest = machine.succeed("git -C /root/seed rev-parse HEAD").strip()
+
+        machine.succeed("git -C /root/seed commit --allow-empty -m unapproved && git -C /root/seed push origin main")
+
+        with subtest("manual and maintenance holds prevent updates"):
+            machine.succeed("mkdir -p /var/lib/postgresql /var/lib/forge")
+            for marker in ("/run/forge-manual", "/var/lib/forge/hold", "/var/lib/postgresql/.forge-maintenance"):
+                machine.succeed(f"touch {marker}; systemctl start nix-auto-sync-update.service")
+                machine.fail("test -e /run/rebuild-start")
+                machine.succeed(f"rm {marker}")
+            assert machine.succeed("git -c safe.directory='*' -C /root/repository rev-parse HEAD").strip() == old
 
         with subtest("another holder of the lock file prevents updates"):
             machine.succeed("touch /run/shared-update.lock")
@@ -170,8 +186,14 @@
             machine.succeed("rm -f /run/rebuild-start")
             machine.fail("systemctl start nix-auto-sync-update.service")
             machine.fail("test -e /run/rebuild-start")
-            machine.succeed("journalctl -u nix-auto-sync-update.service | grep -q 'not on origin/main'")
-            machine.succeed("git -c safe.directory='*' -C /root/repository reset --hard origin/main")
+            machine.succeed("journalctl -u nix-auto-sync-update.service | grep -q 'not on origin/forge-release'")
+            machine.succeed("git -c safe.directory='*' -C /root/repository reset --hard origin/forge-release")
+
+        with subtest("an older release cannot undo a manual activation"):
+            machine.succeed("mkdir /etc/forge; git -C /root/seed rev-parse HEAD > /etc/forge/revision")
+            machine.fail("systemctl start nix-auto-sync-update.service")
+            machine.fail("test -e /run/rebuild-start")
+            machine.succeed("rm /etc/forge/revision")
 
         with subtest("a pending reboot is scheduled once, even without a system change"):
             machine.succeed("touch /run/reboot-required")

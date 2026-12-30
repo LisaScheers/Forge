@@ -5,7 +5,9 @@ state=/var/lib/forge
 profile=/nix/var/nix/profiles/system
 exec 9>/run/forge-activation.lock
 flock -n 9 || { echo "Deployment in progress" >&2; exit 1; }
-[[ -f $state/enable-comin && ! -e $state/hold ]]
+# shellcheck disable=SC2154 # Bound by the package, never supplied by a caller.
+[[ $require_opt_in == no || -f $state/enable-comin ]]
+[[ ! -e $state/hold && ! -e /run/forge-manual ]]
 # An inhibitor can change switch to boot. Require operator review instead
 # of installing an untested boot default.
 [[ $operation == switch && -x $candidate/bin/switch-to-configuration ]]
@@ -17,6 +19,7 @@ previous_profile=$(readlink -e "$profile")
   exit 1
 }
 # Survives power loss, an interrupted switch and a failed rollback.
+if [[ $previous == "$candidate" ]]; then exit 0; fi
 touch "$state/hold"
 nix-env --profile "$profile" --set "$candidate"
 if "$candidate/bin/switch-to-configuration" switch &&
