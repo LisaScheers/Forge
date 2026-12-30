@@ -1,6 +1,4 @@
-{config, ...}: {
-  den.aspects."lisa@vega".includes = [config.den.aspects.mutable-preferences];
-
+{
   den.aspects.mutable-preferences.homeManager = {
     config,
     lib,

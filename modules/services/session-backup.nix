@@ -71,21 +71,20 @@ in {
     };
   };
 
-  den.aspects.nook.includes = [config.den.aspects.session-backup-server];
-  den.aspects.nook.nixos = {
+  flake.modules.nixos.nook-local = {
     services.sessionBackupServer = {
       inherit directory;
       authorizedKey = lib.removeSuffix "\n" (builtins.readFile ./vega-session-backup.pub);
     };
   };
 
-  den.aspects.vega.darwin.age.secrets = lib.genAttrs ["session-backup-key" "session-backup-password"] (name: {
+  flake.modules.darwin.vega-local.age.secrets = lib.genAttrs ["session-backup-key" "session-backup-password"] (name: {
     file = secrets + "/vega/${name}.age";
     owner = "lisa";
     mode = "0400";
   });
 
-  den.aspects."lisa@vega".homeManager = {
+  flake.modules.homeManager.lisa-vega-local = {
     config,
     pkgs,
     osConfig ? null,

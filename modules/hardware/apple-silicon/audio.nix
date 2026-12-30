@@ -1,5 +1,5 @@
 {
-  den.aspects.asterion-audio.nixos = {
+  flake.modules.nixos.asterion-audio = {
     lib,
     pkgs,
     ...

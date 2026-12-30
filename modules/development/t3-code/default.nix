@@ -1,24 +1,21 @@
 {
-  config,
   inputs,
   lib,
   ...
 }: let
   sharedKeybindings = lib.importJSON ./keybindings.json;
-  t3Home = config.flake.modules.homeManager.t3-code;
 in {
   den.aspects.t3-code.homeManager = inputs.t3-code-nix.homeModules.default;
   # nix-darwin copies this into /Applications/Nix Apps as a real bundle, which
   # Spotlight and the Dock launch; Home Manager's symlinked copy opens as a folder.
-  den.aspects.vega.darwin = {config, ...}: {
+  flake.modules.darwin.vega-local = {config, ...}: {
     environment.systemPackages = [config.home-manager.users.lisa.programs.t3code.package];
   };
-  den.aspects."lisa@vega".homeManager = {
+  flake.modules.homeManager.lisa-vega-local = {
     config,
     pkgs,
     ...
   }: {
-    imports = [t3Home];
     # xAI's and Meta's coding agents. T3's Grok Build driver now uses the
     # built-in `cursor` SDK driver rather than legacy `grok` ACP, while `grok`
     # stays installed for CLI use and `muse` backs T3's Muse driver (`muse login`).

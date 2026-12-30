@@ -1,5 +1,4 @@
 {
-  config,
   inputs,
   lib,
   ...
@@ -176,11 +175,10 @@ in {
   den.aspects.aurora-viewer.homeManager = {pkgs, ...}: {
     home.packages = [pkgs.aurora-viewer];
   };
-  den.aspects."lisa@vega".includes = [config.den.aspects.aurora-viewer];
 
   # Exported from Aurora's settings UI with Vega M5 Pro performance overrides;
   # the viewer may rewrite these files.
-  den.aspects."lisa@vega".homeManager.forge.mutablePreferences = {
+  flake.modules.homeManager.lisa-vega-local.forge.mutablePreferences = {
     "Library/Application Support/org.Aurora.AuroraViewer/settings.json".settings =
       lib.recursiveUpdate (lib.importJSON ./settings.json) m5Live;
     "Library/Application Support/org.Aurora.AuroraViewer/demo/settings.json".settings =

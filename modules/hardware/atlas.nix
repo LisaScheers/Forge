@@ -1,5 +1,5 @@
 {
-  den.aspects.atlas-hardware.nixos = {
+  flake.modules.nixos.atlas-hardware = {
     lib,
     modulesPath,
     ...

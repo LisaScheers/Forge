@@ -3,9 +3,7 @@
   inputs,
   withSystem,
   ...
-}: let
-  proxy = config.flake.modules.homeManager.cli-proxy-api-plus;
-in {
+}: {
   # Opt-in: runs the gateway locally instead of using Nook's. No home imports
   # it today; the check below keeps it building so it stays usable.
   flake.checks.x86_64-linux.lisa-proxy-profile = withSystem "x86_64-linux" ({pkgs, ...}:
@@ -21,8 +19,8 @@ in {
       ];
     })
     .activationPackage);
+  den.aspects.lisa-proxy.includes = [config.den.aspects.cli-proxy-api-plus];
   den.aspects.lisa-proxy.homeManager = {config, ...}: {
-    imports = [proxy];
     services.cli-proxy-api-plus = {
       enable = true;
       integrations.enable = false;

@@ -12,8 +12,8 @@
 in {
   den.aspects.base.nixos.networking.hosts = addresses;
   den.aspects.base.darwin.forge.hosts = addresses;
-  den.aspects.vega.darwin.age.secrets.ai-proxy-client-key = clientSecret;
-  den.aspects.atlas.nixos.age.secrets.ai-proxy-client-key = clientSecret;
+  flake.modules.darwin.vega-local.age.secrets.ai-proxy-client-key = clientSecret;
+  flake.modules.nixos.atlas-local.age.secrets.ai-proxy-client-key = clientSecret;
 
   den.aspects.lisa.homeManager = {
     config,

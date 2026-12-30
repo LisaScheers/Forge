@@ -1,5 +1,5 @@
 {
-  den.aspects."lisa@asterion".homeManager = {pkgs, ...}: {
+  flake.modules.homeManager.lisa-asterion-local = {pkgs, ...}: {
     programs.thunderbird = {
       enable = true;
       package = pkgs.thunderbird;

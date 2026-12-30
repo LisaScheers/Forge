@@ -1,10 +1,5 @@
-{
-  config,
-  inputs,
-  ...
-}: {
-  den.aspects.atlas.includes = [config.den.aspects.auto-sync-update];
-  den.aspects.atlas.nixos = {
+{inputs, ...}: {
+  flake.modules.nixos.atlas-local = {
     config,
     pkgs,
     lib,

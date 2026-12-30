@@ -1,5 +1,5 @@
 {
-  den.aspects.atlas.nixos = {pkgs, ...}: {
+  flake.modules.nixos.atlas-local = {pkgs, ...}: {
     environment.systemPackages = with pkgs; [
       git
       htop

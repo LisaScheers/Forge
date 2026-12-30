@@ -1,9 +1,8 @@
-{config, ...}: let
+let
   # Not in the nightly dump (docs/sec-hive-matrix.md).
   unbacked = ["matrix-synapse" "mautrix-discord" "pluralmatrix"];
 in {
-  den.aspects.atlas.includes = [config.den.aspects.postgresql-restore-guard];
-  den.aspects.atlas.nixos = {
+  flake.modules.nixos.atlas-local = {
     config,
     lib,
     pkgs,

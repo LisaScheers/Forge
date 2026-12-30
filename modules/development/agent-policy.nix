@@ -166,7 +166,7 @@ in {
     sandbox_permissions.allow_unsandboxed = true;
   };
 
-  den.aspects."lisa@vega".homeManager.programs.antigravity-cli.settings = {
+  flake.modules.homeManager.lisa-vega-local.programs.antigravity-cli.settings = {
     allowNonWorkspaceAccess = true;
     permissions.ask = [];
   };

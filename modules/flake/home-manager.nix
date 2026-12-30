@@ -14,6 +14,7 @@
     lib.concatMap (host:
       map (user: {
         inherit (host) system;
+        inherit (user) aspect;
         name = "${user.userName}@${host.name}";
       }) (lib.filter (user: builtins.elem "homeManager" user.classes) (lib.attrValues host.users)))
     (lib.concatMap lib.attrValues (lib.attrValues config.den.hosts));
@@ -28,8 +29,10 @@ in {
   den.homes = lib.mkMerge (map ({
       system,
       name,
+      aspect,
     }: {
       ${system}.${name} = {
+        inherit aspect;
         pkgs = withSystem system ({pkgs, ...}: pkgs);
         instantiate = inputs.home-manager.lib.homeManagerConfiguration;
       };
@@ -38,6 +41,7 @@ in {
   flake.checks = lib.mkMerge (map ({
       system,
       name,
+      ...
     }: {
       ${system}."home-${name}" = config.flake.homeConfigurations.${name}.activationPackage;
     })
@@ -46,6 +50,7 @@ in {
     map ({
       system,
       name,
+      ...
     }: {
       target = ''homeConfigurations."${name}".activationPackage'';
       inherit system;

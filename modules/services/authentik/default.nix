@@ -1,10 +1,4 @@
-{
-  config,
-  inputs,
-  ...
-}: {
-  den.aspects.atlas.includes = [config.den.aspects.authentik];
-
+{inputs, ...}: {
   den.aspects.authentik.nixos = {
     config,
     lib,

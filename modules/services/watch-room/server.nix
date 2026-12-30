@@ -9,7 +9,7 @@ in {
       touch "$out"
     '';
   };
-  den.aspects.nook.nixos = {pkgs, ...}: let
+  flake.modules.nixos.nook-local = {pkgs, ...}: let
     python = pkgs.python3.withPackages (ps: [ps.aiohttp]);
     hls = pkgs.fetchurl {
       url = "https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js";

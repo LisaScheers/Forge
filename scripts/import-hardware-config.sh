@@ -16,7 +16,7 @@ nix-instantiate --parse "$source_file" >/dev/null
 hardware_tmp=$(mktemp "$destination.XXXXXX")
 trap 'rm -f "$hardware_tmp"' EXIT
 {
-  printf '{...}: {\n  den.aspects.%s-hardware.nixos =\n' "$host"
+  printf '{...}: {\n  flake.modules.nixos.%s-hardware =\n' "$host"
   cat "$source_file"
   printf '\n;\n}\n'
 } >"$hardware_tmp"

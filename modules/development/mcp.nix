@@ -136,7 +136,7 @@ in {
       webmcp = webmcp pkgs;
     };
   };
-  den.aspects."lisa@vega".homeManager = {pkgs, ...}: {
+  flake.modules.homeManager.lisa-vega-local = {pkgs, ...}: {
     programs.antigravity-cli.mcpServers = {
       cognee = antigravityCognee;
       nixos = nixos pkgs;
@@ -154,7 +154,7 @@ in {
   };
 
   # Nook's remote-control service passes the same Cognee server as flags.
-  den.aspects.nook.nixos = {pkgs, ...}: {
+  flake.modules.nixos.nook-local = {pkgs, ...}: {
     systemd.services.codex.serviceConfig.ExecStart = lib.escapeShellArgs (
       ["${pkgs.codex}/bin/codex"]
       ++ codexOverrides "mcp_servers.cognee" (codexCognee // deferred)

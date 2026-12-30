@@ -81,8 +81,7 @@ in {
     };
   };
 
-  den.aspects.nook.includes = [config.den.aspects.cognee-backup];
-  den.aspects.nook.nixos = {
+  flake.modules.nixos.nook-local = {
     services.cogneeBackup = {
       storageRoot = "/srv/disks/projects/cognee";
       # The state docs/cognee.md lists; caches and images are re-created.

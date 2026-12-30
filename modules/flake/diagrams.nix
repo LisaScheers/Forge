@@ -10,7 +10,7 @@
   hosts = lib.concatMap builtins.attrNames (lib.attrValues den.hosts);
 in {
   flake.diagrams = lib.genAttrs hosts (name:
-    diagram.toMermaid (diagram.graph.simplified (diagram.projectScope {
+    diagram.toMermaid (diagram.graph.userDeclaredOnly (diagram.projectScope {
       inherit fleetCapture name;
       kind = "host";
     })));

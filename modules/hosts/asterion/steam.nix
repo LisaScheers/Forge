@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  den.aspects.asterion.nixos = {
+  flake.modules.nixos.asterion-local = {
     config,
     pkgs,
     ...

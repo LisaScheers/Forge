@@ -9,7 +9,7 @@ in {
       touch "$out"
     '';
   };
-  den.aspects.nook.nixos = {
+  flake.modules.nixos.nook-local = {
     config,
     lib,
     pkgs,

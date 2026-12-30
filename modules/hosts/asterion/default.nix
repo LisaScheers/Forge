@@ -4,17 +4,31 @@
 in {
   den.hosts.${system}.${host} = {
     deploy.sshUser = "root";
-    users.lisa = {};
-  };
-  den.aspects.${host} = {
-    includes = [
-      config.den.aspects.apple-silicon
-      config.den.aspects.asterion-hardware
-      config.den.aspects.asterion-gpu
-      config.den.aspects.asterion-gpu-boot
-      config.den.aspects.asterion-audio
-      config.den.aspects.home-manager
-    ];
-    nixos.networking.hostName = host;
+    aspect = {
+      name = host;
+      includes = [
+        config.den.aspects.apple-silicon
+        config.den.aspects.home-manager
+        config.den.aspects.forge-comin
+      ];
+      nixos = {
+        networking.hostName = host;
+        imports = [
+          config.flake.modules.nixos.asterion-local
+          config.flake.modules.nixos.asterion-hardware
+          config.flake.modules.nixos.asterion-gpu
+          config.flake.modules.nixos.asterion-gpu-boot
+          config.flake.modules.nixos.asterion-audio
+        ];
+      };
+    };
+    users.lisa.aspect = {
+      name = "lisa@${host}";
+      includes = [
+        config.den.aspects.lisa
+        config.den.aspects.workstation
+      ];
+      homeManager.imports = [config.flake.modules.homeManager.lisa-asterion-local];
+    };
   };
 }

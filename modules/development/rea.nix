@@ -56,7 +56,7 @@ in {
       '';
   };
 
-  den.aspects.lisa.homeManager.imports = [reaModule];
+  den.aspects.lisa.includes = [config.den.aspects.rea];
 
   den.aspects.rea.homeManager = {
     config,

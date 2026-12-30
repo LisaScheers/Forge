@@ -1,11 +1,5 @@
-{
-  config,
-  inputs,
-  ...
-}: {
-  den.aspects.nook.includes = [config.den.aspects.forge-comin];
-  den.aspects.asterion.includes = [config.den.aspects.forge-comin];
-  den.aspects.asterion.nixos = {pkgs, ...}: let
+{inputs, ...}: {
+  flake.modules.nixos.asterion-local = {pkgs, ...}: let
     notify = pkgs.writeShellScript "comin-notify" ''
       ${pkgs.util-linux}/bin/wall "Forge $COMIN_GIT_SHA $COMIN_PHASE: $COMIN_STATUS. Check sudo comin status and sudo comin confirmation show."
     '';

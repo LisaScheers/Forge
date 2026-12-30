@@ -3,7 +3,7 @@
     antigravity-cli = inputs.antigravity-cli.packages.${final.stdenv.hostPlatform.system}.default;
   };
 
-  den.aspects."lisa@vega".homeManager = {
+  flake.modules.homeManager.lisa-vega-local = {
     programs.antigravity-cli = {
       enable = true;
       mutableSettings = true;

@@ -1,5 +1,5 @@
 {
-  den.aspects."lisa@vega".homeManager.forge.mutablePreferences = {
+  flake.modules.homeManager.lisa-vega-local.forge.mutablePreferences = {
     ".anydesk/user.conf" = {
       settings = {
         "ad.session.touch_mode" = "1242961273:2;1547841857:2";

@@ -1,5 +1,5 @@
 {
-  den.aspects.asterion.nixos = {pkgs, ...}: let
+  flake.modules.nixos.asterion-local = {pkgs, ...}: let
     mesa = pkgs.callPackage ../../../packages/mesa-aurora/package.nix {};
     session = pkgs.callPackage ../../../packages/asterion-gpu-session/package.nix {
       inherit mesa;

@@ -80,11 +80,11 @@ in {
       tool_result.max_bytes = 0;
     };
   };
-  den.aspects."lisa@vega".homeManager.programs.codex.settings.otel.environment = "vega";
-  den.aspects."lisa@asterion".homeManager.programs.codex.settings.otel.environment = "asterion";
-  den.aspects."lisa@nook".homeManager.programs.codex.settings.otel.environment = "nook";
+  flake.modules.homeManager.lisa-vega-local.programs.codex.settings.otel.environment = "vega";
+  flake.modules.homeManager.lisa-asterion-local.programs.codex.settings.otel.environment = "asterion";
+  flake.modules.homeManager.lisa-nook-local.programs.codex.settings.otel.environment = "nook";
 
-  den.aspects.nook.nixos = {pkgs, ...}: {
+  flake.modules.nixos.nook-local = {pkgs, ...}: {
     services.opentelemetry-collector = {
       enable = true;
       package = pkgs.opentelemetry-collector-contrib;

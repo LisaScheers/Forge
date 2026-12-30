@@ -36,7 +36,7 @@
     privateSshSupport = true;
   });
 in {
-  den.aspects.asterion-live.nixos = {
+  flake.modules.nixos.asterion-live = {
     config,
     pkgs,
     lib,

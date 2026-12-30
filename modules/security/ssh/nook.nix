@@ -1,5 +1,5 @@
 {
-  den.aspects.nook.nixos = {
+  flake.modules.nixos.nook-local = {
     services.openssh = {
       enable = true;
       settings = {

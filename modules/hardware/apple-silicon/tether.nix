@@ -1,5 +1,5 @@
 {
-  den.aspects.asterion-tether.nixos =
+  flake.modules.nixos.asterion-tether =
     # An installer entirely in RAM: m1n1 transfers it over USB, without a boot disk.
     {
       pkgs,

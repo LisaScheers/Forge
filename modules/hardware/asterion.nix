@@ -1,5 +1,5 @@
 {
-  den.aspects.asterion-hardware.nixos = {
+  flake.modules.nixos.asterion-hardware = {
     nixpkgs.hostPlatform = "aarch64-linux";
 
     # These labels are assigned only to Asterion's new root and Asahi ESP.

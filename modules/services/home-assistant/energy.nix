@@ -1,5 +1,5 @@
 {
-  den.aspects.nook.nixos.services.home-assistant.config.rest = [
+  flake.modules.nixos.nook-local.services.home-assistant.config.rest = [
     {
       # HWE-P1 3c39e72b2b5a: local API verified from Nook, 2026-10-17.
       # YAML REST sensors keep this setup in Nix; no UI config entry needed.

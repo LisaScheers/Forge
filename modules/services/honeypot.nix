@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  den.aspects.atlas.nixos = {
+  flake.modules.nixos.atlas-local = {
     imports = [inputs.nix-honeypot.nixosModules.default];
     services.honeypot = {
       enable = true;

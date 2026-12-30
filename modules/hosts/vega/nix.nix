@@ -3,10 +3,10 @@
   hostKeys = config.secrets.pubkeys.hosts;
 in {
   # Lisa's own Nix commands read the GitHub token that Vega decrypts below.
-  den.aspects."lisa@vega".homeManager.nix.extraOptions = ''
+  flake.modules.homeManager.lisa-vega-local.nix.extraOptions = ''
     !include /run/secrets/nix/user-github-access-token.conf
   '';
-  den.aspects.vega.darwin = {config, ...}: let
+  flake.modules.darwin.vega-local = {config, ...}: let
     nookBuilderKeyPath = config.age.secrets.nook-builder-ssh-key.path;
     nixGithubAccessTokenSystemPath = "/etc/nix/github-access-token.conf";
     orbStackSshDir = "/Users/lisa/.orbstack/ssh";

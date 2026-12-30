@@ -1,7 +1,7 @@
 {config, ...}: let
   hostKeys = config.secrets.pubkeys.hosts;
 in {
-  den.aspects.vega.darwin = {
+  flake.modules.darwin.vega-local = {
     system.stateVersion = 7;
     documentation.doc.enable = false;
     services.openssh = {

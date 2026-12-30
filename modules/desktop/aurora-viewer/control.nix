@@ -1,4 +1,4 @@
-{config, ...}: {
+{
   overlays.aurora-control = final: _prev: {
     aurora-control = final.callPackage ../../../packages/aurora-control/package.nix {};
   };
@@ -100,5 +100,4 @@
       };
     };
   };
-  den.aspects."lisa@vega".includes = [config.den.aspects.aurora-control];
 }

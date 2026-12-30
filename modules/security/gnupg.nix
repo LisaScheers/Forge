@@ -1,5 +1,5 @@
 {
-  den.aspects."lisa@vega".homeManager = {pkgs, ...}: {
+  flake.modules.homeManager.lisa-vega-local = {pkgs, ...}: {
     programs.gpg = {
       enable = true;
       settings = {

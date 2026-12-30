@@ -2,7 +2,7 @@ let
   tree = ../../../services/jellyfin-auth;
   secret = ../../security/agenix/secrets/shared/jellyfin-ldap-env.age;
 in {
-  den.aspects.atlas.nixos = {
+  flake.modules.nixos.atlas-local = {
     config,
     pkgs,
     ...

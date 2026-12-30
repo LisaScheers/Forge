@@ -1,5 +1,5 @@
 {
-  den.aspects.asterion.nixos = {pkgs, ...}: let
+  flake.modules.nixos.asterion-local = {pkgs, ...}: let
     controller = pkgs.writeShellApplication {
       name = "asterion-fan-control";
       runtimeInputs = [pkgs.python3];

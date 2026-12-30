@@ -1,5 +1,5 @@
 {
-  den.aspects.nook.nixos = {config, ...}: {
+  flake.modules.nixos.nook-local = {config, ...}: {
     # Nook's ACME account and Cloudflare DNS challenge, shared by every Nook
     # certificate. cloudflare-dyndns (dns.nix) imports this
     # root-only token through systemd LoadCredential before entering its

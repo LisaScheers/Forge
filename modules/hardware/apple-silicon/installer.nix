@@ -17,7 +17,7 @@ in {
     target = "packages.aarch64-linux." + name;
     system = "aarch64-linux";
   }) ["asterion-installer" "asterion-tethered-installer"];
-  den.aspects.asterion-installer-common.nixos = {pkgs, ...}: {
+  flake.modules.nixos.asterion-installer-common = {pkgs, ...}: {
     nixpkgs.hostPlatform = "aarch64-linux";
     nixpkgs.buildPlatform = "aarch64-linux";
     # nixpkgs' 0.8.0 parser rejects newer Apple Wi-Fi firmware filenames.

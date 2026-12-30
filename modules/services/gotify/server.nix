@@ -5,7 +5,7 @@
 }: let
   errorPage = config.nginxErrorPage;
 in {
-  den.aspects.nook.nixos = {
+  flake.modules.nixos.nook-local = {
     config,
     lib,
     pkgs,

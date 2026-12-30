@@ -164,13 +164,11 @@ in {
     };
   };
 
-  den.aspects.atlas.includes = [config.den.aspects.postgresql-backup-reader];
-  den.aspects.atlas.nixos = {lib, ...}: {
+  flake.modules.nixos.atlas-local = {lib, ...}: {
     services.postgresqlBackupReader.authorizedKey = lib.removeSuffix "\n" (builtins.readFile ./atlas-backup-pull.pub);
   };
 
-  den.aspects.nook.includes = [config.den.aspects.postgresql-backup-pull];
-  den.aspects.nook.nixos = {config, ...}: {
+  flake.modules.nixos.nook-local = {config, ...}: {
     age.secrets.atlas-backup-pull-key.file = ../../security/agenix/secrets/nook/atlas-backup-pull-key.age;
     services.postgresqlBackupPull = {
       host = atlas.tailscale;

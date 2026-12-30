@@ -3,7 +3,7 @@
   lib,
   ...
 }: {
-  den.aspects."lisa@vega".homeManager = {pkgs, ...}: let
+  flake.modules.homeManager.lisa-vega-local = {pkgs, ...}: let
     # CodexBar <= 0.86.0 fails to discover the OAuth client pair from
     # Antigravity 2.38+ ARM64 binaries (fixed upstream in
     # steipete/CodexBar@e6a9d802). Export it from the installed app to launchd.

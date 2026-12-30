@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  den.aspects.asterion-gpu-boot.nixos = {
+  flake.modules.nixos.asterion-gpu-boot = {
     config,
     pkgs,
     lib,

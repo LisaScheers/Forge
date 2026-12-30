@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  den.aspects."lisa@asterion".homeManager = {
+  flake.modules.homeManager.lisa-asterion-local = {
     lib,
     pkgs,
     ...

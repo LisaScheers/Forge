@@ -1,7 +1,7 @@
 {
   # The TV drops into deep standby after a long time off and then stops
   # answering network power-on. Waking it once a day keeps it reachable.
-  den.aspects.nook.nixos.services.home-assistant.config.automation = [
+  flake.modules.nixos.nook-local.services.home-assistant.config.automation = [
     {
       id = "bedroom_tv_daily_wake";
       alias = "Bedroom TV daily wake";

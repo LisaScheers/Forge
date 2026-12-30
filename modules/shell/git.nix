@@ -53,7 +53,7 @@
     ];
   };
 
-  den.aspects."lisa@vega".homeManager = {
+  flake.modules.homeManager.lisa-vega-local = {
     programs.git.settings = {
       pull.rebase = true;
     };

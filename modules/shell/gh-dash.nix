@@ -1,5 +1,5 @@
 {
-  den.aspects."lisa@vega".homeManager.programs.gh-dash = {
+  flake.modules.homeManager.lisa-vega-local.programs.gh-dash = {
     enable = true;
     settings = {
       prSections = [

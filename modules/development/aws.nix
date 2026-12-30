@@ -1,5 +1,5 @@
 {
-  den.aspects."lisa@vega".homeManager.programs.awscli = {
+  flake.modules.homeManager.lisa-vega-local.programs.awscli = {
     enable = true;
     settings = {
       "profile lava-benchmark" = {

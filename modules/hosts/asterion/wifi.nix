@@ -1,5 +1,5 @@
 {
-  den.aspects.asterion.nixos.networking.networkmanager.ensureProfiles.profiles.lisa-ent = {
+  flake.modules.nixos.asterion-local.networking.networkmanager.ensureProfiles.profiles.lisa-ent = {
     connection = {
       id = "Lisa Ent";
       uuid = "e7b19a8d-888a-4de6-957f-2be1d481be5d";

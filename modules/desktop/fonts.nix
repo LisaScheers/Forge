@@ -4,10 +4,10 @@
       fontSource = inputs.comic-code-fonts;
     };
 in {
-  den.aspects.vega.darwin = {pkgs, ...}: {
+  flake.modules.darwin.vega-local = {pkgs, ...}: {
     fonts.packages = [(comicCodeNerdFont pkgs)];
   };
-  den.aspects."lisa@asterion".homeManager = {pkgs, ...}: {
+  flake.modules.homeManager.lisa-asterion-local = {pkgs, ...}: {
     fonts.fontconfig.enable = true;
     home.packages = [(comicCodeNerdFont pkgs)];
   };
