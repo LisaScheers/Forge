@@ -3,6 +3,7 @@
   nix,
   coreutils,
   util-linux,
+  systemd,
   jq,
   comin,
 }: {
@@ -13,7 +14,7 @@
   };
   activate = writeShellApplication {
     name = "forge-activate";
-    runtimeInputs = [nix coreutils util-linux];
+    runtimeInputs = [nix coreutils util-linux systemd];
     text =
       "require_opt_in=${
         if comin

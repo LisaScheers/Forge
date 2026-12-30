@@ -49,6 +49,15 @@
             sandbox = false;
           };
           system.switch.enable = true;
+          # A previously healthy service can fail despite a zero switch status.
+          systemd.services.nginx = {
+            wantedBy = ["multi-user.target"];
+            serviceConfig = {
+              Type = "oneshot";
+              RemainAfterExit = true;
+              ExecStart = "${pkgs.coreutils}/bin/true";
+            };
+          };
           virtualisation.memorySize = 2048;
           virtualisation.writableStore = true;
           environment.systemPackages = [pkgs.git];
@@ -121,7 +130,13 @@
               commit("fixed")
               machine.succeed("rm /var/lib/forge/hold; systemctl start comin")
               confirm()
-              machine.wait_until_succeeds("grep -qx fixed /run/activations", timeout=45)
+              machine.wait_until_succeeds("grep -qx fixed /run/activations && test ! -f /var/lib/forge/hold", timeout=45)
+
+          with subtest("service regression despite successful switch"):
+              commit("unhealthy")
+              confirm()
+              machine.wait_until_succeeds("grep -qx unhealthy /run/activations && test $(tail -1 /run/activations) = fixed && systemctl is-active nginx", timeout=45)
+              machine.succeed("test -f /var/lib/forge/hold && test /run/current-system -ef /nix/var/nix/profiles/system")
         '';
       }));
 }

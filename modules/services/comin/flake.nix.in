@@ -17,6 +17,11 @@
           #!/bin/sh
           echo "$version" >> /run/activations
           ln -sfn "$out" /run/current-system
+          if test "$version" = unhealthy; then
+            /run/original/sw/bin/systemctl stop nginx.service
+          else
+            /run/original/sw/bin/systemctl start nginx.service
+          fi
           test "$version" != fail
           END
           chmod +x "$out/bin/switch-to-configuration"

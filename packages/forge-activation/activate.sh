@@ -18,12 +18,27 @@ previous_profile=$(readlink -e "$profile")
   echo "Running system and system profile disagree. Recover manually." >&2
   exit 1
 }
-# Survives power loss, an interrupted switch and a failed rollback.
 if [[ $previous == "$candidate" ]]; then exit 0; fi
+# A working SSH session alone misses application outages. Preserve services
+# that were active on this host. Planned removals need a manual cutover.
+active=()
+for unit in sshd nginx postgresql authentik authentik-worker; do
+  if systemctl is-active --quiet "$unit.service"; then active+=("$unit"); fi
+done
+healthy() {
+  local unit
+  [[ /run/current-system -ef $candidate && $profile -ef $candidate ]] || return 1
+  for unit in "${active[@]}"; do
+    systemctl is-active --quiet "$unit.service" || {
+      echo "$unit failed after switching" >&2
+      return 1
+    }
+  done
+}
+# Survives power loss, an interrupted switch and a failed rollback.
 touch "$state/hold"
 nix-env --profile "$profile" --set "$candidate"
-if "$candidate/bin/switch-to-configuration" switch &&
-    [[ $(readlink -e /run/current-system) == "$candidate" ]]; then
+if "$candidate/bin/switch-to-configuration" switch && healthy; then
   rm "$state/hold"
   exit 0
 fi
