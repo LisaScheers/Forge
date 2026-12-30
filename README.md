@@ -423,7 +423,7 @@ its reviewed ARM job. See [release prerequisites](docs/releases.md#trust-boundar
 | [Coding agents](docs/agents.md), [skills](docs/skills.md), [decisions](docs/decisions.md) | Agent clients, shared instructions, skills, MCP servers and permissions; the generated skill list; why the setup is the way it is |
 | [AI gateway](docs/ai-usage.md) | The shared CLIProxy gateway, what it captures, and token capture |
 | [Cognee](docs/cognee.md) | Cognee on Nook, its MCP endpoint and its encrypted backup |
-| [Home dashboard](docs/home-dashboard.md), [home media](docs/home-media.md) | The home dashboard (on Atlas) and Nook's media access |
+| [Home dashboard](docs/home-dashboard.md), [home media](docs/home-media.md) | Atlas's service launcher, private deployment history collected by Nook and media access |
 | [Home Assistant](docs/home-assistant.md) | Nook's Home Assistant integrations, including the Google Nest setup |
 | [Minecraft](docs/minecraft.md) | The Nook worlds and Atlas proxy |
 | [Gotify](docs/gotify.md), [Uptime Kuma](docs/uptime-kuma.md) | Notifications and monitoring |

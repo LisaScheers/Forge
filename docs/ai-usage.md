@@ -130,6 +130,10 @@ Statsig metrics disabled. Each host names itself: Codex sends its configured
 SDKs add the machine's `host.name` on their own (seen in ClickHouse's resource
 attributes on 2026-11-23), so Nix does not set it.
 
+This TLS host also serves the [dashboard's machine reports](home-dashboard.md#deployments)
+on two exact `/forge/` paths with separate Tailscale allowlists. They use a
+dedicated Unix socket and do not write to ClickHouse.
+
 Codex events from before 07:43 CET on 2026-11-23 can hold command output; see
 [history](history/codex-tool-output.md).
 `checks.agent-policy` fails if either client starts logging content.
