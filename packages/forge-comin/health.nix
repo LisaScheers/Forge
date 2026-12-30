@@ -11,6 +11,7 @@ writeShellApplication {
       awk '
         /^comin_last_fetch_failed[{]/ { fetched = 1 }
         /^comin_(last_.*_failed|is_suspended)/ && $NF != 0 { failed = 1 }
+        /^comin_deployment_info[{].*status="failed"/ && $NF != 0 { failed = 1 }
         END { exit !(fetched && !failed) }'
   '';
 }

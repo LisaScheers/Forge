@@ -117,6 +117,25 @@
               machine.fail("grep testing /run/activations")
               machine.wait_until_succeeds("comin-health", timeout=15)
 
+          with subtest("post-startup fetch outage and release branch errors fail comin-health"):
+              machine.succeed("mv /root/origin /root/origin.offline")
+              machine.wait_until_succeeds("! comin-health", timeout=20)
+              machine.succeed("curl -fsS http://127.0.0.1:4243/metrics | grep -q '^comin_last_fetch_failed{remote_name=\"origin\"} 1$'")
+              machine.succeed("mv /root/origin.offline /root/origin")
+              machine.wait_until_succeeds("comin-health", timeout=20)
+              # Deleted release branch must be pruned and alert.
+              machine.succeed("rev=$(git -C /root/origin rev-parse forge-release); git -C /root/origin branch -D forge-release; echo $rev > /run/saved-release")
+              machine.wait_until_succeeds("! comin-health", timeout=20)
+              machine.succeed("curl -fsS http://127.0.0.1:4243/metrics | grep -q '^comin_last_fetch_failed{remote_name=\"origin\"} 1$'")
+              machine.succeed("git -C /root/origin branch forge-release $(cat /run/saved-release)")
+              machine.wait_until_succeeds("comin-health", timeout=20)
+              # Non-fast-forward / hard-reset release branch must also alert.
+              machine.succeed("git -C /root/origin checkout --orphan diverged && git -C /root/origin -c user.email=test@example.org -c user.name=test commit -m diverged && git -C /root/origin branch -f forge-release HEAD && git -C /root/origin checkout main")
+              machine.wait_until_succeeds("! comin-health", timeout=20)
+              machine.succeed("curl -fsS http://127.0.0.1:4243/metrics | grep -q '^comin_last_fetch_failed{remote_name=\"origin\"} 1$'")
+              machine.succeed("git -C /root/origin branch -f forge-release $(cat /run/saved-release) && git -C /root/origin branch -D diverged")
+              machine.wait_until_succeeds("comin-health", timeout=20)
+
           with subtest("offline catch-up, materialization after GC, and pending candidate rooting"):
               machine.succeed("systemctl stop comin; patched=$(readlink -e /var/lib/forge/patched); rm /var/lib/forge/patched; nix-store --gc >/dev/null 2>&1 && test ! -e $patched")
               commit("two")
@@ -132,13 +151,20 @@
               machine.wait_until_succeeds("grep -qx three /run/activations && test ! -f /var/lib/forge/hold", timeout=45)
               machine.fail("grep -E 'two|testing' /run/activations")
 
-          with subtest("manual recovery excludes a simultaneous switch and failed commit recovers after restart"):
+          with subtest("manual recovery excludes a simultaneous switch and failed commit persists across restart"):
               machine.succeed("systemd-run --unit=busy flock /run/forge-activation.lock /bin/sh -c '/run/current-system/sw/bin/touch /run/busy; /run/current-system/sw/bin/sleep 120'")
               machine.wait_for_file("/run/busy", timeout=20)
               commit("race")
               confirm()
               machine.wait_until_succeeds("journalctl -u comin | grep 'Deployment in progress'", timeout=45)
               machine.fail("grep race /run/activations")
+              machine.wait_until_succeeds("! comin-health", timeout=15)
+              # Restarting Comin while the last deployment failed must not clear the alert.
+              machine.succeed("systemctl restart comin")
+              machine.wait_until_succeeds("curl -fsS http://127.0.0.1:4243/metrics | grep -q '^comin_last_fetch_failed{remote_name=\"origin\"} 0$'", timeout=20)
+              machine.fail("comin-health")
+              machine.succeed("curl -fsS http://127.0.0.1:4243/metrics | grep -q '^comin_last_deployment_failed 1$'")
+              machine.succeed("curl -fsS http://127.0.0.1:4243/metrics | grep -Eq '^comin_deployment_info\\{.*status=\"failed\"\\} 1$'")
               machine.succeed("systemctl stop busy; systemctl restart comin")
               confirm()
               machine.wait_until_succeeds("grep -qx race /run/activations && test ! -f /var/lib/forge/hold", timeout=45)
