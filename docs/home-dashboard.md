@@ -34,11 +34,11 @@ The view is read-only. It cannot approve, trigger or roll back a deployment.
   Vega always uses manual activation.
 - **Last known** means no fresh report in six minutes. Sleeping or disconnected
   machines report again automatically. **No report** means no observation is
-  available. Lyra is **Inactive** and excluded from the count.
+  available. Asterion and Lyra are **Inactive** and excluded from the count.
 
 The `deployment-reporter` Den aspect in
 `modules/services/home-dashboard/deployments.nix` runs about every two minutes
-on Asterion, Atlas, Nook and Vega via systemd or launchd. It reports independently
+on Atlas, Nook and Vega via systemd or launchd. It reports independently
 of activation. Nook keeps the last ten observed system changes per host in
 `/var/lib/forge-reports`, including observed rollbacks. Short-lived switches
 between samples can be missed. The history covers system generations, not
@@ -98,7 +98,7 @@ data from the current view.
 Follow the [release runbook](releases.md) for all host changes. Reporters
 can safely arrive before the collector. For a dashboard-only rollout, bring
 up Nook's collector first, then Atlas's dashboard, then remaining reporters
-during their normal approved updates. Keep Lyra inactive. No new DNS record,
+during their normal approved updates. Keep Asterion and Lyra inactive. No new DNS record,
 secret, SSH session or updater opt-in is required for reporting.
 
 Check `forge-report.timer` and the journal of `forge-report.service` on Linux,

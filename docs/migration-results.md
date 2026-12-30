@@ -1,5 +1,12 @@
 # Forge migration verification
 
+**Current rollout scope.** Asterion is an offline test device. Its system and
+deploy-rs checks are now evaluation-only during ordinary validation, with a
+separate protected private build. All twelve other jobs remain mandatory.
+No Asterion updater is configured. The full-build gate and prior rollout
+order described in the historical results below predate this change. See
+[the current procedure](releases.md).
+
 Lyra is now inactive. The [five-host comparison](#den-layout-and-lyra) and
 review results below predate that decision. The current matrix retains all
 13 other jobs, and Lyra remains available for explicit local builds.

@@ -5,11 +5,33 @@
 | Host | Ordinary operation | Hold or fallback |
 | --- | --- | --- |
 | Vega | Local `just switch` with confirmation in Apple Terminal | Keep the prior Darwin generation |
-| Asterion | Comin polls every five minutes and builds the latest release. Root confirms the switch. | Persistent hold and local switch or deploy-rs |
+| Asterion | Offline test device outside the rollout. No Comin service. | Explicit private build and manual recovery only |
 | Nook | Comin switches a promoted release without a second approval on the machine | Persistent hold and deploy-rs |
 | Atlas | Guarded timer checks the same branch every 3,000 seconds | Persistent database marker, timer pause and deploy-rs |
 
 The servers pull independently of Vega, the AI SSH agent and 1Password. A sleeping host can skip intermediate releases. Each release must support upgrades from the last installed generation. Stage schema changes with compatible intermediate versions and confirm every affected host before releasing a dependent change.
+
+## Asterion
+
+Leave the test device offline. Its system and deploy-rs outputs remain available.
+Every ordinary validation evaluates the system and all three check derivations.
+Its standalone home, installers and Linux ARM checks still build. The private
+system closure is outside the release gate and receives no automatic releases.
+No calibration archive or Asterion credential is needed for routine promotion.
+
+For an explicitly authorized private check, first provision `asterion-build`
+as described below. Run **build-configurations** manually on protected `main`
+with `private_asterion` selected. Confirm the SHA before approving access.
+This job builds only the Asterion system and its deploy-rs checks. It fails on
+missing or incorrect calibration and cannot promote anything. Keep the archive
+and store out of public caches. A local `just deploy-build asterion` also
+requires the [pinned archive](asterion.md).
+
+Before rejoining, restore the mandatory full build in the promotion workflow,
+update the fleet assertions, reselect reporting and Comin with manual
+confirmation, and set `active = true`. Verify a complete build and the manual
+Comin VM test. Bootstrap a verified generation manually and obtain separate
+approval for opt-in. Preserve the previous boot entry and private inputs.
 
 ## Lyra
 
@@ -42,9 +64,31 @@ launcher and deploy-rs recipes do not apply to Lyra.
 
 ## Trust boundary and initial setup
 
-1. Protect `main` and review all changes to the workflows, matrix, installer inputs and deployment code. Set up [GitHub environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) **before dispatch**. For `forge-release`, allow only the protected `main` branch, require an independent reviewer, prevent self-review and disable administrator bypass. Put `FORGE_PROMOTION_TOKEN` only there. Use a dedicated automation identity with repository contents write permission limited to Forge. The ordinary workflow token has read access. Never expose the writer to builds.
-2. Use [branch rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) on the exact `forge-release` branch. Restrict creation and updates to that writer. A separate rule without bypass must prohibit deletion and force pushes, including by the writer. Exclude the writer from changing main and workflows. Verify ordinary maintainers, Actions and automated dependency PRs cannot move the ref. If these controls are unavailable or unverified, leave pulls disabled. The hosts trust this ref over HTTPS. They do not query Actions for independent proof.
-3. Keep the existing read-only `FLAKE_INPUTS_TOKEN` scoped to the private font input. Separately protect `asterion-build` with required review and no self-approval or bypass. Only approve code trusted with the archive, including its inputs and build scripts. Restrict refs to the trusted branches that need it. Never approve untrusted PRs. Keep `public-build` free of secrets. Supply `ASTERION_CALIBRATION_BASE64` only in `asterion-build` from the exact [two-file archive](asterion.md). Check it fits the environment secret limit. **Promote Forge** forwards `ASTERION_CALIBRATION_BASE64` explicitly by name (not `secrets: inherit`) to `build-configurations.yml`, and `build-configurations.yml` requests `asterion-build` only when `inputs.revision` is empty or matches `github.sha`, failing closed if an unreviewed alternate revision (such as `update-flake-lock` running under `refs/heads/main`) tries to build Asterion. The ephemeral ARM runner imports the decoded tar with its original basename. The fixed-output derivation requires the pinned SHA-256. A missing, incorrect or inaccessible input must fail the full job. Never upload that store or cache its contents publicly.
+1. Protect `main` against direct pushes, deletion and force pushes. Require a PR,
+   resolved conversations and the ordinary matrix checks once their exact check
+   names have been observed. The solo operator can merge a passing PR. Review
+   workflow, matrix, input and deployment code before any merge.
+2. Set up [GitHub environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
+   before dispatch. Restrict `forge-release` and `asterion-build` to the exact
+   branch `main`, require LisaScheers as reviewer and disable administrator
+   bypass. Leave **Prevent self-review** unchecked so Lisa can dispatch and
+   separately approve the run. This gives one person both decisions. Keep
+   `public-build` free of secrets. Keep `FLAKE_INPUTS_TOKEN` read-only and
+   scoped to the private font input. Only provision `ASTERION_CALIBRATION_BASE64`
+   in `asterion-build` when a private check is needed. Use the exact two-file
+   archive and verify it fits the environment secret limit.
+3. Create two [branch rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
+   for `refs/heads/forge-release`. Forbid deletion and force pushes without
+   bypass. Separately restrict creation and updates, initially with no bypass.
+   Register a private [GitHub App](https://github.com/actions/create-github-app-token)
+   installed only on Forge with repository **Contents** read/write and no
+   workflow or administration permission. Grant only that app bypass of the
+   creation/update rule. It has no bypass on main or the history rule.
+   Put its client ID in the `forge-release` environment variable
+   `FORGE_APP_CLIENT_ID` and its private key in the environment secret
+   `FORGE_APP_PRIVATE_KEY`. Never store either credential in the checkout.
+   Only the approval job requests a short-lived installation token. Keep
+   pulls disabled if any protection is missing or unverified.
 4. Verify all controls on a disposable repository or isolated staging ref with no live consumers. Test rejected approvals, missing inputs, failed jobs, branch writes by other identities and force-push denial. The repository code cannot provision or attest these external protections.
 
 The public Forge remote requires no repository credential. For a future private origin use Comin's file-based access token or read-only deploy key from agenix, scoped to the reading host, with pinned SSH host keys for SSH. Never put tokens in URLs or Nix strings. Asterion needs its calibration and private font source seeded before unattended builds. The installed generation retains both. A different private pin or an empty replacement store requires fresh authorized input access. Provision a host key and scoped agenix rule before adding any secret to Asterion. Comin ignores user Nix configuration and uses the system Lix configuration.
@@ -53,17 +97,27 @@ The public Forge remote requires no repository credential. For a future private 
 
 ## Promote one commit
 
-Dispatch **Promote Forge** on main with the full current main SHA. Use `bootstrap` only for first creation, with consumers disabled. The workflow rebuilds that SHA through the full native matrix. Review those exact results, including the VM jobs, then approve the protected environment. The script rechecks main and uses a [non-forced ref update](https://docs.github.com/en/rest/git/refs). A changed main, failed validation or missing credential blocks the write. A subsequent main push does not authorize that newer commit. A rejected or cancelled review leaves the release unchanged. All approved consumers share this ref, so hold later rings **before** promotion when staging a risky change.
+1. As LisaScheers dispatch **Promote Forge** on main with the full current main
+   SHA. Check `bootstrap` only for first creation, with consumers disabled.
+2. Wait for validation. Review all twelve builds, including the VM jobs, and
+   Asterion's evaluation. A successful build alone cannot move the release.
+3. Check the SHA in **Approve release**. Use **Review deployments** for
+   `forge-release` to approve or reject. Reject if anything changed.
+   The job checks the [run's approval history](https://docs.github.com/en/rest/actions/workflow-runs#get-the-review-history-for-a-workflow-run)
+   for the owner's approval before issuing the writer token. Dispatch a fresh
+   run after failure or cancellation. Re-running jobs cannot reuse approval.
+4. The script rechecks main and performs a non-forced update. Confirm the
+   resulting SHA independently. Hold later machines before promoting a risky
+   change because Nook and Atlas share the release branch.
 
 ## First rollout
 
 1. **Before merging**, on Atlas verify current backups, boot entries and console access. Create the [PostgreSQL maintenance marker](atlas.md#maintenance-and-postgresql), stop the old timer, wait for the oneshot to exit, and inspect the reboot timer. Do not interrupt an active switch. Keep the marker across reboots. Protect the release path as above.
 2. After an approved merge, validate and bootstrap the main SHA. Keep the old bootable generations on all machines. Rehearse a local Vega build and switch only with approval. Inspect the terminal result, settings and application versions.
-3. **Asterion first.** Bootstrap the approved checkout manually on the laptop, or use the checked deploy-rs recipe. Confirm local firmware, private inputs, networking, home activation, and a working prior boot entry. With a separate opt-in approval, run the commands below. Inspect the proposed commit and output in `sudo comin status` and `sudo comin confirmation show`. Confirm only when the intended release is pending with `sudo comin confirmation accept --for deploy`. Recheck status. If it changed during inspection, leave it pending. Offline test by holding the service across later releases and starting it again. A new kernel, firmware, Mesa or driver may still need a separately approved reboot.
-4. **Nook next.** Manually bootstrap the same approved checkout. Configure an Uptime Kuma push monitor and add its `comin` token to Nook's existing encrypted probe map through the normal secret workflow. Confirm monitoring before opting in. Check DNS, TLS, proxies, backups, Home Manager and Codex from a separate session. The next release can switch immediately after polling.
-5. **Atlas last.** Keep the maintenance marker while running `just deploy-maintenance` from a clean checkout matching both remote heads. Confirm the new unit, branch, revision file, database, Authentik, nginx, mail, backup status and reboot timer. Verify the updater checkout is clean, points at Forge and is an ancestor of the release. Only then authorize removal of the maintenance marker and restart the timer. Verify its next successful run and Kuma heartbeat. Never start Comin here.
+3. **Nook next.** Manually bootstrap the same approved checkout. Configure an Uptime Kuma push monitor and add its `comin` token to Nook's existing encrypted probe map through the normal secret workflow. Confirm monitoring before opting in. Check DNS, TLS, proxies, backups, Home Manager and Codex from a separate session. The next release can switch immediately after polling.
+4. **Atlas last.** Keep the maintenance marker while running `just deploy-maintenance` from a clean checkout matching both remote heads. Confirm the new unit, branch, revision file, database, Authentik, nginx, mail, backup status and reboot timer. Verify the updater checkout is clean, points at Forge and is an ancestor of the release. Only then authorize removal of the maintenance marker and restart the timer. Verify its next successful run and Kuma heartbeat. Never start Comin here.
 
-On either Comin machine the first local opt-in is explicit. No service starts from the new generation alone. Do not create the marker while a recovery hold exists.
+On Nook the first local opt-in is explicit. No service starts from the new generation alone. Do not create the marker while a recovery hold exists.
 
 ```sh
 sudo touch /var/lib/forge/enable-comin
@@ -73,11 +127,11 @@ sudo journalctl -u comin -n 80
 curl -fsS http://127.0.0.1:4243/metrics | grep '^comin_'
 ```
 
-Metrics are loopback-only and gRPC is root-only. Comin roots pending built candidates at `/var/lib/forge/candidate` and `/nix/var/nix/gcroots/comin-last-built` so Lix garbage collection between build and manual confirmation retains them, and retries a failed commit after restart instead of treating it as already deployed. Nook reports post-startup fetch outages, deleted or diverged `forge-release` branch errors, evaluation, build, deployment (including persisted failed deployments across Comin restarts), suspension and endpoint failures through the existing timer when a non-empty string `comin` token is present (reading `UPTIME_KUMA_TOKENS_FILE` or falling back to the configured agenix secret path). Asterion sends build and deployment notices to logged-in terminals. Check the journal for evaluation failures. No application session or SSH agent is needed for pulling.
+Metrics are loopback-only and gRPC is root-only. Comin roots pending built candidates at `/var/lib/forge/candidate` and `/nix/var/nix/gcroots/comin-last-built` so Lix garbage collection between build and manual confirmation retains them, and retries a failed commit after restart instead of treating it as already deployed. Nook reports post-startup fetch outages, deleted or diverged `forge-release` branch errors, evaluation, build, deployment (including persisted failed deployments across Comin restarts), suspension and endpoint failures through the existing timer when a non-empty string `comin` token is present (reading `UPTIME_KUMA_TOKENS_FILE` or falling back to the configured agenix secret path). Check the journal for evaluation failures. No application session or SSH agent is needed for pulling.
 
 ## Stop, recover and resume
 
-**Asterion and Nook.** Run `sudo bash scripts/hold-comin.sh` on the host. A busy lock means an activation is in flight. Wait for it to finish and recheck both pointers. The checked deploy-rs switch and test routes and Asterion's local switch take the hold automatically. A dry run does not take it. Never race a manual switch with an unmanaged direct deploy-rs invocation. For extended disablement stop Comin under the hold and remove `enable-comin`. A manual switch leaves the hold in place until reconciliation.
+**Nook.** Run `sudo bash scripts/hold-comin.sh` on the host. A busy lock means an activation is in flight. Wait for it to finish and recheck both pointers. The checked deploy-rs switch and test routes take the hold automatically. A dry run does not take it. Never race a manual switch with an unmanaged direct deploy-rs invocation. For extended disablement stop Comin under the hold and remove `enable-comin`. A manual switch leaves the hold in place until reconciliation.
 
 **Atlas.** Follow the [Atlas runbook](atlas.md). A scheduled reboot blocks manual deployment. New automatic updates preserve the existing countdown. Prefer finishing that reboot over cancelling it. Check `/run/forge-manual` if an SSH interruption left the manual lock. Remove an abandoned lock directory only after proving both deployment paths idle. `/var/lib/postgresql/.forge-maintenance` is checked both as a unit condition and under the updater/activation lock right before switching, so creating it during an in-flight build aborts activation without leaving `/var/lib/forge/hold`. An automatic activation failure retains `/var/lib/forge/hold` in addition to any database marker. Recover the database separately when required.
 

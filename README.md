@@ -2,7 +2,7 @@
 
 ## About
 
-Forge manages Atlas and Nook (servers), Asterion (Asahi Linux) and Vega
+Forge manages Atlas and Nook (servers), Asterion (offline Asahi test device) and Vega
 (personal Mac). Lyra is a future work Mac and is currently inactive.
 Altair has been retired.
 
@@ -244,7 +244,7 @@ of payload per connection, a 120-second session lifetime and approximately
 Read [the rollout and recovery procedure](docs/releases.md) first.
 During migration Atlas's installed updater still follows main. Hold it
 before merging. After cutover, only an approved, fully validated promotion
-advances `forge-release`. Asterion confirms locally, Nook follows with Comin,
+advances `forge-release`. Asterion stays offline, Nook follows with Comin,
 and Atlas uses its guarded timer. Vega stays local and manual.
 
 For explicitly approved manual recovery use the pinned deploy-rs app via
@@ -407,9 +407,9 @@ configuration evaluation.
 The build matrix comes from the `ciMatrix` output (see Architecture): each
 NixOS, nix-darwin and standalone Home Manager configuration, both Asterion
 installers, the per-system check jobs and the VM tests, each on a native Linux or
-macOS runner. These are full builds, with lock-file changes disabled. CI does not
+macOS runner. Lock-file changes are disabled. The offline Asterion system and deploy-rs checks are evaluated on every run and built only by an explicit private dispatch. CI does not
 activate systems directly. The separate **Promote Forge** workflow repeats
-validation for an exact main SHA and requires environment approval to
+validation for an exact main SHA and requires a separate owner approval after CI to
 advance the protected ref. Asterion requires a private calibration archive on
 its reviewed ARM job. See [release prerequisites](docs/releases.md#trust-boundary-and-initial-setup).
 
