@@ -25,6 +25,9 @@ jobs:
     with:
       revision: ${{ github.sha }}
     secrets:
+      # Pass by name so build-configurations' asterion-build job can receive its
+      # environment-scoped calibration without inheriting unrelated secrets.
+      ASTERION_CALIBRATION_BASE64: ${{ secrets.ASTERION_CALIBRATION_BASE64 }}
       FLAKE_INPUTS_TOKEN: ${{ secrets.FLAKE_INPUTS_TOKEN }}
 
   promote:

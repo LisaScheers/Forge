@@ -55,9 +55,11 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.matrix.outputs.configurations) }}
     runs-on: ${{ matrix.runner }}
-    # Restrict the private input to its reviewed build job. No placeholder
-    # firmware or reduced closure is accepted when the archive is missing.
-    environment: ${{ startsWith(matrix.target, 'nixosConfigurations."asterion".') && 'asterion-build' || 'public-build' }}
+    # Restrict the private input to its reviewed build job on the exact ref
+    # being built. An alternate revision (such as update-flake-lock's unreviewed
+    # branch SHA under refs/heads/main) must not request asterion-build. No
+    # placeholder firmware or reduced closure is accepted when missing.
+    environment: ${{ startsWith(matrix.target, 'nixosConfigurations."asterion".') && (inputs.revision == '' || inputs.revision == github.sha) && 'asterion-build' || 'public-build' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -112,8 +114,13 @@ jobs:
         if: startsWith(matrix.target, 'nixosConfigurations."asterion".')
         env:
           ARCHIVE: ${{ secrets.ASTERION_CALIBRATION_BASE64 }}
+          REVISION: ${{ inputs.revision }}
         run: |
           set -euo pipefail
+          if [[ -n "$REVISION" && "$REVISION" != "$GITHUB_SHA" ]]; then
+            echo "Refusing private Asterion build for alternate revision $REVISION under $GITHUB_REF" >&2
+            exit 1
+          fi
           umask 077
           file="$RUNNER_TEMP/asterion-factory-calibration.tar"
           trap 'rm -f "$file"' EXIT

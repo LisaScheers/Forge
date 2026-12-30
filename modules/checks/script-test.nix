@@ -6,6 +6,7 @@
       ../../tests
       ../../scripts
       ../../.github/scripts
+      ../../.github/workflows
       ../../packages/tack-patched.nix
       ../../Justfile
       ../../.envrc
@@ -15,7 +16,7 @@ in {
   perSystem = {pkgs, ...}: {
     checks.script-tests =
       pkgs.runCommand "script-tests" {
-        nativeBuildInputs = with pkgs; [bash coreutils direnv git gnugrep gnused jq just nix python3];
+        nativeBuildInputs = with pkgs; [bash coreutils direnv git gnugrep gnused jq just nix (python3.withPackages (ps: [ps.pyyaml]))];
       } ''
         cp -r ${sources} source
         chmod -R u+w source
