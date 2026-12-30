@@ -1,5 +1,5 @@
 {
-  nixos.atlas = {config, ...}: let
+  den.aspects.atlas.nixos = {config, ...}: let
     pdsHostname = "bylisa.dev";
   in {
     services.bluesky-pds = {

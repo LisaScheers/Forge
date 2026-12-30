@@ -2,7 +2,7 @@
   # Shell plugins and SSH commit signing for a workstation home. The importer
   # sets programs.git.settings.gpg.ssh.program to its 1Password signer, and the
   # allowed-signers file comes from modules/shell/git.nix.
-  home.onepassword = {
+  den.aspects.onepassword.homeManager = {
     config,
     pkgs,
     ...

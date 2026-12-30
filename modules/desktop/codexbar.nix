@@ -3,7 +3,7 @@
   lib,
   ...
 }: {
-  home.lisa-vega = {pkgs, ...}: let
+  den.aspects."lisa@vega".homeManager = {pkgs, ...}: let
     # CodexBar <= 0.86.0 fails to discover the OAuth client pair from
     # Antigravity 2.38+ ARM64 binaries (fixed upstream in
     # steipete/CodexBar@e6a9d802). Export it from the installed app to launchd.

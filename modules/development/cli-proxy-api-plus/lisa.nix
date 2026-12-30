@@ -4,7 +4,7 @@
   withSystem,
   ...
 }: let
-  proxy = config.home.cli-proxy-api-plus;
+  proxy = config.flake.modules.homeManager.cli-proxy-api-plus;
 in {
   # Opt-in: runs the gateway locally instead of using Nook's. No home imports
   # it today; the check below keeps it building so it stays usable.
@@ -12,7 +12,7 @@ in {
     (inputs.home-manager.lib.homeManagerConfiguration {
       inherit pkgs;
       modules = [
-        config.home.lisa-proxy
+        config.flake.modules.homeManager.lisa-proxy
         {
           home.username = "lisa";
           home.homeDirectory = "/home/lisa";
@@ -21,7 +21,7 @@ in {
       ];
     })
     .activationPackage);
-  home.lisa-proxy = {config, ...}: {
+  den.aspects.lisa-proxy.homeManager = {config, ...}: {
     imports = [proxy];
     services.cli-proxy-api-plus = {
       enable = true;

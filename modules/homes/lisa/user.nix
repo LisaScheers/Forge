@@ -1,5 +1,5 @@
 {
-  home.lisa = {pkgs, ...}: let
+  den.aspects.lisa.homeManager = {pkgs, ...}: let
     inherit (pkgs.stdenv.hostPlatform) isDarwin;
   in {
     home.homeDirectory =

@@ -1,7 +1,7 @@
 {config, ...}: {
-  home.lisa-vega.imports = [config.home.mutable-preferences];
+  den.aspects."lisa@vega".includes = [config.den.aspects.mutable-preferences];
 
-  home.mutable-preferences = {
+  den.aspects.mutable-preferences.homeManager = {
     config,
     lib,
     pkgs,

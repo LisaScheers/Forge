@@ -1,7 +1,7 @@
 {config, ...}: let
   nook = config.network.nook;
 in {
-  nixos.nook = {
+  den.aspects.nook.nixos = {
     config,
     lib,
     pkgs,

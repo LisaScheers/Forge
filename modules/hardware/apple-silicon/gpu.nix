@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  nixos.asterion-gpu = {
+  den.aspects.asterion-gpu.nixos = {
     config,
     lib,
     pkgs,

@@ -3,7 +3,7 @@
     antigravity-cli = inputs.antigravity-cli.packages.${final.stdenv.hostPlatform.system}.default;
   };
 
-  home.lisa-vega = {
+  den.aspects."lisa@vega".homeManager = {
     programs.antigravity-cli = {
       enable = true;
       mutableSettings = true;

@@ -7,7 +7,7 @@
     pkgs.testers.runNixOSTest {
       name = "matrix-volume";
       nodes.machine = {pkgs, ...}: {
-        imports = [config.nixos.matrix-volume];
+        imports = [config.flake.modules.nixos.matrix-volume];
         forge.matrix.volume = {
           enable = true;
           device = "/dev/disk/by-label/matrix-test";

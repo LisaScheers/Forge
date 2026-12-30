@@ -3,9 +3,9 @@
   inputs,
   ...
 }: {
-  nixos.atlas.imports = [config.nixos.authentik];
+  den.aspects.atlas.includes = [config.den.aspects.authentik];
 
-  nixos.authentik = {
+  den.aspects.authentik.nixos = {
     config,
     lib,
     pkgs,

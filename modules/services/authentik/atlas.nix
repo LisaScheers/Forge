@@ -1,5 +1,5 @@
 {
-  nixos.atlas = {
+  den.aspects.atlas.nixos = {
     config,
     pkgs,
     ...

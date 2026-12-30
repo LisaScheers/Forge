@@ -1,5 +1,5 @@
 {
-  nixos.asterion-audio = {
+  den.aspects.asterion-audio.nixos = {
     lib,
     pkgs,
     ...

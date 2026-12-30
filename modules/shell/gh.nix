@@ -1,5 +1,5 @@
 {
-  home.lisa-vega.programs.gh = {
+  den.aspects."lisa@vega".homeManager.programs.gh = {
     enable = true;
     gitCredentialHelper.enable = true;
     # Leave unset options out: gh reads a YAML null as the string "null", so

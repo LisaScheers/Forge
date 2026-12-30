@@ -1,5 +1,5 @@
 {
-  home.lisa-vega = let
+  den.aspects."lisa@vega".homeManager = let
     trustedProjects = [
       "/private/etc/nix-darwin"
       "/Users/lisa/alias-bins"

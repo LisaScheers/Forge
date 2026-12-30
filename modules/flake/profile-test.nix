@@ -9,11 +9,13 @@
     config.marker = marker;
   };
   fixture = inputs.flake-parts.lib.evalFlakeModule {inherit inputs;} {
-    imports = [./profiles.nix];
+    imports = [./profiles.nix inputs.den.flakeModule];
+    den.aspects.base = {};
+    den.systems = [];
     systems = [];
-    nixos.example = profile "nixos";
-    darwin.example = profile "darwin";
-    home.example = profile "home";
+    den.aspects.example.nixos = profile "nixos";
+    den.aspects.example.darwin = profile "darwin";
+    den.aspects.example.homeManager = profile "home";
   };
   evaluate = class: module:
     (lib.evalModules {
@@ -21,12 +23,12 @@
       modules = [module];
     }).config.marker;
   valid =
-    evaluate "nixos" fixture.config.nixos.example
+    evaluate "nixos" fixture.config.flake.modules.nixos.example
     == "nixos"
-    && evaluate "darwin" fixture.config.darwin.example == "darwin"
-    && evaluate "homeManager" fixture.config.home.example == "home"
+    && evaluate "darwin" fixture.config.flake.modules.darwin.example == "darwin"
     && evaluate "homeManager" fixture.config.flake.modules.homeManager.example == "home"
-    && !(builtins.tryEval (evaluate "homeManager" fixture.config.nixos.example)).success;
+    && evaluate "homeManager" (fixture.config.den.lib.aspects.resolve "homeManager" fixture.config.den.aspects.example) == "home"
+    && !(builtins.tryEval (evaluate "homeManager" fixture.config.flake.modules.nixos.example)).success;
   # just features relies on this lookup finding a host's files and nothing else.
   lookup = config.flake.lib.profileFiles;
   lookupWorks =

@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  nixos.asterion = {
+  den.aspects.asterion.nixos = {
     config,
     pkgs,
     ...

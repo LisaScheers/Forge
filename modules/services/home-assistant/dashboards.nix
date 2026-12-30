@@ -1,5 +1,5 @@
 {
-  nixos.nook = {
+  den.aspects.nook.nixos = {
     lib,
     pkgs,
     ...

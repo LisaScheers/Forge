@@ -3,7 +3,7 @@
   inputs,
   ...
 }: let
-  reaModule = config.home.rea;
+  reaModule = config.flake.modules.homeManager.rea;
 in {
   overlays.rea = final: _prev: {
     rea-unwrapped = final.callPackage ../../packages/rea/package.nix {};
@@ -56,9 +56,9 @@ in {
       '';
   };
 
-  home.lisa.imports = [reaModule];
+  den.aspects.lisa.homeManager.imports = [reaModule];
 
-  home.rea = {
+  den.aspects.rea.homeManager = {
     config,
     lib,
     pkgs,

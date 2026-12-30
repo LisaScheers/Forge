@@ -1,5 +1,5 @@
 {
-  home.lisa = {config, ...}: {
+  den.aspects.lisa.homeManager = {config, ...}: {
     programs.zsh = {
       enable = true;
       enableCompletion = true;

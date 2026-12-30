@@ -2,7 +2,7 @@
   # Demo of the N&G Pool Service website. services/ng-beta/site is a frozen
   # build of that project (`SITE_URL=https://beta.ng.bylisa.dev npm run build`);
   # replace the folder to release a newer demo.
-  nixos.atlas = let
+  den.aspects.atlas.nixos = let
     domain = "beta.ng.bylisa.dev";
     site = builtins.path {
       path = ../../services/ng-beta/site;

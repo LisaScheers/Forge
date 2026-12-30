@@ -5,15 +5,15 @@
   ...
 }: let
   sharedKeybindings = lib.importJSON ./keybindings.json;
-  t3Home = config.home.t3-code;
+  t3Home = config.flake.modules.homeManager.t3-code;
 in {
-  home.t3-code = inputs.t3-code-nix.homeModules.default;
+  den.aspects.t3-code.homeManager = inputs.t3-code-nix.homeModules.default;
   # nix-darwin copies this into /Applications/Nix Apps as a real bundle, which
   # Spotlight and the Dock launch; Home Manager's symlinked copy opens as a folder.
-  darwin.vega = {config, ...}: {
+  den.aspects.vega.darwin = {config, ...}: {
     environment.systemPackages = [config.home-manager.users.lisa.programs.t3code.package];
   };
-  home.lisa-vega = {
+  den.aspects."lisa@vega".homeManager = {
     config,
     pkgs,
     ...

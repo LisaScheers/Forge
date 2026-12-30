@@ -1,11 +1,9 @@
 {config, ...}: let
-  features = config.nixos;
   secret = name: ../../security/agenix/secrets/atlas/${name}.age;
 in {
   # Atlas hosts Synapse, coturn and the Discord bridge on its dedicated volume.
-  nixos.atlas = {config, ...}: {
-    imports = [features.matrix features.matrix-volume];
-
+  den.aspects.atlas.includes = [config.den.aspects.matrix config.den.aspects.matrix-volume];
+  den.aspects.atlas.nixos = {config, ...}: {
     forge.matrix = {
       enable = true;
       rootDomain = "bylisa.dev";

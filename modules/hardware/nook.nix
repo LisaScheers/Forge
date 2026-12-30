@@ -1,5 +1,5 @@
 {
-  nixos.nook-hardware = {
+  den.aspects.nook-hardware.nixos = {
     boot.initrd.availableKernelModules = [
       "ahci"
       "nvme"

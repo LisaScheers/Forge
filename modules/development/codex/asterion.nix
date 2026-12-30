@@ -1,5 +1,5 @@
 {
-  home.lisa-asterion = {
+  den.aspects."lisa@asterion".homeManager = {
     programs.codex.settings = {
       model = "gpt-6.1-sol";
       desktop = {

@@ -17,14 +17,14 @@
     };
   };
 in {
-  nixos.base = {
+  den.aspects.base.nixos = {
     imports = [base];
     # After Atlas's 03:00 UTC pg_dumpall and Nook's 04:30 UTC backup pull.
     nix.gc.dates = "05:00";
   };
-  darwin.base = base;
+  den.aspects.base.darwin = base;
 
-  home.lisa = {
+  den.aspects.lisa.homeManager = {
     lib,
     pkgs,
     osConfig ? null,

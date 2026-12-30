@@ -5,7 +5,7 @@
 }: let
   errorPage = config.nginxErrorPage;
 in {
-  nixos.nook = {
+  den.aspects.nook.nixos = {
     config,
     lib,
     pkgs,

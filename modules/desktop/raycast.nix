@@ -4,7 +4,7 @@
   # breaks by restoring Nix's version. Raycast only honors
   # DisableAutomaticUpdates as a forced preference (`objectIsForcedForKey:`),
   # which macOS reads from /Library/Managed Preferences/.
-  darwin.vega = {
+  den.aspects.vega.darwin = {
     lib,
     pkgs,
     ...
@@ -20,7 +20,7 @@
     '';
   };
 
-  home.lisa-vega.targets.darwin.defaults."com.raycast.macos" = {
+  den.aspects."lisa@vega".homeManager.targets.darwin.defaults."com.raycast.macos" = {
     raycastGlobalHotkey = "Command-49";
     raycastShouldFollowSystemAppearance = true;
     popToRootTimeout = 90;

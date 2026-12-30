@@ -1,5 +1,5 @@
 {
-  nixos.atlas = {pkgs, ...}: {
+  den.aspects.atlas.nixos = {pkgs, ...}: {
     environment.systemPackages = with pkgs; [
       git
       htop

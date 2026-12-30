@@ -1,5 +1,5 @@
 {
-  home.lisa-asterion = {pkgs, ...}: {
+  den.aspects."lisa@asterion".homeManager = {pkgs, ...}: {
     programs.thunderbird = {
       enable = true;
       package = pkgs.thunderbird;

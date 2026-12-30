@@ -2,7 +2,7 @@
   remotes = config.sshRemotes;
 in {
   # Every host goes through the 1Password agent that onepassword/asterion.nix starts.
-  home.lisa-asterion.programs.ssh = {
+  den.aspects."lisa@asterion".homeManager.programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
     settings =

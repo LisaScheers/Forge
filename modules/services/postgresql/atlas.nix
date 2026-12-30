@@ -1,16 +1,14 @@
 {config, ...}: let
-  features = config.nixos;
   # Not in the nightly dump (docs/sec-hive-matrix.md).
   unbacked = ["matrix-synapse" "mautrix-discord" "pluralmatrix"];
 in {
-  nixos.atlas = {
+  den.aspects.atlas.includes = [config.den.aspects.postgresql-restore-guard];
+  den.aspects.atlas.nixos = {
     config,
     lib,
     pkgs,
     ...
   }: {
-    imports = [features.postgresql-restore-guard];
-
     # Pin the running major independently of system.stateVersion.
     services.postgresql = {
       package = pkgs.postgresql_18;

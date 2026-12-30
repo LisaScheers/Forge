@@ -1,7 +1,7 @@
 {config, ...}: let
   hostKeys = config.secrets.pubkeys.hosts;
 in {
-  darwin.vega = {
+  den.aspects.vega.darwin = {
     system.stateVersion = 7;
     documentation.doc.enable = false;
     services.openssh = {

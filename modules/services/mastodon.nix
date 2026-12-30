@@ -1,5 +1,5 @@
 {
-  nixos.atlas = {
+  den.aspects.atlas.nixos = {
     services.mastodon = {
       enable = false;
       localDomain = "mastodon.bylisa.dev";

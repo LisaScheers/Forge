@@ -1,5 +1,5 @@
 {
-  home.lisa-vega.programs.vscode = {
+  den.aspects."lisa@vega".homeManager.programs.vscode = {
     enable = false;
     profiles.default = {
       mutableUserSettings = true;

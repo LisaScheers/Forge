@@ -1,5 +1,5 @@
 {
-  home.lisa-vega = {pkgs, ...}: {
+  den.aspects."lisa@vega".homeManager = {pkgs, ...}: {
     programs.gpg = {
       enable = true;
       settings = {

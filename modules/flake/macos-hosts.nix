@@ -1,7 +1,7 @@
 {
   # nix-darwin does not manage /etc/hosts, so features add entries here and one
   # activation step owns the managed block, like NixOS's networking.hosts.
-  darwin.base = {
+  den.aspects.base.darwin = {
     config,
     lib,
     ...

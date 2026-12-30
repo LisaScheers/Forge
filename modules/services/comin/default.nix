@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  nixos.forge-comin = {
+  den.aspects.forge-comin.nixos = {
     config,
     pkgs,
     lib,

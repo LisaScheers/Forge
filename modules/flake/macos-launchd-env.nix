@@ -1,7 +1,7 @@
 {
   # nix-darwin applies launchd.user.envVariables with `launchctl setenv` only
   # during activation, so a reboot drops them until the next switch.
-  darwin.base = {
+  den.aspects.base.darwin = {
     config,
     lib,
     ...

@@ -1,5 +1,5 @@
 {
-  nixos.nook = let
+  den.aspects.nook.nixos = let
     commonMountOptions = [
       "defaults"
       "nofail"

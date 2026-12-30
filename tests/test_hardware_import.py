@@ -16,7 +16,7 @@ class HardwareImportTest(unittest.TestCase):
         subprocess.run(["git", "init", "--quiet", str(self.root)], check=True)
         self.target = self.root / "modules/hardware/nook.nix"
         self.target.parent.mkdir(parents=True)
-        self.target.write_text("{ nixos.nook-hardware = {}; }\n")
+        self.target.write_text("{ den.aspects.nook-hardware.nixos = {}; }\n")
         self.source = self.root / "generated.nix"
 
     def run_import(self, host="nook"):
@@ -31,7 +31,7 @@ class HardwareImportTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         value = subprocess.check_output([
             "nix-instantiate", "--eval", "--strict", "--json", "--expr",
-            f'((import {self.target} {{}}).nixos.nook-hardware {{}}).networking.hostName',
+            f'((import {self.target} {{}}).den.aspects.nook-hardware.nixos {{}}).networking.hostName',
         ], text=True)
         self.assertEqual(value.strip(), '"fixture"')
         self.assertEqual(list(self.target.parent.glob("*.nix.*")), [])

@@ -1,7 +1,7 @@
 {config, ...}: let
   nook = config.network.nook;
 in {
-  nixos.nook = let
+  den.aspects.nook.nixos = let
     mediaVlanInterface = "enp7s0.200";
     mediaRoutingTable = 200;
     mediaRoutingMark = 200;

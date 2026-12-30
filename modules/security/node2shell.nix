@@ -50,11 +50,11 @@ in {
   # Temporary security fixes for copies outside the fixed pins. Remove the graft
   # once nix-output-monitor's nixpkgs ships Brotli 1.2.1, and the volumes once the
   # container images do.
-  nixos.atlas = {pkgs, ...}: {
+  den.aspects.atlas.nixos = {pkgs, ...}: {
     virtualisation.oci-containers.containers.authentik-ldap-outpost.volumes =
       ["${containerBrotli pkgs}:/opt/forge-brotli:ro"] ++ systemVolumes pkgs;
   };
-  nixos.nook = {
+  den.aspects.nook.nixos = {
     config,
     pkgs,
     ...

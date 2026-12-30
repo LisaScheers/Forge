@@ -1,7 +1,7 @@
 {config, ...}: let
   nook = config.network.nook;
 in {
-  nixos.nook = {pkgs, ...}: let
+  den.aspects.nook.nixos = {pkgs, ...}: let
     lanAddress = nook.lan;
     lanInterface = "enp7s0";
     audioSink = "Firestorm-Output";

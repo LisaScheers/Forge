@@ -5,7 +5,6 @@
   lib,
   ...
 }: let
-  features = config.nixos;
   pubkeys = config.secrets.pubkeys;
   # Values below go into scripts unescaped, so only plain absolute paths and
   # names are accepted.
@@ -13,7 +12,7 @@
   safeName = lib.types.strMatching "[A-Za-z0-9._-]+";
   archiveName = "cognee.tar.zst.age";
 in {
-  nixos.cognee-backup = {
+  den.aspects.cognee-backup.nixos = {
     config,
     lib,
     pkgs,
@@ -82,8 +81,8 @@ in {
     };
   };
 
-  nixos.nook = {
-    imports = [features.cognee-backup];
+  den.aspects.nook.includes = [config.den.aspects.cognee-backup];
+  den.aspects.nook.nixos = {
     services.cogneeBackup = {
       storageRoot = "/srv/disks/projects/cognee";
       # The state docs/cognee.md lists; caches and images are re-created.

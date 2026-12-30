@@ -10,12 +10,12 @@
     mode = "0400";
   };
 in {
-  nixos.base.networking.hosts = addresses;
-  darwin.base.forge.hosts = addresses;
-  darwin.vega.age.secrets.ai-proxy-client-key = clientSecret;
-  nixos.atlas.age.secrets.ai-proxy-client-key = clientSecret;
+  den.aspects.base.nixos.networking.hosts = addresses;
+  den.aspects.base.darwin.forge.hosts = addresses;
+  den.aspects.vega.darwin.age.secrets.ai-proxy-client-key = clientSecret;
+  den.aspects.atlas.nixos.age.secrets.ai-proxy-client-key = clientSecret;
 
-  home.lisa = {
+  den.aspects.lisa.homeManager = {
     config,
     lib,
     pkgs,

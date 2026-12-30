@@ -1,5 +1,5 @@
 {
-  home.lisa-vega.programs.gh-dash = {
+  den.aspects."lisa@vega".homeManager.programs.gh-dash = {
     enable = true;
     settings = {
       prSections = [

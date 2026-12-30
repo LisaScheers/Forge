@@ -32,7 +32,7 @@
     '';
   };
 
-  home.lisa = {pkgs, ...}: {
+  den.aspects.lisa.homeManager = {pkgs, ...}: {
     home.packages = [inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.nixvim];
   };
 }

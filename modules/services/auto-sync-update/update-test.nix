@@ -7,7 +7,7 @@
     pkgs.testers.runNixOSTest {
       name = "auto-sync-update";
       nodes.machine = {pkgs, ...}: {
-        imports = [config.nixos.auto-sync-update];
+        imports = [config.flake.modules.nixos.auto-sync-update];
         services.autoSyncUpdate = {
           repositoryPath = "/root/repository";
           flakeHost = "lock-fixture";

@@ -1,5 +1,5 @@
 {
-  home.lisa-asterion = {
+  den.aspects."lisa@asterion".homeManager = {
     pkgs,
     osConfig ? null,
     ...

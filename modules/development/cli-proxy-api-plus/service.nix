@@ -1,5 +1,5 @@
 {
-  home.cli-proxy-api-plus = {
+  den.aspects.cli-proxy-api-plus.homeManager = {
     config,
     lib,
     options,

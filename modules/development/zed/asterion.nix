@@ -1,6 +1,6 @@
 {
   # Asterion runs Zed's upstream Linux build, with Ghostty as its terminal.
-  home.lisa-asterion = {
+  den.aspects."lisa@asterion".homeManager = {
     lib,
     pkgs,
     ...

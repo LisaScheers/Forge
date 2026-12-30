@@ -7,7 +7,7 @@
       touch "$out"
     '';
   };
-  home.lisa = {
+  den.aspects.lisa.homeManager = {
     lib,
     pkgs,
     ...
@@ -53,7 +53,7 @@
     ];
   };
 
-  home.lisa-vega = {
+  den.aspects."lisa@vega".homeManager = {
     programs.git.settings = {
       pull.rebase = true;
     };

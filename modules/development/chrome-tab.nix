@@ -7,7 +7,7 @@
     checks.chrome-tab = pkgs.chrome-tab;
   };
 
-  home.chrome-tab = {
+  den.aspects.chrome-tab.homeManager = {
     config,
     lib,
     pkgs,

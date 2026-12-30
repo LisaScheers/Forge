@@ -1,8 +1,4 @@
-{
-  config,
-  inputs,
-  ...
-}: let
+{config, ...}: let
   host = "atlas";
   system = "x86_64-linux";
 in {
@@ -13,13 +9,13 @@ in {
       identityFile = "~/.ssh/lisa@atlas.pub";
     };
   };
-  flake.nixosConfigurations.${host} = inputs.nixpkgs.lib.nixosSystem {
-    inherit system;
-    modules = [config.nixos.base config.nixos.${host}];
+  den.hosts.${system}.${host} = {
   };
-  nixos.${host} = {
-    networking.hostName = host;
-    imports = [config.nixos.atlas-hardware];
+  den.aspects.${host} = {
+    includes = [
+      config.den.aspects.atlas-hardware
+    ];
+    nixos.networking.hostName = host;
   };
   deploy.hosts.${host} = {};
 }

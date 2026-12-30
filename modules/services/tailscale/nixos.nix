@@ -1,6 +1,6 @@
 {config, ...}: {
-  nixos.base.imports = [config.nixos.networking];
-  nixos.networking = {
+  den.aspects.base.includes = [config.den.aspects.networking];
+  den.aspects.networking.nixos = {
     config,
     lib,
     pkgs,

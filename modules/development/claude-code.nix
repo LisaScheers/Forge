@@ -1,7 +1,7 @@
 {config, ...}: let
   inherit (config.flake.lib) nixdSettings;
 in {
-  home.lisa = {
+  den.aspects.lisa.homeManager = {
     lib,
     pkgs,
     ...

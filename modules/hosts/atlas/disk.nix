@@ -1,5 +1,5 @@
 {
-  nixos.atlas = {lib, ...}: {
+  den.aspects.atlas.nixos = {lib, ...}: {
     disko.devices = {
       disk = {
         disk1 = {

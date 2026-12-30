@@ -13,6 +13,6 @@ let
     ];
   };
 in {
-  nixos.atlas = gixySkips;
-  nixos.nook = gixySkips;
+  den.aspects.atlas.nixos = gixySkips;
+  den.aspects.nook.nixos = gixySkips;
 }

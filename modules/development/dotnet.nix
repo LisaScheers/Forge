@@ -1,8 +1,8 @@
 {
-  home.lisa = {pkgs, ...}: {
+  den.aspects.lisa.homeManager = {pkgs, ...}: {
     home.packages = [pkgs.dotnetCorePackages.sdk_10_0];
   };
-  home.workstation = {
+  den.aspects.workstation.homeManager = {
     lib,
     pkgs,
     ...

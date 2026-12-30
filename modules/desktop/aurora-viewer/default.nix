@@ -173,14 +173,14 @@ in {
 
   # No binary cache has it: Vega compiles it (with its tests) whenever the
   # source or its Nixpkgs inputs change.
-  home.aurora-viewer = {pkgs, ...}: {
+  den.aspects.aurora-viewer.homeManager = {pkgs, ...}: {
     home.packages = [pkgs.aurora-viewer];
   };
-  home.lisa-vega.imports = [config.home.aurora-viewer];
+  den.aspects."lisa@vega".includes = [config.den.aspects.aurora-viewer];
 
   # Exported from Aurora's settings UI with Vega M5 Pro performance overrides;
   # the viewer may rewrite these files.
-  home.lisa-vega.forge.mutablePreferences = {
+  den.aspects."lisa@vega".homeManager.forge.mutablePreferences = {
     "Library/Application Support/org.Aurora.AuroraViewer/settings.json".settings =
       lib.recursiveUpdate (lib.importJSON ./settings.json) m5Live;
     "Library/Application Support/org.Aurora.AuroraViewer/demo/settings.json".settings =

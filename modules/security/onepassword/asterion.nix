@@ -1,5 +1,5 @@
 {
-  nixos.asterion = {
+  den.aspects.asterion.nixos = {
     services.gnome.gcr-ssh-agent.enable = false;
     programs._1password.enable = true;
     programs._1password-gui = {
@@ -22,7 +22,7 @@
     };
   };
 
-  home.lisa-asterion = {
+  den.aspects."lisa@asterion".homeManager = {
     config,
     lib,
     pkgs,

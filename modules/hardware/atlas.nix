@@ -1,5 +1,5 @@
 {
-  nixos.atlas-hardware = {
+  den.aspects.atlas-hardware.nixos = {
     lib,
     modulesPath,
     ...

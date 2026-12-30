@@ -1,5 +1,5 @@
 {
-  home.workstation = {
+  den.aspects.workstation.homeManager = {
     programs.zed-editor.userSettings = {
       buffer_font_family = "ComicCodeLigatures Nerd Font";
       project_panel = {

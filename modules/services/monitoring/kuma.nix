@@ -1,5 +1,5 @@
 {
-  nixos.atlas = {config, ...}: {
+  den.aspects.atlas.nixos = {config, ...}: {
     services.uptime-kuma.enable = true;
 
     services.nginx.virtualHosts."uptime.bylisa.dev" = {

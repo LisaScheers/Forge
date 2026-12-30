@@ -1,7 +1,7 @@
 {config, ...}: let
   nook = config.network.nook;
 in {
-  nixos.atlas = {pkgs, ...}: {
+  den.aspects.atlas.nixos = {pkgs, ...}: {
     # Keep the public address while the world runs on Nook over Tailscale.
     systemd.services.atm10-8-0.enable = false;
     networking.firewall.allowedTCPPorts = [25565];

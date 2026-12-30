@@ -39,7 +39,7 @@ in {
     checks.ai-ssh-agent = pkgs.ai-ssh-agent;
   };
 
-  home.lisa-vega = {
+  den.aspects."lisa@vega".homeManager = {
     config,
     lib,
     pkgs,

@@ -3,7 +3,6 @@
   lib,
   ...
 }: let
-  features = config.nixos;
   # Values below go into a forced SSH command, a shell script and unit
   # settings unescaped, so only plain absolute paths and names are accepted.
   safePath = lib.types.strMatching "/[A-Za-z0-9._/-]+";
@@ -12,7 +11,7 @@
   hostKeys = config.secrets.pubkeys.hosts;
 in {
   # Atlas lets one key read its nightly dump and nothing else.
-  nixos.postgresql-backup-reader = {
+  den.aspects.postgresql-backup-reader.nixos = {
     config,
     lib,
     pkgs,
@@ -57,7 +56,7 @@ in {
   };
 
   # Nook copies that dump off Atlas daily, verifies it, and keeps two weeks.
-  nixos.postgresql-backup-pull = {
+  den.aspects.postgresql-backup-pull.nixos = {
     config,
     lib,
     pkgs,
@@ -165,13 +164,13 @@ in {
     };
   };
 
-  nixos.atlas = {lib, ...}: {
-    imports = [features.postgresql-backup-reader];
+  den.aspects.atlas.includes = [config.den.aspects.postgresql-backup-reader];
+  den.aspects.atlas.nixos = {lib, ...}: {
     services.postgresqlBackupReader.authorizedKey = lib.removeSuffix "\n" (builtins.readFile ./atlas-backup-pull.pub);
   };
 
-  nixos.nook = {config, ...}: {
-    imports = [features.postgresql-backup-pull];
+  den.aspects.nook.includes = [config.den.aspects.postgresql-backup-pull];
+  den.aspects.nook.nixos = {config, ...}: {
     age.secrets.atlas-backup-pull-key.file = ../../security/agenix/secrets/nook/atlas-backup-pull-key.age;
     services.postgresqlBackupPull = {
       host = atlas.tailscale;

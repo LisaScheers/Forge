@@ -1,5 +1,5 @@
 {
-  home.workstation = {
+  den.aspects.workstation.homeManager = {
     programs.zed-editor.extensions = [
       "nix"
       "toml"

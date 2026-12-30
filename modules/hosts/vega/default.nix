@@ -6,17 +6,16 @@
   host = "vega";
   system = "aarch64-darwin";
 in {
-  den.hosts.${system}.${host}.instantiate = inputs.nix-darwin.lib.darwinSystem;
-  den.aspects.base.darwin = config.darwin.base;
-  den.aspects.${host} = {
-    includes = [config.den.aspects.base];
-    darwin = config.darwin.${host};
+  den.hosts.${system}.${host} = {
+    instantiate = inputs.nix-darwin.lib.darwinSystem;
+    users.lisa = {};
   };
-  darwin.${host} = {
-    networking.hostName = host;
-    imports = [config.darwin.home-manager];
-    home-manager.users.lisa = config.home.lisa-vega;
-    users.users.lisa.home = "/Users/lisa";
+  den.aspects.${host} = {
+    includes = [
+      config.den.aspects.home-manager
+    ];
+    darwin.networking.hostName = host;
+    darwin.users.users.lisa.home = "/Users/lisa";
   };
   deploy.hosts.${host} = {
     hostname = "localhost";

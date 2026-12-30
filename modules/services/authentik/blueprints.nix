@@ -6,7 +6,7 @@
       path = tree + /authentik.yaml;
       name = "authentik.yaml";
     };
-  nixos.atlas = {
+  den.aspects.atlas.nixos = {
     config,
     lib,
     pkgs,

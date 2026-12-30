@@ -7,7 +7,7 @@
     pkgs.testers.runNixOSTest {
       name = "authentik-worker";
       nodes.machine = {
-        imports = [config.nixos.authentik];
+        imports = [config.flake.modules.nixos.authentik];
         virtualisation = {
           cores = 2;
           memorySize = 4096;

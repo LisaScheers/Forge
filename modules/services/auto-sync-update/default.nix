@@ -1,8 +1,6 @@
-{config, ...}: let
-  features = config.nixos;
-in {
-  nixos.atlas = {config, ...}: {
-    imports = [features.auto-sync-update];
+{config, ...}: {
+  den.aspects.atlas.includes = [config.den.aspects.auto-sync-update];
+  den.aspects.atlas.nixos = {config, ...}: {
     services.autoSyncUpdate = {
       enable = true;
       flakeHost = "atlas";
@@ -16,7 +14,7 @@ in {
       mode = "0400";
     };
   };
-  nixos.auto-sync-update = {
+  den.aspects.auto-sync-update.nixos = {
     config,
     lib,
     pkgs,

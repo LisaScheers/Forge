@@ -8,9 +8,9 @@
     system = "aarch64-linux";
     modules = [
       inputs.nixos-apple-silicon.nixosModules.apple-silicon-support
-      config.nixos.asterion-installer-common
-      config.nixos.asterion-tether
-      config.nixos.asterion-live
+      config.flake.modules.nixos.asterion-installer-common
+      config.flake.modules.nixos.asterion-tether
+      config.flake.modules.nixos.asterion-live
     ];
   };
   inherit (live) pkgs;
@@ -36,7 +36,7 @@
     privateSshSupport = true;
   });
 in {
-  nixos.asterion-live = {
+  den.aspects.asterion-live.nixos = {
     config,
     pkgs,
     lib,
@@ -97,7 +97,7 @@ in {
       '';
     };
   in {
-    imports = [flakeConfig.nixos.asterion-gpu flakeConfig.nixos.asterion-audio];
+    imports = [flakeConfig.flake.modules.nixos.asterion-gpu flakeConfig.flake.modules.nixos.asterion-audio];
     networking.hostName = lib.mkForce "asterion-live";
     boot.kernelParams = ["asterion.live=1" "log_buf_len=8M" "panic=10" "oops=panic"];
     boot.initrd.systemd = {

@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  home.lisa-asterion = {
+  den.aspects."lisa@asterion".homeManager = {
     lib,
     pkgs,
     ...

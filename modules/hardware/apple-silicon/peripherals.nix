@@ -1,5 +1,5 @@
 {
-  nixos.asterion = {pkgs, ...}: {
+  den.aspects.asterion.nixos = {pkgs, ...}: {
     hardware.firmware = [
       (pkgs.callPackage ../../../packages/asterion-factory-calibration/package.nix {})
     ];

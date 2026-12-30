@@ -1,8 +1,4 @@
-{
-  config,
-  inputs,
-  ...
-}: let
+{config, ...}: let
   host = "nook";
   system = "x86_64-linux";
 in {
@@ -14,14 +10,15 @@ in {
       identityFile = "~/.ssh/home-server.pub";
     };
   };
-  flake.nixosConfigurations.${host} = inputs.nixpkgs.lib.nixosSystem {
-    inherit system;
-    modules = [config.nixos.base config.nixos.${host}];
+  den.hosts.${system}.${host} = {
+    users.lisa = {};
   };
-  nixos.${host} = {
-    networking.hostName = host;
-    imports = [config.nixos.nook-hardware config.nixos.home-manager];
-    home-manager.users.lisa = config.home.lisa-nook;
+  den.aspects.${host} = {
+    includes = [
+      config.den.aspects.nook-hardware
+      config.den.aspects.home-manager
+    ];
+    nixos.networking.hostName = host;
   };
   deploy.hosts.${host} = {};
 }

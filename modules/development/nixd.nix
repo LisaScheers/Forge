@@ -27,7 +27,7 @@
       (inputs.self.lib.nixdSettings pkgs);
   };
 
-  home.lisa = {pkgs, ...}: {
+  den.aspects.lisa.homeManager = {pkgs, ...}: {
     home.packages = [pkgs.nixd];
     xdg.configFile."nixd/config.json".source =
       inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.nixd-config;

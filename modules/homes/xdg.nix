@@ -1,5 +1,5 @@
 {
-  home.lisa = {config, ...}: let
+  den.aspects.lisa.homeManager = {config, ...}: let
     homeDirectory = config.home.homeDirectory;
   in {
     home.sessionVariables = {

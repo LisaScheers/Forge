@@ -10,7 +10,7 @@
   # The control bridge is a forge patch of the viewer (docs/aurora-viewer.md).
   # Normal launches stay unchanged; `aurora-viewer-control` starts the app
   # with the bridge, and agents reach it through `aurora-control-mcp`.
-  home.aurora-control = {
+  den.aspects.aurora-control.homeManager = {
     config,
     lib,
     pkgs,
@@ -100,5 +100,5 @@
       };
     };
   };
-  home.lisa-vega.imports = [config.home.aurora-control];
+  den.aspects."lisa@vega".includes = [config.den.aspects.aurora-control];
 }

@@ -20,7 +20,7 @@ in {
       touch "$out"
     '';
   };
-  nixos.nook = {
+  den.aspects.nook.nixos = {
     config,
     pkgs,
     ...

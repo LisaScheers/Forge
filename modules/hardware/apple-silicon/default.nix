@@ -1,3 +1,3 @@
 {inputs, ...}: {
-  nixos.apple-silicon.imports = [inputs.nixos-apple-silicon.nixosModules.default];
+  den.aspects.apple-silicon.nixos.imports = [inputs.nixos-apple-silicon.nixosModules.default];
 }

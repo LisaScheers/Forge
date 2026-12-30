@@ -1,5 +1,5 @@
 {
-  nixos.asterion = {pkgs, ...}: let
+  den.aspects.asterion.nixos = {pkgs, ...}: let
     controller = pkgs.writeShellApplication {
       name = "asterion-fan-control";
       runtimeInputs = [pkgs.python3];

@@ -11,7 +11,7 @@ in {
       touch "$out"
     '';
   };
-  nixos.nook = {pkgs, ...}: let
+  den.aspects.nook.nixos = {pkgs, ...}: let
     upstream = "http://unix:/run/ai-archive/http.sock:";
     protected = ''
       auth_request /outpost.goauthentik.io/auth/nginx;

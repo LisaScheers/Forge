@@ -1,5 +1,5 @@
 _: {
-  home.ai-environment = {
+  den.aspects.ai-environment.homeManager = {
     config,
     lib,
     pkgs,

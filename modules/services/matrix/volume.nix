@@ -1,5 +1,5 @@
 _: {
-  nixos.matrix-volume = {
+  den.aspects.matrix-volume.nixos = {
     config,
     lib,
     pkgs,

@@ -1,6 +1,5 @@
-{config, ...}: {
-  darwin.base.imports = [config.darwin.networking];
-  darwin.networking = {
+{
+  den.aspects.networking.darwin = {
     services.tailscale = {
       enable = true;
       overrideLocalDns = false;

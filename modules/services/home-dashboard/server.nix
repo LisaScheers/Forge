@@ -32,7 +32,7 @@ in {
           touch "$out"
         '';
   };
-  nixos.atlas = {pkgs, ...}: let
+  den.aspects.atlas.nixos = {pkgs, ...}: let
     upstream = "http://unix:/run/home-dashboard/api.sock:";
     securityHeaders = ''
       add_header X-Content-Type-Options nosniff always;

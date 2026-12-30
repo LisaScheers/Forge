@@ -40,7 +40,7 @@ in {
           '';
       };
   };
-  nixos.nook = {
+  den.aspects.nook.nixos = {
     config,
     pkgs,
     ...

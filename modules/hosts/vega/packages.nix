@@ -14,7 +14,7 @@
         };
   };
 
-  darwin.vega = {pkgs, ...}: let
+  den.aspects.vega.darwin = {pkgs, ...}: let
     orca-slicer = pkgs.callPackage ../../../packages/orca-slicer-bin/package.nix {
       src = inputs.orca-slicer-dmg;
       inherit (import ../../../packages/tack-pin.nix "orca-slicer-dmg") version;

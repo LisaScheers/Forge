@@ -1,5 +1,5 @@
 {
-  home.lisa-vega = {
+  den.aspects."lisa@vega".homeManager = {
     config,
     lib,
     ...

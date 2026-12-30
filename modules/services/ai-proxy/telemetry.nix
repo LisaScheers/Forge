@@ -43,10 +43,10 @@ in {
 
   flake.lib.aiTelemetryCollectorSettings = collectorSettings;
 
-  nixos.base.networking.hosts.${nook.tailscale} = [domain];
-  darwin.base.forge.hosts.${nook.tailscale} = [domain];
+  den.aspects.base.nixos.networking.hosts.${nook.tailscale} = [domain];
+  den.aspects.base.darwin.forge.hosts.${nook.tailscale} = [domain];
 
-  home.lisa = {
+  den.aspects.lisa.homeManager = {
     programs.claude-code.settings.env = {
       CLAUDE_CODE_ENABLE_TELEMETRY = "1";
       OTEL_METRICS_EXPORTER = "otlp";
@@ -80,11 +80,11 @@ in {
       tool_result.max_bytes = 0;
     };
   };
-  home.lisa-vega.programs.codex.settings.otel.environment = "vega";
-  home.lisa-asterion.programs.codex.settings.otel.environment = "asterion";
-  home.lisa-nook.programs.codex.settings.otel.environment = "nook";
+  den.aspects."lisa@vega".homeManager.programs.codex.settings.otel.environment = "vega";
+  den.aspects."lisa@asterion".homeManager.programs.codex.settings.otel.environment = "asterion";
+  den.aspects."lisa@nook".homeManager.programs.codex.settings.otel.environment = "nook";
 
-  nixos.nook = {pkgs, ...}: {
+  den.aspects.nook.nixos = {pkgs, ...}: {
     services.opentelemetry-collector = {
       enable = true;
       package = pkgs.opentelemetry-collector-contrib;

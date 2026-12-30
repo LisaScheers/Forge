@@ -1,5 +1,5 @@
 {
-  home.lisa = {
+  den.aspects.lisa.homeManager = {
     pkgs,
     config,
     ...

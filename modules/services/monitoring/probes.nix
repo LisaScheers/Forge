@@ -127,6 +127,6 @@
     };
   };
 in {
-  nixos.atlas = mkProbes "atlas";
-  nixos.nook = mkProbes "nook";
+  den.aspects.atlas.nixos = mkProbes "atlas";
+  den.aspects.nook.nixos = mkProbes "nook";
 }

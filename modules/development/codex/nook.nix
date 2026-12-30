@@ -1,5 +1,5 @@
 {
-  nixos.nook = {
+  den.aspects.nook.nixos = {
     home-manager.users.codex = {
       home = {
         username = "codex";

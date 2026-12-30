@@ -19,6 +19,6 @@ let
     );
   };
 in {
-  nixos.atlas = updateNginx;
-  nixos.nook = updateNginx;
+  den.aspects.atlas.nixos = updateNginx;
+  den.aspects.nook.nixos = updateNginx;
 }

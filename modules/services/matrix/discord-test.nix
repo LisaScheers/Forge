@@ -7,7 +7,7 @@
     pkgs.testers.runNixOSTest {
       name = "discord-bridge-foundation";
       nodes.machine = {pkgs, ...}: {
-        imports = [config.nixos.matrix];
+        imports = [config.flake.modules.nixos.matrix];
         networking.domain = "bridge.test";
         forge.matrix = {
           enable = false;

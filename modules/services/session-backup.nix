@@ -8,7 +8,7 @@
   withSystem,
   ...
 }: let
-  features = config.nixos;
+  features = config.flake.modules.nixos;
   inherit (config.network) nook;
   pubkeys = config.secrets.pubkeys;
   secrets = ../security/agenix/secrets;
@@ -40,7 +40,7 @@
       '';
     };
 in {
-  nixos.session-backup-server = {
+  den.aspects.session-backup-server.nixos = {
     config,
     lib,
     pkgs,
@@ -71,21 +71,21 @@ in {
     };
   };
 
-  nixos.nook = {
-    imports = [features.session-backup-server];
+  den.aspects.nook.includes = [config.den.aspects.session-backup-server];
+  den.aspects.nook.nixos = {
     services.sessionBackupServer = {
       inherit directory;
       authorizedKey = lib.removeSuffix "\n" (builtins.readFile ./vega-session-backup.pub);
     };
   };
 
-  darwin.vega.age.secrets = lib.genAttrs ["session-backup-key" "session-backup-password"] (name: {
+  den.aspects.vega.darwin.age.secrets = lib.genAttrs ["session-backup-key" "session-backup-password"] (name: {
     file = secrets + "/vega/${name}.age";
     owner = "lisa";
     mode = "0400";
   });
 
-  home.lisa-vega = {
+  den.aspects."lisa@vega".homeManager = {
     config,
     pkgs,
     osConfig ? null,

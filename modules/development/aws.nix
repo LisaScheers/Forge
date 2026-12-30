@@ -1,5 +1,5 @@
 {
-  home.lisa-vega.programs.awscli = {
+  den.aspects."lisa@vega".homeManager.programs.awscli = {
     enable = true;
     settings = {
       "profile lava-benchmark" = {

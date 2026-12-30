@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  home.lisa = {lib, ...}: {
+  den.aspects.lisa.homeManager = {lib, ...}: {
     programs.codex = {
       enable = true;
       mutableSettings = true;

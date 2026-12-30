@@ -96,7 +96,7 @@ in {
     packages.webmcp = pkgs.webmcp;
   };
 
-  home.lisa = {pkgs, ...}: {
+  den.aspects.lisa.homeManager = {pkgs, ...}: {
     programs = {
       mcp = {
         enable = true;
@@ -130,13 +130,13 @@ in {
   # gets only the two small local servers; REA's schemas alone are about
   # 950,000 tokens. Antigravity lazy-loads MCP tool schemas by default and
   # supports OAuth over Streamable HTTP, so it also gets Cognee.
-  home.workstation = {pkgs, ...}: {
+  den.aspects.workstation.homeManager = {pkgs, ...}: {
     programs.zed-editor.userSettings.context_servers = {
       nixos = nixos pkgs // {args = [];};
       webmcp = webmcp pkgs;
     };
   };
-  home.lisa-vega = {pkgs, ...}: {
+  den.aspects."lisa@vega".homeManager = {pkgs, ...}: {
     programs.antigravity-cli.mcpServers = {
       cognee = antigravityCognee;
       nixos = nixos pkgs;
@@ -154,7 +154,7 @@ in {
   };
 
   # Nook's remote-control service passes the same Cognee server as flags.
-  nixos.nook = {pkgs, ...}: {
+  den.aspects.nook.nixos = {pkgs, ...}: {
     systemd.services.codex.serviceConfig.ExecStart = lib.escapeShellArgs (
       ["${pkgs.codex}/bin/codex"]
       ++ codexOverrides "mcp_servers.cognee" (codexCognee // deferred)

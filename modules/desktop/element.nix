@@ -1,12 +1,12 @@
 {
-  home.lisa-asterion = {pkgs, ...}: {
+  den.aspects."lisa@asterion".homeManager = {pkgs, ...}: {
     home.packages = [pkgs.element-desktop];
   };
-  home.lisa-vega.programs.element-desktop = {
+  den.aspects."lisa@vega".homeManager.programs.element-desktop = {
     enable = true;
   };
   # Its module manages web config.json, not the private Electron preferences.
-  home.lisa-vega.forge.mutablePreferences = {
+  den.aspects."lisa@vega".homeManager.forge.mutablePreferences = {
     "Library/Application Support/Element/electron-config.json" = {
       settings = {
         warnBeforeExit = true;

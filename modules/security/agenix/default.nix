@@ -41,9 +41,8 @@ in {
   };
 
   config = {
-    nixos.base.imports = [config.nixos.agenix];
-    darwin.base.imports = [config.darwin.agenix];
-    nixos.agenix = mkSystemModule inputs.agenix.nixosModules.default;
-    darwin.agenix = mkSystemModule inputs.agenix.darwinModules.default;
+    den.aspects.base.includes = [config.den.aspects.agenix];
+    den.aspects.agenix.nixos = mkSystemModule inputs.agenix.nixosModules.default;
+    den.aspects.agenix.darwin = mkSystemModule inputs.agenix.darwinModules.default;
   };
 }

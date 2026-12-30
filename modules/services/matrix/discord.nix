@@ -1,5 +1,5 @@
 {
-  nixos.atlas = {
+  den.aspects.atlas.nixos = {
     config,
     lib,
     ...
@@ -18,7 +18,7 @@
     );
   };
 
-  nixos.matrix = {
+  den.aspects.matrix.nixos = {
     config,
     lib,
     pkgs,

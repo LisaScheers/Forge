@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  darwin.base = {
+  den.aspects.base.darwin = {
     config,
     pkgs,
     lib,
@@ -21,7 +21,7 @@
       }))
     ];
   };
-  home.lisa = {
+  den.aspects.lisa.homeManager = {
     pkgs,
     lib,
     osConfig ? null,
