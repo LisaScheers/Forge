@@ -19,10 +19,8 @@
       }) (lib.filter (user: builtins.elem "homeManager" user.classes) (lib.attrValues host.users)))
     (lib.concatMap lib.attrValues (lib.attrValues config.den.hosts));
 in {
-  den.schema.user.classes = lib.mkDefault ["homeManager"];
   den.aspects.home-manager.nixos.home-manager = settings;
   den.aspects.home-manager.darwin.home-manager = settings;
-  den.aspects.lisa.homeManager.home.stateVersion = "26.11";
 
   # Standalone builds use the flake's overlays and remain independent of
   # osConfig. Den supplies osConfig by default for a host-qualified home.

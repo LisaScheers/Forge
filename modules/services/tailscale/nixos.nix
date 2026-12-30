@@ -1,5 +1,4 @@
-{config, ...}: {
-  den.aspects.base.includes = [config.den.aspects.networking];
+{
   den.aspects.networking.nixos = {
     config,
     lib,

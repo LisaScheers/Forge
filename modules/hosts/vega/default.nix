@@ -3,6 +3,7 @@
   inputs,
   ...
 }: let
+  inherit (config.den) aspects;
   host = "vega";
   system = "aarch64-darwin";
 in {
@@ -16,7 +17,8 @@ in {
     aspect = {
       name = host;
       includes = [
-        config.den.aspects.home-manager
+        aspects.base
+        aspects.home-manager
       ];
       darwin = {
         networking.hostName = host;
@@ -29,12 +31,12 @@ in {
     users.lisa.aspect = {
       name = "lisa@${host}";
       includes = [
-        config.den.aspects.lisa
-        config.den.aspects.workstation
-        config.den.aspects.mutable-preferences
-        config.den.aspects.t3-code
-        config.den.aspects.aurora-viewer
-        config.den.aspects.aurora-control
+        aspects.lisa
+        aspects.workstation
+        aspects.mutable-preferences
+        aspects.t3-code
+        aspects.aurora-viewer
+        aspects.aurora-control
       ];
       homeManager.imports = [config.flake.modules.homeManager.lisa-vega-local];
     };

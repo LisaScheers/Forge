@@ -1,5 +1,4 @@
 {
-  config,
   inputs,
   lib,
   ...
@@ -41,7 +40,6 @@ in {
   };
 
   config = {
-    den.aspects.base.includes = [config.den.aspects.agenix];
     den.aspects.agenix.nixos = mkSystemModule inputs.agenix.nixosModules.default;
     den.aspects.agenix.darwin = mkSystemModule inputs.agenix.darwinModules.default;
   };

@@ -42,12 +42,6 @@
     else builtins.head inStore;
 in {
   imports = [inputs.flake-parts.flakeModules.modules];
-  options.overlays = lib.mkOption {
-    type = lib.types.lazyAttrsOf lib.types.raw;
-    default = {};
-    description = "Package overlays owned by their features.";
-  };
-  config.den.schema.host.includes = [den.aspects.base];
   config.flake.modules = lib.mkMerge (
     [(lib.genAttrs ["nixos" "darwin" "homeManager"] shared)] ++ map forHost hosts
   );
@@ -66,5 +60,5 @@ in {
         || (den ? aspects.${profile}.${key} && value ? aspects.${profile}.includes)
         || lib.any (system: value ? hosts.${system}.${profile}.aspect.${key}) (lib.attrNames (value.hosts or {})));
     in
-      lib.sort lib.lessThan (lib.unique (lib.remove "modules/flake/profiles.nix" (local ++ aspects)));
+      lib.sort lib.lessThan (lib.unique (lib.remove "modules/den/exports.nix" (local ++ aspects)));
 }

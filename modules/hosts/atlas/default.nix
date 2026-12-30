@@ -1,4 +1,5 @@
 {config, ...}: let
+  inherit (config.den) aspects;
   host = "atlas";
   system = "x86_64-linux";
 in {
@@ -13,13 +14,14 @@ in {
     aspect = {
       name = host;
       includes = [
-        config.den.aspects.nginx
-        config.den.aspects.authentik
-        config.den.aspects.matrix
-        config.den.aspects.matrix-volume
-        config.den.aspects.postgresql-restore-guard
-        config.den.aspects.postgresql-backup-reader
-        config.den.aspects.auto-sync-update
+        aspects.base
+        aspects.nginx
+        aspects.authentik
+        aspects.matrix
+        aspects.matrix-volume
+        aspects.postgresql-restore-guard
+        aspects.postgresql-backup-reader
+        aspects.auto-sync-update
       ];
       nixos = {
         networking.hostName = host;

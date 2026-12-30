@@ -43,22 +43,6 @@
     "deploy-activate-${host}" = checks.deploy-activate;
   };
 in {
-  den.schema.host.imports = [
-    ({name, ...}: {
-      options.deploy = {
-        hostname = lib.mkOption {
-          type = lib.types.str;
-          default = name;
-        };
-        sshUser = lib.mkOption {
-          type = lib.types.str;
-          default = config.network.${name}.ssh.user;
-          defaultText = lib.literalExpression "config.network.<host>.ssh.user";
-        };
-        interactiveSudo = lib.mkEnableOption "prompting for sudo during activation";
-      };
-    })
-  ];
   flake.deploy = deploy;
 
   flake.deploySystems = lib.mapAttrs (host: _: systemOf host) hosts;

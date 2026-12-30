@@ -1,4 +1,5 @@
 {config, ...}: let
+  inherit (config.den) aspects;
   host = "nook";
   system = "x86_64-linux";
 in {
@@ -14,12 +15,13 @@ in {
     aspect = {
       name = host;
       includes = [
-        config.den.aspects.nginx
-        config.den.aspects.home-manager
-        config.den.aspects.cognee-backup
-        config.den.aspects.postgresql-backup-pull
-        config.den.aspects.session-backup-server
-        config.den.aspects.forge-comin
+        aspects.base
+        aspects.nginx
+        aspects.home-manager
+        aspects.cognee-backup
+        aspects.postgresql-backup-pull
+        aspects.session-backup-server
+        aspects.forge-comin
       ];
       nixos = {
         networking.hostName = host;
@@ -32,7 +34,7 @@ in {
     users.lisa.aspect = {
       name = "lisa@${host}";
       includes = [
-        config.den.aspects.lisa
+        aspects.lisa
       ];
       homeManager.imports = [config.flake.modules.homeManager.lisa-nook-local];
     };

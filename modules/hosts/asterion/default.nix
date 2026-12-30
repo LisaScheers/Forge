@@ -1,4 +1,5 @@
 {config, ...}: let
+  inherit (config.den) aspects;
   host = "asterion";
   system = "aarch64-linux";
 in {
@@ -7,9 +8,10 @@ in {
     aspect = {
       name = host;
       includes = [
-        config.den.aspects.apple-silicon
-        config.den.aspects.home-manager
-        config.den.aspects.forge-comin
+        aspects.base
+        aspects.apple-silicon
+        aspects.home-manager
+        aspects.forge-comin
       ];
       nixos = {
         networking.hostName = host;
@@ -25,8 +27,8 @@ in {
     users.lisa.aspect = {
       name = "lisa@${host}";
       includes = [
-        config.den.aspects.lisa
-        config.den.aspects.workstation
+        aspects.lisa
+        aspects.workstation
       ];
       homeManager.imports = [config.flake.modules.homeManager.lisa-asterion-local];
     };

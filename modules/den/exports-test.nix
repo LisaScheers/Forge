@@ -9,8 +9,7 @@
     config.marker = marker;
   };
   fixture = inputs.flake-parts.lib.evalFlakeModule {inherit inputs;} {
-    imports = [./profiles.nix inputs.den.flakeModule];
-    den.aspects.base = {};
+    imports = [./exports.nix inputs.den.flakeModule];
     den.systems = [];
     systems = [];
     den.aspects.example.nixos = profile "nixos";
