@@ -41,18 +41,21 @@
     && lib.sort builtins.lessThan (lib.attrValues peers) == active
     && lib.all (host: peers.${config.network.${host}.tailscale} == host && inventory.${host}.active) active
     && !inventory.lyra.active;
-  isolated =
-    !(lyraHost.hasAspect.forAnyClass den.aspects.base)
-    && lyraHost.hasAspect.forAnyClass den.aspects.dev-tools
-    && lyra.networking.hostName == "lyra"
-    && lib.all (name: let
+  # Reading Vega's Home Manager packages materializes Darwin Catppuccin
+  # themes during evaluation. Only the native runner can build them.
+  darwinTools =
+    lib.all (name: let
       installed = packages: lib.any (p: lib.getName p == name) packages;
     in
       installed lyra.environment.systemPackages
       && installed flake.homeConfigurations."lisa@vega".config.home.packages
       && installed flake.darwinConfigurations.vega.config.home-manager.users.lisa.home.packages
       && !(installed flake.darwinConfigurations.vega.config.environment.systemPackages))
-    ["just" "alejandra" "nil" "ripgrep" "tree" "pnpm" "nodejs" "oxlint" "oxfmt"]
+    ["just" "alejandra" "nil" "ripgrep" "tree" "pnpm" "nodejs" "oxlint" "oxfmt"];
+  isolated =
+    !(lyraHost.hasAspect.forAnyClass den.aspects.base)
+    && lyraHost.hasAspect.forAnyClass den.aspects.dev-tools
+    && lyra.networking.hostName == "lyra"
     && !(lyra ? home-manager)
     && !(lyra ? age)
     && !(lyra ? forge.hosts)
@@ -125,6 +128,7 @@ in {
   perSystem = {pkgs, ...}: {
     checks.fleet =
       assert lib.assertMsg (lib.hasInfix "workstation" flake.diagrams."lisa@vega" && !(lib.hasInfix "workstation" flake.diagrams."lisa@nook")) "Den home projections must be scoped by class and recipient";
+      assert !pkgs.stdenv.hostPlatform.isDarwin || lib.assertMsg darwinTools "Lyra and Vega must share the selected tools without installing them system-wide on Vega";
       assert lib.assertMsg isolated "Lyra must stay local and independent of personal fleet access";
       assert lib.assertMsg servers "Server membership or SSH and sudo policy changed";
       assert lib.assertMsg releases "A host accepts unintended deployments";
