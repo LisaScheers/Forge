@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.nook-local = {pkgs, ...}: let
+  flake.modules.nixos.nook-local = let
     nixRemoteBuilderPublicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIieHI/7SEDucUh1E+yUK0bxoI3G1LZxD/j31rolB71/ nix-remote-builder home-server";
   in {
     users.users = {
