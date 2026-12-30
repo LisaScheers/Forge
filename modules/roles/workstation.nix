@@ -2,6 +2,7 @@
   # What Lisa's workstation homes (Vega and Asterion) share beyond the shared Lisa home.
   # Each still names its own 1Password signer, Java 8 build and GUI apps.
   den.aspects.workstation.includes = with config.den.aspects; [
+    dev-tools
     chrome-tab
     onepassword
   ];
@@ -13,20 +14,11 @@
       NIXPKGS_ALLOW_UNFREE = "1";
     };
     home.packages = with pkgs; [
-      just
       sops
       age
       ssh-to-age
-      alejandra
       fh
-      nil
-      ripgrep
-      oxfmt
-      oxlint
       forgejo-cli
-      tree
-      pnpm
-      nodejs_24
     ];
     xdg.dataFile = {
       "java/17".source = "${pkgs.jdk17}";

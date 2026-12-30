@@ -21,20 +21,30 @@
     && c.systemd.services.comin.unitConfig.ConditionPathExists == ["/var/lib/forge/enable-comin" "!/var/lib/forge/hold"]
     && !(c.systemd.services ? nix-auto-sync-update)
     && !c.system.autoUpgrade.enable;
-  work = flake.darwinConfigurations.work.config;
+  lyra = flake.darwinConfigurations.lyra.config;
   isolated =
-    !(den.hosts.aarch64-darwin.work.hasAspect.forAnyClass den.aspects.base)
-    && !(work ? home-manager)
-    && !(work ? age)
-    && !(work ? forge.hosts)
-    && work.services.openssh.enable == null
-    && !work.services.tailscale.enable
-    && !work.nix.distributedBuilds
-    && work.nix.buildMachines == []
-    && !(flake.deploy.nodes ? work)
-    && !(flake.deploySystems ? work)
-    && flake.checks.aarch64-darwin ? work
-    && lib.any (job: job.target == ''darwinConfigurations."work".system'' && job.checks == ''checks.aarch64-darwin."work"'') flake.ciMatrix.include;
+    !(den.hosts.aarch64-darwin.lyra.hasAspect.forAnyClass den.aspects.base)
+    && den.hosts.aarch64-darwin.lyra.hasAspect.forAnyClass den.aspects.dev-tools
+    && lyra.networking.hostName == "lyra"
+    && lib.all (name: let
+      installed = packages: lib.any (p: lib.getName p == name) packages;
+    in
+      installed lyra.environment.systemPackages
+      && installed flake.homeConfigurations."lisa@vega".config.home.packages
+      && installed flake.darwinConfigurations.vega.config.home-manager.users.lisa.home.packages
+      && !(installed flake.darwinConfigurations.vega.config.environment.systemPackages))
+    ["just" "alejandra" "nil" "ripgrep" "tree" "pnpm" "nodejs" "oxlint" "oxfmt"]
+    && !(lyra ? home-manager)
+    && !(lyra ? age)
+    && !(lyra ? forge.hosts)
+    && lyra.services.openssh.enable == null
+    && !lyra.services.tailscale.enable
+    && !lyra.nix.distributedBuilds
+    && lyra.nix.buildMachines == []
+    && !(flake.deploy.nodes ? lyra)
+    && !(flake.deploySystems ? lyra)
+    && flake.checks.aarch64-darwin ? lyra
+    && lib.any (job: job.target == ''darwinConfigurations."lyra".system'' && job.checks == ''checks.aarch64-darwin."lyra"'') flake.ciMatrix.include;
   releases =
     pull asterion "manual"
     && pull nook "without"
@@ -80,7 +90,7 @@ in {
   perSystem = {pkgs, ...}: {
     checks.fleet =
       assert lib.assertMsg (lib.hasInfix "workstation" flake.diagrams."lisa@vega" && !(lib.hasInfix "workstation" flake.diagrams."lisa@nook")) "Den home projections must be scoped by class and recipient";
-      assert lib.assertMsg isolated "Work must stay local and independent of personal fleet access";
+      assert lib.assertMsg isolated "Lyra must stay local and independent of personal fleet access";
       assert lib.assertMsg servers "Server membership or SSH and sudo policy changed";
       assert lib.assertMsg releases "A host accepts unintended deployments";
       assert lib.assertMsg homes "Home ownership or workstation routing changed";

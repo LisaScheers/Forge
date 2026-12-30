@@ -3,6 +3,9 @@
   lib,
   ...
 }: {
+  # Selecting a Home Manager capability must never install its system
+  # packages on the enclosing host. Opt into Den's explicit routing now.
+  den.migrations.user-host-content.acknowledged = true;
   den.schema.user.classes = lib.mkDefault ["homeManager"];
   den.schema.host.imports = [
     ({name, ...}: {
