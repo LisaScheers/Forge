@@ -29,7 +29,9 @@ case "$command_name:$1" in
     if [[ "${DEPLOY_TEST_DIRTY:-0}" == 1 ]]; then echo " M modules/example.nix"; fi
     ;;
   git:rev-parse)
-    if [[ "$2" == origin/main ]]; then
+    if [[ "$2" == origin/forge-release ]]; then
+      echo "${DEPLOY_TEST_RELEASE:-revision}"
+    elif [[ "$2" == origin/main ]]; then
       # Later lookups model main moving while the closures build.
       calls=$(( $(cat "$DEPLOY_TEST_ORIGIN_CALLS" 2>/dev/null || echo 0) + 1 ))
       echo "$calls" > "$DEPLOY_TEST_ORIGIN_CALLS"
@@ -39,6 +41,9 @@ case "$command_name:$1" in
     fi
     ;;
   hostname:-s) echo "${DEPLOY_TEST_HOSTNAME:-vega}" ;;
+  ssh:lisa@nook|ssh:root@asterion)
+    exit "${DEPLOY_TEST_HOLD_STATUS:-0}"
+    ;;
   ssh:atlas)
     shift
     case "$*" in
@@ -60,6 +65,7 @@ case "$command_name:$1" in
     if [[ "${DEPLOY_TEST_FAIL_EVAL:-0}" == 1 ]]; then echo "error: flake evaluation failed" >&2; exit 1; fi
     case "$*" in
       *'systems."atlas"'*|*'systems."nook"'*) echo x86_64-linux ;;
+      *'systems."asterion"'*) echo aarch64-linux ;;
       *'systems."vega"'*) echo aarch64-darwin ;;
     esac
     ;;
@@ -71,7 +77,7 @@ case "$command_name:$1" in
 esac
 """)
         mock.chmod(0o755)
-        for command in ("git", "ssh", "nix", "hostname"):
+        for command in ("git", "ssh", "nix", "nix-build", "hostname"):
             (self.root / command).symlink_to(mock)
         self.env = dict(os.environ, PATH=f"{self.root}:{os.environ['PATH']}",
                         DEPLOY_TEST_LOG=str(self.log),
@@ -84,6 +90,23 @@ esac
                                 text=True, capture_output=True, timeout=10)
         commands = self.log.read_text() if self.log.exists() else ""
         return result, commands
+
+    def test_manual_recovery_requires_exclusion(self):
+        for host, remote in (("nook", "lisa@nook sudo -n"), ("asterion", "root@asterion")):
+            self.log.unlink(missing_ok=True)
+            self.env["DEPLOY_TEST_HOLD_STATUS"] = "1"
+            result, commands = self.run_deploy(host, "test")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(f"ssh {remote} bash -s", commands)
+            self.assertNotIn("nix run", commands)
+            self.log.unlink()
+            result, commands = self.run_deploy(host, "dry")
+            self.assertEqual(result.returncode, 0)
+            self.assertNotIn("ssh ", commands)
+
+    def test_unpromoted_main_is_refused(self):
+        self.env["DEPLOY_TEST_RELEASE"] = "previous"
+        self.assert_atlas_refused("require promotion", built=False)
 
     def test_normal_success_restarts_updater(self):
         result, commands = self.run_deploy("atlas", "switch")

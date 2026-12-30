@@ -40,6 +40,11 @@ update *pins:
 tack *args:
     TACK_NIX_CONF_TOKENS=1 nix run .#tack -- "$@"
 
+# Materialize and root patched trees in this checkout, including after GC.
+[group('flake')]
+prepare:
+    nix-build .tack -A _patched -o .tack/patched
+
 # Show flake outputs.
 [group('flake')]
 tree:
@@ -78,11 +83,14 @@ switch:
     set -euo pipefail
     case "$(uname -s):$(hostname -s)" in
       Darwin:vega)
+        just prepare
         # Build here so failures show in this terminal; Apple Terminal then only activates.
         nix build --no-link "{{ justfile_directory() }}#darwinConfigurations.vega.system"
         open -b com.apple.Terminal "{{ justfile_directory() }}/scripts/switch-vega.command"
         ;;
       Linux:asterion)
+        just prepare
+        /run/wrappers/bin/sudo bash "{{ justfile_directory() }}/scripts/hold-comin.sh"
         /run/wrappers/bin/sudo nixos-rebuild switch --flake "path:{{ justfile_directory() }}#asterion"
         ;;
       *) echo 'just switch must run on Vega or Asterion.' >&2; exit 2 ;;
@@ -103,6 +111,7 @@ deploy-build host:
     #!/usr/bin/env bash
     set -euo pipefail
     target_system=$(bash scripts/deploy-system.sh "$1")
+    just prepare
     nix build ".#checks.$target_system.\"$1\""
 
 # Deploy one host in switch, dry, or test mode; Vega supports switch only.
