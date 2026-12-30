@@ -166,11 +166,6 @@ in {
     sandbox_permissions.allow_unsandboxed = true;
   };
 
-  flake.modules.homeManager.lisa-vega-local.programs.antigravity-cli.settings = {
-    allowNonWorkspaceAccess = true;
-    permissions.ask = [];
-  };
-
   perSystem = {
     pkgs,
     system,

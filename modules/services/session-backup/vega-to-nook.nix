@@ -11,8 +11,7 @@
   features = config.flake.modules.nixos;
   inherit (config.network) nook;
   pubkeys = config.secrets.pubkeys;
-  secrets = ../security/agenix/secrets;
-  safePath = lib.types.strMatching "/[A-Za-z0-9._/-]+";
+  secrets = ../../security/agenix/secrets;
   user = "session-backup";
   directory = "/srv/disks/projects/session-backup";
   # Snapshots are deduplicated, so each day stores only what changed.
@@ -40,37 +39,6 @@
       '';
     };
 in {
-  den.aspects.session-backup-server.nixos = {
-    config,
-    lib,
-    pkgs,
-    ...
-  }: let
-    cfg = config.services.sessionBackupServer;
-  in {
-    options.services.sessionBackupServer = {
-      directory = lib.mkOption {
-        type = safePath;
-        description = "Directory holding the restic repository.";
-      };
-      authorizedKey = lib.mkOption {
-        type = lib.types.singleLineStr;
-        description = "Public key that may write the repository; it can only run the SFTP server.";
-      };
-    };
-    config = {
-      users.users.${user} = {
-        isSystemUser = true;
-        group = user;
-        useDefaultShell = true;
-        home = cfg.directory;
-        openssh.authorizedKeys.keys = [''restrict,command="${pkgs.openssh}/libexec/sftp-server -d ${cfg.directory}" ${cfg.authorizedKey}''];
-      };
-      users.groups.${user} = {};
-      systemd.tmpfiles.rules = ["d ${cfg.directory} 0700 ${user} ${user} - -"];
-    };
-  };
-
   flake.modules.nixos.nook-local = {
     services.sessionBackupServer = {
       inherit directory;

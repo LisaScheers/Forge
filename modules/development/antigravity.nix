@@ -10,7 +10,9 @@
       settings = {
         enableTelemetry = false;
         model = "Gemini 3.8 Flash (High)";
+        allowNonWorkspaceAccess = true;
         permissions = {
+          ask = [];
           allow = [
             "command(git worktree)"
           ];
