@@ -1,4 +1,24 @@
-{inputs, ...}: {
+{
+  config,
+  inputs,
+  ...
+}: {
+  den.aspects.nook.includes = [config.den.aspects.forge-comin];
+  den.aspects.asterion.includes = [config.den.aspects.forge-comin];
+  den.aspects.asterion.nixos = {pkgs, ...}: let
+    notify = pkgs.writeShellScript "comin-notify" ''
+      ${pkgs.util-linux}/bin/wall "Forge $COMIN_GIT_SHA $COMIN_PHASE: $COMIN_STATUS. Check sudo comin status and sudo comin confirmation show."
+    '';
+  in {
+    services.comin = {
+      deployConfirmer.mode = "manual";
+      postBuildCommand = notify;
+      postDeploymentCommand = notify;
+    };
+    # Keep the locked private input available to Lix across garbage collection.
+    system.extraDependencies = [inputs.comic-code-fonts.outPath];
+  };
+
   den.aspects.forge-comin.nixos = {
     config,
     pkgs,
@@ -46,6 +66,8 @@
       unitConfig.ConditionPathExists = ["/var/lib/forge/enable-comin" "!/var/lib/forge/hold"];
       serviceConfig.RestartSec = "30s";
       environment.NIX_USER_CONF_FILES = lib.mkDefault "/dev/null";
+      # Only the operator re-enables activation after manual recovery.
+      stopIfChanged = false;
     };
   };
 }

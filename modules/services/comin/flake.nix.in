@@ -7,7 +7,7 @@
         name = "fixture-" + version;
         system = "x86_64-linux";
         builder = "/bin/sh";
-        args = [ "-ec" ''
+        args = [ "-exc" ''
           export PATH=/run/current-system/sw/bin
           test -e /var/lib/forge/patched
           test "$version" != broken
@@ -20,6 +20,7 @@
           test "$version" != fail
           END
           chmod +x "$out/bin/switch-to-configuration"
+          echo "created $out"
         '' ];
         inherit version;
       };
