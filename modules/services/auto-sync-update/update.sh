@@ -195,11 +195,19 @@ run_update() {
       return 1
     fi
 
+    if [[ -n $expected_origin && $AUTO_SYNC_GIT_REPOSITORY_URL != "$expected_origin" ]]; then
+      echo "Refusing an unexpected clone URL." >&2
+      return 1
+    fi
     mkdir -p "$(dirname "$repo_path")"
     git "${git_args[@]}" clone --branch "$branch" "$AUTO_SYNC_GIT_REPOSITORY_URL" "$repo_path"
   fi
 
   cd "$repo_path"
+  if [[ -n $expected_origin && $(git "${git_args[@]}" remote get-url origin) != "$expected_origin" ]]; then
+    echo "Refusing an unexpected release origin." >&2
+    return 1
+  fi
   git "${git_args[@]}" fetch origin "refs/heads/$branch:refs/remotes/origin/$branch"
   # A release ref may be behind the original main checkout during cutover,
   # or behind a previous manual activation. Never switch backwards.

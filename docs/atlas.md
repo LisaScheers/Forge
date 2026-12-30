@@ -46,6 +46,10 @@ candidate, and uses the same profile transaction as Comin. A failure during
 activation restores the previous profile and attempts its switch again.
 Database contents and migrations require separate recovery.
 
+The fetch URL must match `https://github.com/LisaScheers/Forge.git` exactly,
+including for the optional initial clone. Verify it before cutover. A different
+origin fails before fetching.
+
 The updater's checkout is `/etc/nix-darwin` on Atlas too; the name predates
 NixOS hosts, and moving the live checkout is not worth a migration.
 

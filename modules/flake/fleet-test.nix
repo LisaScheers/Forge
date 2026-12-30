@@ -27,6 +27,7 @@
     && !(atlas.config.systemd.services ? comin)
     && !(flake.darwinConfigurations.vega.config.launchd.daemons ? comin)
     && atlas.config.services.autoSyncUpdate.branch == "forge-release"
+    && atlas.config.services.autoSyncUpdate.expectedOrigin == (lib.head nook.config.services.comin.remotes).url
     && lib.all (marker: builtins.elem marker atlas.config.systemd.services.nix-auto-sync-update.unitConfig.ConditionPathExists)
     ["!/var/lib/postgresql/.forge-maintenance" "!/var/lib/forge/hold" "!/run/forge-manual"];
   workstation = host: enabled: let

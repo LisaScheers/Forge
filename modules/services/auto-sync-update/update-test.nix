@@ -11,6 +11,7 @@
         imports = [config.flake.modules.nixos.auto-sync-update];
         services.autoSyncUpdate = {
           branch = "forge-release";
+          expectedOrigin = "/root/origin.git";
           repositoryPath = "/root/repository";
           flakeHost = "lock-fixture";
           environmentFile = "/run/auto-sync.env";
@@ -73,6 +74,21 @@
                 machine.fail("test -e /run/rebuild-start")
                 machine.succeed(f"rm {marker}")
             assert machine.succeed("git -c safe.directory='*' -C /root/repository rev-parse HEAD").strip() == old
+
+        with subtest("a database maintenance hold survives reboot"):
+            machine.succeed("touch /var/lib/postgresql/.forge-maintenance")
+            machine.reboot()
+            machine.wait_for_unit("multi-user.target")
+            machine.succeed("systemctl start nix-auto-sync-update.service")
+            machine.fail("test -e /run/rebuild-start")
+            machine.succeed("rm /var/lib/postgresql/.forge-maintenance")
+
+        with subtest("a different origin cannot supply a release"):
+            machine.succeed("git -c safe.directory='*' -C /root/repository remote set-url origin /root/seed")
+            machine.fail("systemctl start nix-auto-sync-update.service")
+            machine.succeed("journalctl -u nix-auto-sync-update.service | grep -q 'unexpected release origin'")
+            machine.fail("test -e /run/rebuild-start")
+            machine.succeed("git -c safe.directory='*' -C /root/repository remote set-url origin /root/origin.git")
 
         with subtest("another holder of the lock file prevents updates"):
             machine.succeed("touch /run/shared-update.lock")

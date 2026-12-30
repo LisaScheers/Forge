@@ -30,6 +30,7 @@
     ];
     services.autoSyncUpdate = {
       branch = "forge-release";
+      expectedOrigin = "https://github.com/LisaScheers/Forge.git";
       rebuildCommand = [(lib.getExe rebuild)];
       enable = true;
       flakeHost = "atlas";
@@ -86,6 +87,7 @@
         ''
           set -euo pipefail
           repo_path=${lib.escapeShellArg cfg.repositoryPath}
+          expected_origin=${lib.escapeShellArg cfg.expectedOrigin}
           repo_url=${lib.escapeShellArg "git+file://${encodedRepositoryPath}"}
           flake_host=${lib.escapeShellArg cfg.flakeHost}
           branch=${lib.escapeShellArg cfg.branch}
@@ -114,6 +116,12 @@
       repositoryPath = lib.mkOption {
         type = lib.types.str;
         description = "Local checkout path for this repository.";
+      };
+
+      expectedOrigin = lib.mkOption {
+        type = lib.types.str;
+        default = "";
+        description = "If set, require this exact Git fetch URL before sending credentials or accepting releases.";
       };
 
       branch = lib.mkOption {
