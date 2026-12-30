@@ -6,9 +6,11 @@
   host = "vega";
   system = "aarch64-darwin";
 in {
-  flake.darwinConfigurations.${host} = inputs.nix-darwin.lib.darwinSystem {
-    inherit system;
-    modules = [config.darwin.base config.darwin.${host}];
+  den.hosts.${system}.${host}.instantiate = inputs.nix-darwin.lib.darwinSystem;
+  den.aspects.base.darwin = config.darwin.base;
+  den.aspects.${host} = {
+    includes = [config.den.aspects.base];
+    darwin = config.darwin.${host};
   };
   darwin.${host} = {
     networking.hostName = host;

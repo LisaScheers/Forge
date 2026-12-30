@@ -25,6 +25,7 @@
     "options"
     "config"
     "disabledModules"
+    "den"
     "nixos"
     "darwin"
     "home"

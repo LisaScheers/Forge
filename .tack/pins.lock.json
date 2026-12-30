@@ -12,6 +12,8 @@
     "codex-cli-nix": "github:sadjow/codex-cli-nix",
     "comic-code-fonts": "github:LisaScheers/comic-code-fonts",
     "comin": "github:nlewo/comin",
+    "den": "github:denful/den",
+    "den-diagram": "github:denful/den-diagram",
     "deploy-rs": "github:serokell/deploy-rs",
     "devenv": "github:cachix/devenv",
     "disko": "github:nix-community/disko",
@@ -202,6 +204,24 @@
       "hash": "sha256-+cQs9o2Eid/318wT8Kyf3RywBUuo66+XQ826SpqAqf0=",
       "outHash": "sha256-kw5Ds+lahQqG2isiVQeGa5Q3sMPoRJ/ZbTlheNGWcLk="
     },
+    "public": true
+  },
+  "den": {
+    "type": "github",
+    "owner": "denful",
+    "repo": "den",
+    "rev": "614dec5e4a8633adbc248d909e771a4c097b2380",
+    "narHash": "sha256-xW8PusLOCgb519vA8LCmzI5U3NS48D/7d1Yj8Zi+/hk=",
+    "lastModified": 1798090916,
+    "public": true
+  },
+  "den-diagram": {
+    "type": "github",
+    "owner": "denful",
+    "repo": "den-diagram",
+    "rev": "268bdbd9678ca3afab4ccbf40c76cf90b6205e2b",
+    "narHash": "sha256-GNfToO6IDCIB3V2SE0JB88VEyqo4XePpcLW8cI9VT+M=",
+    "lastModified": 1790281399,
     "public": true
   },
   "deploy-rs": {

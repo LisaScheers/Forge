@@ -24,6 +24,13 @@ url = "github:NixOS/nixpkgs/nixos-unstable"
 [inputs.framework.flake-parts]
 url = "github:hercules-ci/flake-parts"
 
+[inputs.framework.den]
+url = "github:denful/den"
+
+[inputs.framework.den-diagram]
+url = "github:denful/den-diagram"
+
+
 [inputs.framework.import-tree]
 url = "github:denful/import-tree"
 
