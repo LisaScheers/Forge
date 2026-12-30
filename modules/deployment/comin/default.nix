@@ -34,7 +34,10 @@
         message = "Comin must be the only automatic deployment service";
       }
     ];
-    systemd.tmpfiles.rules = ["d /var/lib/forge 0700 root root -"];
+    systemd.tmpfiles.rules = [
+      "d /var/lib/forge 0700 root root -"
+      "L+ /nix/var/nix/gcroots/comin-last-built - - - - /var/lib/comin/gcroots/last-built-generation"
+    ];
     systemd.services.comin = {
       path = [prepare activate];
       unitConfig.ConditionPathExists = ["/var/lib/forge/enable-comin" "!/var/lib/forge/hold"];

@@ -117,23 +117,32 @@
               machine.fail("grep testing /run/activations")
               machine.wait_until_succeeds("comin-health", timeout=15)
 
-          with subtest("offline catch-up and materialization after GC"):
+          with subtest("offline catch-up, materialization after GC, and pending candidate rooting"):
               machine.succeed("systemctl stop comin; patched=$(readlink -e /var/lib/forge/patched); rm /var/lib/forge/patched; nix-store --gc >/dev/null 2>&1 && test ! -e $patched")
               commit("two")
               commit("three")
               machine.succeed("systemctl start comin")
+              if manual:
+                  machine.wait_until_succeeds("comin confirmation show | grep 'needed for deploying'", timeout=65)
+                  # Lix GC while awaiting manual confirmation must retain the built candidate.
+                  machine.succeed("candidate=$(readlink -e /var/lib/forge/candidate); test -x $candidate/bin/switch-to-configuration")
+                  machine.succeed("test $(readlink -e /nix/var/nix/gcroots/comin-last-built) = $(readlink -e /var/lib/forge/candidate)")
+                  machine.succeed("nix-store --gc >/dev/null 2>&1 && test -x $(readlink -e /var/lib/forge/candidate)/bin/switch-to-configuration")
               confirm()
               machine.wait_until_succeeds("grep -qx three /run/activations && test ! -f /var/lib/forge/hold", timeout=45)
               machine.fail("grep -E 'two|testing' /run/activations")
 
-          with subtest("manual recovery excludes a simultaneous switch"):
+          with subtest("manual recovery excludes a simultaneous switch and failed commit recovers after restart"):
               machine.succeed("systemd-run --unit=busy flock /run/forge-activation.lock /bin/sh -c '/run/current-system/sw/bin/touch /run/busy; /run/current-system/sw/bin/sleep 120'")
               machine.wait_for_file("/run/busy", timeout=20)
               commit("race")
               confirm()
               machine.wait_until_succeeds("journalctl -u comin | grep 'Deployment in progress'", timeout=45)
               machine.fail("grep race /run/activations")
-              machine.succeed("systemctl stop busy")
+              machine.succeed("systemctl stop busy; systemctl restart comin")
+              confirm()
+              machine.wait_until_succeeds("grep -qx race /run/activations && test ! -f /var/lib/forge/hold", timeout=45)
+              machine.wait_until_succeeds("comin-health", timeout=15)
 
           with subtest("build failure, then failed switch restores both pointers"):
               commit("broken")
@@ -142,7 +151,7 @@
               machine.wait_until_succeeds("! comin-health", timeout=15)
               commit("fail")
               confirm()
-              machine.wait_until_succeeds("grep -qx fail /run/activations && test $(tail -1 /run/activations) = three", timeout=45)
+              machine.wait_until_succeeds("grep -qx fail /run/activations && test $(tail -1 /run/activations) = race", timeout=45)
               machine.succeed("test -f /var/lib/forge/hold && test /run/current-system -ef /nix/var/nix/profiles/system")
               machine.succeed("systemctl restart comin")
               machine.fail("systemctl is-active comin")

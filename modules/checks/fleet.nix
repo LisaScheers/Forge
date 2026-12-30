@@ -19,6 +19,7 @@
     && service.exporter.listen_address == "127.0.0.1"
     && service.grpc.unix_socket_mode == "0600"
     && c.systemd.services.comin.unitConfig.ConditionPathExists == ["/var/lib/forge/enable-comin" "!/var/lib/forge/hold"]
+    && builtins.elem "L+ /nix/var/nix/gcroots/comin-last-built - - - - /var/lib/comin/gcroots/last-built-generation" c.systemd.tmpfiles.rules
     && !(c.systemd.services ? nix-auto-sync-update)
     && !c.system.autoUpgrade.enable;
   lyra = flake.darwinConfigurations.lyra.config;

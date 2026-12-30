@@ -1,3 +1,18 @@
+diff --git a/internal/deployer/deployer.go b/internal/deployer/deployer.go
+index 6d5abd1..c061a26 100644
+--- a/internal/deployer/deployer.go
++++ b/internal/deployer/deployer.go
+@@ -166,6 +166,10 @@ func (d *Deployer) IsAlreadyDeployed(generation *protobuf.Generation, operation
+ 		logrus.Infof("deployer: no previous deployment found for generation %s", generation.Uuid)
+ 		return false
+ 	}
++	if previous.Status != store.StatusToString(store.Done) {
++		logrus.Infof("deployer: previous deployment %s status is %s, not done", previous.Uuid, previous.Status)
++		return false
++	}
+ 	if generation.OutPath != previous.Generation.OutPath {
+ 		logrus.Infof("deployer: out path %s differs from previous out path %s for generation %s", generation.OutPath, previous.Generation.OutPath, generation.Uuid)
+ 		return false
 diff --git a/internal/executor/nix_flake.go b/internal/executor/nix_flake.go
 index 86f1f89..7ac10eb 100644
 --- a/internal/executor/nix_flake.go
@@ -16,10 +31,20 @@ index 86f1f89..7ac10eb 100644
  	if err != nil {
  		return
 diff --git a/internal/executor/utils.go b/internal/executor/utils.go
-index 5a282ff..fb3c223 100644
+index 5a282ff..d2d3b44 100644
 --- a/internal/executor/utils.go
 +++ b/internal/executor/utils.go
-@@ -311,15 +311,9 @@ func deployLinux(ctx context.Context, outPath, operation string, profilePaths []
+@@ -182,7 +182,8 @@ func buildWithFlake(ctx context.Context, drvPath string, stdout, stdin io.WriteC
+ 		"build",
+ 		fmt.Sprintf("%s^*", drvPath),
+ 		"-L",
+-		"--no-link"}
++		"--out-link",
++		"/var/lib/forge/candidate"}
+ 	err = runNixFlakeCommand(ctx, args, stdout, stdin)
+ 	if err != nil {
+ 		logrus.Debugf("buildWithFlake: exit with error: %s", err)
+@@ -311,15 +312,9 @@ func deployLinux(ctx context.Context, outPath, operation string, profilePaths []
  	// done by the manager.
  	beforeCominUnitFileHash := cominUnitFileHashLinux()
  
