@@ -4,6 +4,21 @@
   ...
 }: let
   nook = config.network.nook;
+  cominProbeBlock = {
+    jq,
+    secret,
+    cominBin,
+    reportBin,
+  }: ''
+    # A separately provisioned push token opts this host into monitoring.
+    if ${jq} -e '.comin | select(type == "string" and length > 0)' "''${UPTIME_KUMA_TOKENS_FILE:-${secret}}" >/dev/null; then
+      if ${cominBin}; then
+        ${reportBin} comin up "Release poll healthy" || true
+      else
+        ${reportBin} comin down "Check Comin and deployment holds" || true
+      fi
+    fi
+  '';
   # Private services report outward; no extra listening ports are needed.
   mkProbes = {
     file,
@@ -38,16 +53,12 @@
           fi
         '')
         (probes {inherit config pkgs;}))
-      + lib.optionalString (config.services.comin.enable or false) ''
-        # A separately provisioned push token opts this host into monitoring.
-        if ${pkgs.jq}/bin/jq -e '.comin' "$UPTIME_KUMA_TOKENS_FILE" >/dev/null; then
-          if ${lib.getExe comin}; then
-            ${lib.getExe report} comin up "Release poll healthy" || true
-          else
-            ${lib.getExe report} comin down "Check Comin and deployment holds" || true
-          fi
-        fi
-      '');
+      + lib.optionalString (config.services.comin.enable or false) (cominProbeBlock {
+        jq = "${pkgs.jq}/bin/jq";
+        inherit secret;
+        cominBin = lib.getExe comin;
+        reportBin = lib.getExe report;
+      }));
   in {
     age.secrets.uptime-kuma-probes = {
       inherit file;
@@ -145,5 +156,62 @@ in {
         '');
       }
     ];
+  };
+
+  perSystem = {pkgs, ...}: {
+    checks.uptime-kuma-probes = let
+      cominStub = pkgs.writeShellScript "comin-stub" ''
+        echo called >> "$COMIN_LOG"
+        exit "$COMIN_EXIT"
+      '';
+      reportStub = pkgs.writeShellScript "report-stub" ''
+        printf '%s\n' "$*" >> "$REPORT_LOG"
+      '';
+      probeWithFallback = secret:
+        pkgs.writeShellScript "comin-probe-test" (cominProbeBlock {
+          jq = "${pkgs.jq}/bin/jq";
+          inherit secret;
+          cominBin = toString cominStub;
+          reportBin = toString reportStub;
+        });
+    in
+      pkgs.runCommand "uptime-kuma-probes-check" {nativeBuildInputs = [pkgs.bash];} ''
+        export COMIN_LOG="$TMPDIR/comin.log"
+        export REPORT_LOG="$TMPDIR/report.log"
+        export COMIN_EXIT=0
+
+        # Missing, empty, null and non-string tokens must skip silently and exit 0.
+        for payload in '{}' '{"comin": ""}' '{"comin": null}' '{"comin": true}' '{"comin": 42}'; do
+          printf '%s\n' "$payload" > "$TMPDIR/tokens.json"
+          : > "$COMIN_LOG"
+          : > "$REPORT_LOG"
+          : > "$TMPDIR/stderr.log"
+          UPTIME_KUMA_TOKENS_FILE="$TMPDIR/tokens.json" ${probeWithFallback "$TMPDIR/missing.json"} 2>"$TMPDIR/stderr.log"
+          test ! -s "$COMIN_LOG"
+          test ! -s "$REPORT_LOG"
+          test ! -s "$TMPDIR/stderr.log"
+        done
+
+        # Explicit UPTIME_KUMA_TOKENS_FILE reports both up and down states.
+        printf '{"comin": "tok"}\n' > "$TMPDIR/tokens.json"
+        : > "$REPORT_LOG"
+        UPTIME_KUMA_TOKENS_FILE="$TMPDIR/tokens.json" ${probeWithFallback "$TMPDIR/missing.json"}
+        grep -qx 'comin up Release poll healthy' "$REPORT_LOG"
+
+        COMIN_EXIT=1 UPTIME_KUMA_TOKENS_FILE="$TMPDIR/tokens.json" ${probeWithFallback "$TMPDIR/missing.json"}
+        grep -qx 'comin down Check Comin and deployment holds' "$REPORT_LOG"
+
+        # Unset or empty UPTIME_KUMA_TOKENS_FILE falls back to the configured secret path.
+        : > "$REPORT_LOG"
+        env -u UPTIME_KUMA_TOKENS_FILE COMIN_LOG="$COMIN_LOG" REPORT_LOG="$REPORT_LOG" COMIN_EXIT=0 \
+          ${probeWithFallback "$TMPDIR/tokens.json"}
+        grep -qx 'comin up Release poll healthy' "$REPORT_LOG"
+
+        : > "$REPORT_LOG"
+        UPTIME_KUMA_TOKENS_FILE="" ${probeWithFallback "$TMPDIR/tokens.json"}
+        grep -qx 'comin up Release poll healthy' "$REPORT_LOG"
+
+        touch "$out"
+      '';
   };
 }

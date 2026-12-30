@@ -8,7 +8,8 @@
   jq,
   comin,
   extraHoldPaths ? [],
-}: {
+  flakeHost ? "atlas",
+}: let
   prepare = writeShellApplication {
     name = "forge-prepare";
     runtimeInputs = [nix jq];
@@ -30,4 +31,13 @@
       ''
       + builtins.readFile ./activate.sh;
   };
+  rebuild = writeShellApplication {
+    name = "forge-rebuild";
+    runtimeInputs = [nix coreutils prepare activate];
+    text =
+      "flake_host=${lib.escapeShellArg flakeHost}\n"
+      + builtins.readFile ./rebuild.sh;
+  };
+in {
+  inherit prepare activate rebuild;
 }

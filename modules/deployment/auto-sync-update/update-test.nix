@@ -1,13 +1,17 @@
 {
   config,
+  lib,
   withSystem,
   ...
-}: {
-  flake.checks.x86_64-linux.auto-sync-update = withSystem "x86_64-linux" ({pkgs, ...}:
-    pkgs.testers.runNixOSTest {
+}: let
+  autoSyncModule = config.flake.modules.nixos.auto-sync-update;
+  atlasHoldPaths = config.flake.nixosConfigurations.atlas.config.services.autoSyncUpdate.holdPaths;
+in {
+  flake.checks.x86_64-linux = withSystem "x86_64-linux" ({pkgs, ...}: {
+    auto-sync-update = pkgs.testers.runNixOSTest {
       name = "auto-sync-update";
       nodes.machine = {pkgs, ...}: {
-        imports = [config.flake.modules.nixos.auto-sync-update];
+        imports = [autoSyncModule];
         services.autoSyncUpdate = {
           branch = "forge-release";
           expectedOrigin = "/root/origin.git";
@@ -31,7 +35,7 @@
             ''))
           ];
           rebootRequiredCommand = [(toString (pkgs.writeShellScript "test-reboot-required" "test -e /run/reboot-required"))];
-          holdPaths = config.flake.nixosConfigurations.atlas.config.services.autoSyncUpdate.holdPaths;
+          holdPaths = atlasHoldPaths;
         };
         # The checkout belongs to another user, as on Atlas, so Git's
         # ownership check applies.
@@ -219,5 +223,153 @@
             machine.succeed("systemctl start nix-auto-sync-update.service")
             assert machine.succeed("systemctl show -p ActiveEnterTimestampMonotonic --value nix-auto-sync-update-reboot.timer") == scheduled
       '';
-    });
+    };
+
+    auto-sync-update-rebuild = let
+      # Exercise Atlas's real forge-rebuild wrapper (forge-prepare -> nix build
+      # -> forge-activate) with Lix, a realistic Tack `_nested` trap, and the
+      # in-flight PostgreSQL maintenance hold race.
+      flake = pkgs.writeText "flake.nix" ''
+        { outputs = _: let
+            version = builtins.readFile ./version;
+          in {
+            nixosConfigurations.atlas.config.system.build.toplevel = builtins.derivation {
+              name = "atlas-fixture-" + version;
+              system = "x86_64-linux";
+              builder = "/bin/sh";
+              args = [ "-exc" '''
+                export PATH=/run/current-system/sw/bin
+                if test -e /run/build-sync/pause-build; then
+                  touch /run/build-sync/in-flight
+                  while ! test -e /run/build-sync/release-build; do sleep 0.1; done
+                fi
+                mkdir -p "$out/bin"
+                ln -s /run/original/sw "$out/sw"
+                cat > "$out/bin/switch-to-configuration" <<END
+                #!/bin/sh
+                echo "$version" >> /run/activations
+                ln -sfn "$out" /run/current-system
+                END
+                chmod +x "$out/bin/switch-to-configuration"
+                echo "created $out"
+              ''' ];
+              inherit version;
+            };
+          };
+        }
+      '';
+      tack = pkgs.writeText "default.nix" ''
+        let
+          call = { ... }: {
+            _patched = {
+              patched-tree = builtins.derivation {
+                name = "patched-tree";
+                system = "x86_64-linux";
+                builder = "/bin/sh";
+                args = ["-ec" "echo patched > $out"];
+              };
+              _nested = {
+                recurseForDerivations = true;
+                private = throw "unexpected fetch of unauthenticated private pin";
+              };
+            };
+            __functor = _: args: call args;
+          };
+        in
+          call {}
+      '';
+    in
+      pkgs.testers.runNixOSTest {
+        name = "auto-sync-update-rebuild";
+        nodes.machine = {
+          config,
+          pkgs,
+          ...
+        }: let
+          inherit (pkgs.callPackage ../../../packages/forge-activation/package.nix {
+            nix = config.nix.package;
+            comin = false;
+            extraHoldPaths = config.services.autoSyncUpdate.holdPaths;
+            flakeHost = "atlas";
+          }) rebuild;
+        in {
+          imports = [autoSyncModule];
+          services.autoSyncUpdate = {
+            branch = "forge-release";
+            expectedOrigin = "/root/origin.git";
+            repositoryPath = "/root/repository";
+            flakeHost = "atlas";
+            emailTo = "";
+            intervalSeconds = 86400;
+            rebuildCommand = [(lib.getExe rebuild)];
+            holdPaths = atlasHoldPaths;
+          };
+          nix.package = pkgs.lixPackageSets.latest.lix;
+          nix.settings = {
+            experimental-features = ["nix-command" "flakes"];
+            substituters = lib.mkForce [];
+            # The synthetic /bin/sh builder coordinates with the test via /run/build-sync.
+            sandbox = false;
+          };
+          system.switch.enable = true;
+          systemd.services.nix-auto-sync-update.unitConfig.StartLimitIntervalSec = 0;
+          virtualisation.memorySize = 2048;
+          virtualisation.writableStore = true;
+          environment.systemPackages = [pkgs.git];
+          system.stateVersion = "26.05";
+        };
+        testScript = ''
+          start_all()
+          machine.wait_for_unit("multi-user.target")
+          # /var/lib/forge is pre-created by tmpfiles before the first run.
+          machine.succeed("test -d /var/lib/forge && test $(stat -c %a /var/lib/forge) = 700")
+          machine.succeed("ln -s $(readlink -f /run/current-system) /run/original")
+          machine.succeed("nix-env -p /nix/var/nix/profiles/system --set $(readlink -f /run/current-system)")
+
+          machine.succeed("git init --bare --initial-branch=main /root/origin.git")
+          machine.succeed("git init --initial-branch=main /root/seed && git -C /root/seed remote add origin /root/origin.git")
+          machine.succeed("mkdir -p /root/seed/.tack && cp ${flake} /root/seed/flake.nix && cp ${tack} /root/seed/.tack/default.nix")
+
+          def promote(version):
+              machine.succeed(
+                  f"cd /root/seed && printf %s {version} > version && git add . && "
+                  f"git -c user.name=Fixture -c user.email=fixture@example.invalid -c commit.gpgsign=false commit -m {version} && "
+                  f"git push origin main && git push origin main:forge-release"
+              )
+
+          promote("one")
+          machine.succeed("git clone --branch forge-release /root/origin.git /root/repository")
+
+          with subtest("real Atlas rebuild wrapper prepares Tack without _nested and activates cleanly"):
+              machine.succeed("systemctl start nix-auto-sync-update.service")
+              machine.succeed("test -e /var/lib/forge/patched && grep -qx patched /var/lib/forge/patched")
+              machine.succeed("test $(stat -c %a /var/lib/forge) = 700")
+              machine.succeed("grep -qx one /run/activations && test ! -e /var/lib/forge/hold")
+              machine.succeed("test /run/current-system -ef /nix/var/nix/profiles/system && test /run/current-system -ef /var/lib/forge/candidate")
+
+          with subtest("in-flight PostgreSQL maintenance marker aborts activation under lock"):
+              promote("two")
+              machine.succeed("mkdir -p /var/lib/postgresql /run/build-sync && chmod 1777 /run/build-sync && touch /run/build-sync/pause-build")
+              machine.succeed("systemctl start --no-block nix-auto-sync-update.service")
+              machine.wait_for_file("/run/build-sync/in-flight", timeout=60)
+              # Operator starts maintenance while nix build is already in flight.
+              machine.succeed("touch /var/lib/postgresql/.forge-maintenance /run/build-sync/release-build")
+              machine.wait_until_succeeds("test $(systemctl show nix-auto-sync-update.service -p ActiveState --value) = failed", timeout=60)
+              machine.succeed("journalctl -u nix-auto-sync-update.service | grep -q 'Automatic activation held by /var/lib/postgresql/.forge-maintenance'")
+              machine.fail("grep -qx two /run/activations")
+              machine.fail("test -e /var/lib/forge/hold")
+              machine.succeed("test /run/current-system -ef /nix/var/nix/profiles/system && test $(tail -1 /run/activations) = one")
+              # Subsequent timer runs skip via ConditionPathExists while maintenance remains active.
+              machine.succeed("systemctl start nix-auto-sync-update.service")
+              assert machine.succeed("systemctl show -p ConditionResult --value nix-auto-sync-update.service").strip() == "no"
+              machine.fail("grep -qx two /run/activations")
+
+          with subtest("lifting the maintenance marker lets the queued release activate"):
+              machine.succeed("rm -rf /var/lib/postgresql/.forge-maintenance /run/build-sync")
+              machine.succeed("systemctl start nix-auto-sync-update.service")
+              machine.succeed("grep -qx two /run/activations && test ! -e /var/lib/forge/hold")
+              machine.succeed("test /run/current-system -ef /nix/var/nix/profiles/system && test /run/current-system -ef /var/lib/forge/candidate")
+        '';
+      };
+  });
 }

@@ -9,18 +9,8 @@
       nix = config.nix.package;
       comin = false;
       extraHoldPaths = config.services.autoSyncUpdate.holdPaths;
-    }) prepare activate;
-    rebuild = pkgs.writeShellApplication {
-      name = "forge-rebuild";
-      runtimeInputs = [config.nix.package pkgs.coreutils prepare activate];
-      text = ''
-        [[ $1 == --flake && $2 == *#atlas ]]
-        source_url=''${2%#atlas}
-        forge-prepare "$source_url"
-        nix build --out-link /var/lib/forge/candidate "$source_url#nixosConfigurations.atlas.config.system.build.toplevel"
-        forge-activate switch "$(readlink -e /var/lib/forge/candidate)"
-      '';
-    };
+      flakeHost = "atlas";
+    }) rebuild;
   in {
     environment.etc."forge/revision".text = inputs.self.rev or "uncommitted";
     assertions = [
