@@ -6,6 +6,7 @@
       ../../tests
       ../../scripts
       ../../.github/scripts
+      ../../packages/tack-patched.nix
       ../../Justfile
       ../../.envrc
     ];

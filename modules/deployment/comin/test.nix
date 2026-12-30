@@ -7,15 +7,28 @@
   flake.checks.x86_64-linux = withSystem "x86_64-linux" ({pkgs, ...}: let
     # A tiny repository with no network inputs. Only the fixture activation
     # script is synthetic. Comin, Lix, GC roots and profile changes are real.
+    # Model Tack's real `_patched` shape where `_nested` scans every pin and
+    # would fail on unauthenticated private inputs if forced.
     flake = ./flake.nix.in;
     tack = pkgs.writeText "default.nix" ''
-      { _patched = builtins.derivation {
-          name = "patched-tree";
-          system = "x86_64-linux";
-          builder = "/bin/sh";
-          args = ["-ec" "echo patched > $out"];
+      let
+        call = { ... }: {
+          _patched = {
+            patched-tree = builtins.derivation {
+              name = "patched-tree";
+              system = "x86_64-linux";
+              builder = "/bin/sh";
+              args = ["-ec" "echo patched > $out"];
+            };
+            _nested = {
+              recurseForDerivations = true;
+              private = throw "unexpected fetch of unauthenticated private pin";
+            };
+          };
+          __functor = _: args: call args;
         };
-      }
+      in
+        call {}
     '';
   in
     lib.genAttrs ["forge-comin" "forge-comin-auto"] (name: let

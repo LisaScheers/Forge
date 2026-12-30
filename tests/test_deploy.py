@@ -247,6 +247,7 @@ esac
         result, commands = self.run_deploy("atlas", "switch")
         self.assertEqual(result.returncode, 0, result.stderr)
         pinned = f"git+file://{REPO}?rev=revision"
+        self.assertIn("nix-build packages/tack-patched.nix -o .tack/patched", commands)
         self.assertIn(f'{pinned}#checks.x86_64-linux."atlas"', commands)
         self.assertIn(f"{pinned}#atlas", commands)
         for line in commands.splitlines():

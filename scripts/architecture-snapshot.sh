@@ -4,8 +4,13 @@ set -euo pipefail
 ref=${1:?flake URL}
 out=${2:?new output directory}
 mkdir "$out"
+repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 source_path=$(nix flake metadata --json "$ref" | jq -er .path)
-nix-build "$source_path/.tack" -A _patched -o "$out/patched"
+patched_expr=$repo_root/packages/tack-patched.nix
+if [[ -f $source_path/packages/tack-patched.nix ]]; then
+  patched_expr=$source_path/packages/tack-patched.nix
+fi
+nix-build "$patched_expr" --argstr tackDir "$source_path/.tack" -o "$out/patched"
 nix eval --json --option allow-import-from-derivation false "$ref#ciMatrix" > "$out/matrix"
 for collection in checks packages modules apps devShells; do
   nix eval --json "$ref#$collection" --apply 'builtins.mapAttrs (_: builtins.attrNames)' > "$out/$collection.json"

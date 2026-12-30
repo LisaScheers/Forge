@@ -94,7 +94,7 @@ if [[ "$host" == "atlas" ]]; then
   flake="git+file://$(url_encode_path "$PWD")?rev=$verified_rev"
 fi
 
-nix-build .tack -A _patched -o .tack/patched
+nix-build packages/tack-patched.nix -o .tack/patched
 nix build --no-link \
   "$flake#checks.$target_system.\"deploy-schema-$host\"" \
   "$flake#checks.$target_system.\"deploy-activate-$host\"" \

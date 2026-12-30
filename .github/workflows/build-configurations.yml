@@ -107,7 +107,7 @@ jobs:
       # tack locks each patched pin as a store path that only the machine which
       # ran `tack update` has; rebuild them so evaluation finds them.
       - name: Rebuild patched tack pins
-        run: nix-build .tack -A _patched -o .tack/patched
+        run: nix-build packages/tack-patched.nix -o .tack/patched
       - name: Import the fixed-output Asterion calibration on the disposable ARM runner
         if: startsWith(matrix.target, 'nixosConfigurations."asterion".')
         env:

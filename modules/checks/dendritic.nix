@@ -58,16 +58,44 @@
     builtins.length (builtins.split "[iI]nputs\\.${word}|inherit \\(inputs\\)[^;]* ${word}" sources) > 1;
   unreferenced = builtins.filter (name: !referenced name) pins;
 in {
-  perSystem = {pkgs, ...}: {
+  perSystem = {
+    pkgs,
+    system,
+    ...
+  }: let
+    collectDrvs = set:
+      lib.concatLists (lib.mapAttrsToList (
+          name: value:
+            if name == "recurseForDerivations"
+            then []
+            else if lib.isDerivation value
+            then [value]
+            else if builtins.isAttrs value
+            then collectDrvs value
+            else []
+        )
+        set);
+    actualNested =
+      map (drv: drv.outPath) (collectDrvs ((import (root + /.tack)) {inherit system;})._patched._nested);
+    preparedOutputs =
+      map (drv: drv.outPath) (collectDrvs (import (root + /packages/tack-patched.nix) {
+        tackDir = root + /.tack;
+        inherit system;
+      }));
+    missingNested = lib.subtractLists preparedOutputs actualNested;
+  in {
     checks.dendritic = assert lib.assertMsg (invalid == [])
     "Non-top-level or hidden Nix features: ${lib.concatMapStringsSep ", " toString invalid}";
       pkgs.runCommand "dendritic-module-boundary" {} ''
         printf '%s\n' '${toString (builtins.length features)} top-level feature modules checked' > "$out"
       '';
-    checks.tack-pins = assert lib.assertMsg (unreferenced == [])
-    "Pins no module or flake.nix references; remove them from .tack/pins.toml: ${lib.concatStringsSep ", " unreferenced}";
-      pkgs.runCommand "tack-pins-referenced" {} ''
-        printf '%s\n' '${toString (builtins.length pins)} pins referenced' > "$out"
-      '';
+    checks.tack-pins =
+      assert lib.assertMsg (unreferenced == [])
+      "Pins no module or flake.nix references; remove them from .tack/pins.toml: ${lib.concatStringsSep ", " unreferenced}";
+      assert lib.assertMsg (missingNested == [])
+      "Nested Tack patched trees must be declared in packages/tack-patched.nix (nestedPins): ${lib.concatStringsSep ", " missingNested}";
+        pkgs.runCommand "tack-pins-referenced" {} ''
+          printf '%s\n' '${toString (builtins.length pins)} pins referenced' > "$out"
+        '';
   };
 }

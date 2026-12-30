@@ -10,7 +10,9 @@
   prepare = writeShellApplication {
     name = "forge-prepare";
     runtimeInputs = [nix jq];
-    text = builtins.readFile ./prepare.sh;
+    text =
+      "tack_patched=${../tack-patched.nix}\n"
+      + builtins.readFile ./prepare.sh;
   };
   activate = writeShellApplication {
     name = "forge-activate";

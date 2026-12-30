@@ -43,7 +43,7 @@ tack *args:
 # Materialize and root patched trees in this checkout, including after GC.
 [group('flake')]
 prepare:
-    nix-build .tack -A _patched -o .tack/patched
+    nix-build packages/tack-patched.nix -o .tack/patched
 
 # Show flake outputs.
 [group('flake')]
