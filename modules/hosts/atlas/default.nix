@@ -15,7 +15,7 @@ in {
       name = host;
       includes = [
         aspects.base
-        aspects.nginx
+        aspects.server
         aspects.authentik
         aspects.matrix
         aspects.matrix-volume

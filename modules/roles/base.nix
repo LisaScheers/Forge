@@ -4,4 +4,13 @@
     agenix
     networking
   ];
+
+  den.aspects.base.nixos = {
+    users.users.root.hashedPassword = "!";
+    services.openssh = {
+      enable = true;
+      settings.PasswordAuthentication = false;
+    };
+    nix.settings.experimental-features = ["nix-command" "flakes"];
+  };
 }

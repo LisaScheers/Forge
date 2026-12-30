@@ -121,12 +121,8 @@
       shell = pkgs.zsh;
     };
     programs.zsh.enable = true;
-    # Preserve the existing password when replacing the system generation.
-    users.users.root.hashedPassword = "!";
     services.openssh = {
-      enable = true;
       settings = {
-        PasswordAuthentication = false;
         KbdInteractiveAuthentication = false;
         PermitRootLogin = "prohibit-password";
       };
@@ -138,7 +134,6 @@
     ];
 
     nix.settings = {
-      experimental-features = ["nix-command" "flakes"];
       trusted-users = ["root" "lisa"];
       auto-optimise-store = true;
     };

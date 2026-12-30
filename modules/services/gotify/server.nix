@@ -115,9 +115,6 @@ in {
     };
 
     services.nginx = {
-      enable = true;
-      recommendedProxySettings = true;
-      recommendedTlsSettings = true;
       upstreams.gotify.servers."${gotifyAddress}:${toString gotifyPort}" = {};
       virtualHosts.${domain} = lib.mkMerge [
         proxyErrorPage

@@ -262,9 +262,6 @@ in {
       };
 
       nginx = {
-        enable = true;
-        recommendedProxySettings = true;
-        recommendedTlsSettings = true;
         virtualHosts = {
           ${certificateDomain} = proxyHost 8096;
           ${jellyfinDomain} = proxyHost 8096;

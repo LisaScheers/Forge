@@ -16,7 +16,7 @@ in {
       name = host;
       includes = [
         aspects.base
-        aspects.nginx
+        aspects.server
         aspects.home-manager
         aspects.cognee-backup
         aspects.postgresql-backup-pull
