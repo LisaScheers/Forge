@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
   workflow_call:
     secrets:
+      ASTERION_CALIBRATION_BASE64:
+        description: Fixed-output archive supplied by the protected asterion-build environment
+        required: false
       FLAKE_INPUTS_TOKEN:
         description: GitHub credential with read access to private flake inputs
         required: false
