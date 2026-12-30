@@ -77,7 +77,8 @@
 
         with subtest("a database maintenance hold survives reboot"):
             machine.succeed("touch /var/lib/postgresql/.forge-maintenance")
-            machine.reboot()
+            machine.shutdown()
+            machine.start()
             machine.wait_for_unit("multi-user.target")
             machine.succeed("systemctl start nix-auto-sync-update.service")
             machine.fail("test -e /run/rebuild-start")
