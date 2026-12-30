@@ -9,8 +9,6 @@
       postBuildCommand = notify;
       postDeploymentCommand = notify;
     };
-    # Keep the locked private input available to Lix across garbage collection.
-    system.extraDependencies = [inputs.comic-code-fonts.outPath];
   };
 
   den.aspects.forge-comin.nixos = {
