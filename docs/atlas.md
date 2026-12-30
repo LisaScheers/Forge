@@ -37,13 +37,19 @@ ssh atlas 'nix config show trusted-users'
 ## Auto-updater
 
 The manual recipe acquires the updater lock before creating
-`/run/forge-manual`. The timer checks this marker both as a unit condition
-and inside its lock. An interrupted automatic switch or rollback leaves
-`/var/lib/forge/hold`. Check [recovery](releases.md#stop-recover-and-resume)
+`/run/forge-manual`. `systemd.tmpfiles` pre-creates `/var/lib/forge` (`0700`)
+before the first timer run. The timer checks `/run/forge-manual`,
+`/var/lib/forge/hold` and every configured `services.autoSyncUpdate.holdPaths`
+marker (including `/var/lib/postgresql/.forge-maintenance`) both as systemd unit
+conditions and under lock before building; `forge-activate` rechecks those same
+markers under `/run/forge-activation.lock` immediately before switching. An
+interrupted automatic switch or rollback leaves `/var/lib/forge/hold`. Check
+[recovery](releases.md#stop-recover-and-resume)
 before removing either. The updater verifies ancestry from both the checkout
-and `/etc/forge/revision`, prepares Tack for the exact SHA, roots the
-candidate, and uses the same profile transaction as Comin. A failure during
-activation restores the previous profile and attempts its switch again.
+and `/etc/forge/revision`, prepares Tack for the exact SHA via
+`packages/tack-patched.nix`, roots the candidate, and uses the same profile
+transaction as Comin. A failure during activation restores the previous profile
+and attempts its switch again.
 Database contents and migrations require separate recovery.
 
 The fetch URL must match `https://github.com/LisaScheers/Forge.git` exactly,
@@ -97,7 +103,10 @@ just deploy-maintenance
 ```
 
 Keep the marker and timer hold until migration and recovery checks pass; then
-remove the marker and restart `nix-auto-sync-update.timer` explicitly.
+remove the marker and restart `nix-auto-sync-update.timer` explicitly. Creating
+`/var/lib/postgresql/.forge-maintenance` while a build is already in flight
+still aborts activation under lock without creating a recovery hold
+(`/var/lib/forge/hold`), covered by `checks.x86_64-linux.auto-sync-update-rebuild`.
 
 Atlas's PostgreSQL major and data directory are pinned in
 `modules/services/postgresql/atlas.nix`. Its scheduled `pg_dumpall` backup covers

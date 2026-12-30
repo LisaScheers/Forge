@@ -106,3 +106,71 @@ CLI tools with the workstation homes and manages no user. Verify the work
 Mac's architecture and device policy before any [local switch](releases.md#lyra).
 No physical system was activated. The full Asterion closure and its deploy-rs
 checks still need the private calibration archive.
+
+## Review fixes follow-up
+
+Six targeted fixes landed after `c49ca2e` (`3afd585..1114222`) to harden Tack
+preparation, CI calibration trust, Comin GC rooting and failure health, Atlas
+in-flight maintenance holds, real `forge-rebuild` VM coverage, and Uptime Kuma
+Comin probe token validation:
+
+- **Tack preparation (`3afd585`)**: `packages/tack-patched.nix` is now the single
+  declarative entry point across `Justfile`, `packages/forge-activation/prepare.sh`,
+  `scripts/deploy.sh`, `scripts/architecture-snapshot.sh` and
+  `.github/workflows/build-configurations.yml`. It materializes `ownPatched` and
+  explicit `nestedPins` without forcing `.tack`'s `_patched._nested` scan over
+  unrelated private pins, while `checks.tack-pins` asserts that Tack's full
+  `_patched._nested` has no undeclared derivations. Verified with realistic
+  resolver tests (`tests/test_tack_prepare.py`), a throwing `_nested` trap in the
+  Comin and Atlas VM fixtures, and an unauthenticated check (`access-tokens =`,
+  `netrc-file = /dev/null`) with a mutated unreachable `comic-code-fonts` lock
+  entry (3 derivations instantiated cleanly vs. HTTP 404 on raw `.tack -A _patched`).
+- **CI calibration forwarding and revision trust (`0b36c68`)**:
+  `.github/workflows/promote.yml` forwards `ASTERION_CALIBRATION_BASE64`
+  explicitly by name (never `secrets: inherit`), `.github/workflows/build-configurations.yml`
+  selects `asterion-build` only when `inputs.revision == '' || inputs.revision == github.sha`
+  and fails closed on any non-empty alternate revision, and
+  `tests/test_promotion.py` checks all three workflow files.
+- **Comin Lix GC rooting and failed-deployment recovery (`bcc66dd`)**:
+  `packages/forge-comin/executor.patch` roots built generations at
+  `/var/lib/forge/candidate`, `modules/deployment/comin/default.nix` adds the
+  `/nix/var/nix/gcroots/comin-last-built` tmpfiles root, and
+  `Deployer.IsAlreadyDeployed` returns `false` when the previous deployment
+  status is not `done`. Both Comin VM tests exercise `nix-store --gc` between
+  build and manual confirmation and retry recovery of a lock-contended failed
+  commit after restart.
+- **Comin fetch/branch/persisted-failure health (`920faab`)**:
+  `packages/forge-comin/metrics.patch` enables `Prune: true` on `go-git` fetches,
+  clears stale `Fetched=true` on post-startup fetch errors, evaluates branch
+  errors in `updateFetched`, and restores `comin_last_deployment_failed` on
+  startup; `packages/forge-comin/health.nix` also fails on non-zero
+  `comin_deployment_info{...,status="failed"}`. Both Comin VM tests verify
+  `! comin-health` on post-startup origin outage, deleted `forge-release`,
+  diverged/hard-reset `forge-release`, and persisted failed deployments across
+  `systemctl restart comin`.
+- **Atlas in-flight hold protection (`6a01743`)**: `modules/deployment/auto-sync-update/default.nix`
+  pre-creates `/var/lib/forge` (`0700`) via `systemd.tmpfiles.rules` before the
+  first timer run and exposes `services.autoSyncUpdate.holdPaths`, rechecked
+  under lock in `update.sh` and inside `forge-activate` (`extraHoldPaths`) right
+  before activation.
+- **Atlas real rebuild VM test and Comin probe hardening (`1114222`)**:
+  `packages/forge-activation/package.nix` exports the shared `forge-rebuild`
+  wrapper exercised by `checks.x86_64-linux.auto-sync-update-rebuild` (including
+  the in-flight PostgreSQL `.forge-maintenance` race under lock), and
+  `modules/services/monitoring/probes.nix` validates `.comin` as a non-empty
+  string with `${UPTIME_KUMA_TOKENS_FILE:-secret}` fallback, covered by
+  `checks.<system>.uptime-kuma-probes`.
+
+### Verified checks after `1114222`
+
+- `nix eval --json --option allow-import-from-derivation false .#ciMatrix`: all 14 targets evaluated cleanly. Check counts are 37 (`aarch64-darwin`), 40 (`aarch64-linux`), and 58 (`x86_64-linux`), adding `uptime-kuma-probes` on all three platforms and `auto-sync-update-rebuild` on `x86_64-linux`.
+- `ciChecks.aarch64-darwin` (including `lint`, `dendritic`, `tack-pins`, `fleet`, `ci-routing`, `uptime-kuma-probes`, `agent-policy`, `mutable-preferences`, and 97 `script-tests`) and `ciChecks.x86_64-linux` passed.
+- `ciVmTests.x86_64-linux` passed all 11 KVM VM tests on `nook-builder`: `authentik`, `auto-sync-update`, `auto-sync-update-rebuild`, `cognee-backup`, `discord-bridge`, `forge-activation`, `forge-comin`, `forge-comin-auto`, `matrix-volume`, `postgresql-backup-pull`, and `session-backup`.
+- `checks.aarch64-linux.{uptime-kuma-probes,fleet,tack-pins,lint}` passed on `orbstack-builder`.
+- Non-activated system closures and checks passed for Lyra (`darwinConfigurations.lyra.system`, `checks.aarch64-darwin.lyra`), Vega (`darwinConfigurations.vega.system`, `vega`, `deploy-schema-vega`, `deploy-activate-vega`), Atlas (`nixosConfigurations.atlas.config.system.build.toplevel`, `atlas`, `deploy-schema-atlas`, `deploy-activate-atlas`), Nook (`nixosConfigurations.nook.config.system.build.toplevel`, `nook`, `deploy-schema-nook`, `deploy-activate-nook`), and all three standalone homes (`lisa@asterion`, `lisa@nook`, `lisa@vega`).
+
+### Remaining blockers (unchanged)
+
+- Full `nixosConfigurations.asterion` system closure and Asterion deploy-rs checks remain blocked on the private fixed-output factory calibration archive (`asterion-factory-calibration.tar`), which was not present locally and not substituted.
+- Live GitHub Actions execution (environment protections for `forge-release` and `asterion-build`, secret delivery on GitHub-hosted runners, `forge-release` branch rulesets, and staging-ref dry runs) cannot be exercised locally and must be verified on GitHub before enabling live consumers.
+- Keep Atlas's pre-migration updater held with `/var/lib/postgresql/.forge-maintenance` before merging.
