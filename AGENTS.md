@@ -19,8 +19,9 @@ explains how the agents themselves are configured.
 ## Structure
 
 - Every `.nix` file under `modules/` is a top-level flake-parts module (the
-  `dendritic` check). A feature binds itself to a profile such as `nixos.nook` or
-  `home.lisa`; do not add host conditionals inside a shared module.
+  `dendritic` check). Reserve `den.aspects` for reusable capabilities. Select
+  them on Den hosts and users. Bind one-off values to class modules such as
+  `flake.modules.nixos.nook-local`. Keep host conditionals out of shared modules.
 - Inputs are tack pins in `.tack/pins.toml`, referenced from modules as
   `inputs.<name>`. Add or change one there (or with `just tack add`), then run
   `just update NAME` so only that pin relocks. Never edit
@@ -40,5 +41,6 @@ Run the narrowest check that proves the change, then `just lint`:
 | A service under `services/` | its `checks.<system>.<name>` from the module that runs it |
 | Everything on this system | `just check` |
 
-`just fmt` formats Nix and packages. CI builds every host and check but never
-deploys.
+`just fmt` formats Nix and packages. CI validates every host and check.
+Promotion, confirmation, changing deployment holds and enabling pull services
+are deployment actions. See [the release runbook](docs/releases.md).

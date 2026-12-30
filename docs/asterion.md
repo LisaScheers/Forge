@@ -4,6 +4,13 @@ NixOS on the 16-inch M3 Pro MacBook Pro (`Mac15,7`, `J516s`, `T6030`,
 `G15S B1`). macOS and Apple recovery remain alongside Linux. This configuration
 reuses the existing encrypted Linux root and Asahi ESP.
 
+## Release updates
+
+See [Forge releases](releases.md) for private inputs, bootstrap, local
+confirmation, controlled manual switches and rollback. Comin is inactive
+until explicitly opted in. Approval to promote a commit does not confirm
+activation on this laptop. Keep a working boot entry through hardware checks.
+
 ## GPU, desktop and sound
 
 Hardware qualification on 24 October 2026 established:

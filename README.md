@@ -17,30 +17,28 @@ Every Nix file under `modules/` is a top-level flake-parts module, loaded by
 [import-tree](https://github.com/denful/import-tree). A feature can contribute
 system settings, home settings, packages, checks, and inputs together.
 
-`nixos`, `darwin`, and `home` are class-checked deferred-module options.
-Features merge into named profiles such as `nixos.nook`, `darwin.vega` and
-`home.lisa`, Lisa's shell, editors and tools on every machine. The workstation
-homes `home.lisa-vega` and `home.lisa-asterion` import `home.lisa` and
-`home.workstation` (shared CLI tools, Java runtimes, Ghostty, Zed, the Chrome tab
-bridge, SSH keys and 1Password), then add their desktop settings. On Vega those
-CLI tools are in Lisa's profile only, so root and system daemons do not get
-them; GUI apps stay system-wide in `/Applications/Nix Apps`.
-[docs/agents.md](docs/agents.md) covers the coding agents, and
-[docs/ai-usage.md](docs/ai-usage.md#where-the-pieces-live) maps the AI gateway's
-service sources to their modules. A feature binds itself
-directly to the profile it configures, such as `nixos.nook` or
-`home.lisa-asterion`. A reusable piece that consumers select explicitly is a
-named profile they import, such as `home.workstation`, `home.onepassword` or
-`nixos.asterion-gpu` (imported by the installed system and the live image).
+[Den](https://den.denful.dev/) builds the fleet. Each host's
+`modules/hosts/<host>/default.nix` declares a Den host, its hardware imports,
+the reusable capabilities it selects, its users and deployment overrides.
+Each user's aspect supplies both integrated and standalone Home Manager.
+Lisa shares her shell, editors and tools across three homes. Vega and Asterion
+also select `workstation` for Java, Ghostty, Zed, SSH keys and 1Password.
+Vega keeps these CLI tools in Lisa's home and GUI apps in
+`/Applications/Nix Apps`. Nook's Codex account has its own restricted
+integrated home. Atlas has no Home Manager users.
+
+Read the [migration and diagrams](docs/migration.md), [release and recovery
+guide](docs/releases.md), [agent configuration](docs/agents.md) and
+[AI gateway map](docs/ai-usage.md#where-the-pieces-live).
 
 The layout follows the feature-oriented structure in Rose's and Esmee's
 configurations and [Vimjoyer's examples](https://vimjoyer.com/nix/):
 
 | Directory | Contents |
 | --- | --- |
-| `modules/flake/` | Inputs, profile types, base system settings, package sets, checks, CI, deployment |
-| `modules/hosts/<host>/` | Host output, explicit profile selection, machine settings |
-| `modules/homes/` | Lisa's profiles and standalone home outputs (`lisa/`), the shared `home.workstation` profile, XDG settings, macOS mutable preferences |
+| `modules/flake/` | Inputs, Den integration, base system settings, package sets, checks, CI, deployment |
+| `modules/hosts/<host>/` | Den hosts, users, capability selection, machine settings |
+| `modules/homes/` | Lisa's settings, the shared `workstation` aspect, XDG settings, macOS mutable preferences |
 | `modules/shell/` | Git, Bash, Zsh, Nushell, prompts, direnv, package lookup |
 | `modules/development/` | Editors, AI tools, development shell, local helpers; vendored pstack skills under `ai-skills/pstack/` |
 | `modules/desktop/` | Terminal, theme, fonts, desktop settings |
@@ -52,31 +50,31 @@ configurations and [Vimjoyer's examples](https://vimjoyer.com/nix/):
 | `scripts/`, `tests/` | Operator scripts run from a checkout (deploy, switch, hardware import, Asterion's tethered boot), and their tests |
 | `packages/<name>/` | Package recipes, overrides and their patches, outside automatic loading; a buildable package's entry point is `package.nix` |
 
-Each host's `default.nix` constructs its NixOS or Darwin output and visibly
-selects hardware and Home Manager profiles. Home files construct standalone
-outputs using the same home profiles and the shared per-system package set.
-There is no host registry or automatic home registration. For example, Nook's
-host module binds `home-manager.users.lisa = config.home.lisa-nook`. Features
-bind themselves to a host rather than the host listing them, so `just features
-nook` (or `just features lisa home`) lists the files that do; run it again for
-each profile the host imports, such as `just features base`. Each deployable
-host also sets `deploy.hosts.<host>` (SSH user and options) in its host module;
-`modules/flake/deploy.nix` derives the host's closure check, deploy checks and
-CI job from that entry.
+Put reusable roles or configurable services in `den.aspects.<capability>`.
+Use the appropriate class (`nixos`, `darwin` or `homeManager`) and compose
+dependencies with `includes`. For example, Nook and Atlas select the same
+nginx policy. The database backup aspects accept distinct reader and pull
+settings. Keep machine-specific values, secret bindings and device paths
+in `flake.modules.nixos.<host>-local` or a hardware module. A feature can
+contribute settings directly to `flake.modules.homeManager.lisa-vega-local`
+without becoming a reusable aspect. The class modules merge through
+flake-parts. The Den host and user declarations select them explicitly.
 
-Adding settings to an existing profile requires no file import-list edit.
-Distinct reusable profiles are selected explicitly by name. Selecting a feature
-enables it by default; existing opt-outs remain available. `home.lisa-proxy` is
-an opt-in profile that runs the CLIProxy gateway locally with OpenRouter instead
-of using Nook's; no home imports it today, and `checks.lisa-proxy-profile` keeps
-it building.
-`flake.modules` publishes the named profiles for external consumers.
+`just diagram nook` or `just diagram lisa@vega` emits a Mermaid graph of
+resolved capabilities. `just features nook` lists direct contributions,
+including local settings. Use `just features base`, `just features lisa home`
+and `just features workstation home` to inspect specific capabilities.
+`flake.modules` retains the public class modules. The optional local gateway
+`lisa-proxy` is exercised by `checks.lisa-proxy-profile` and selected by no
+current home.
 
 Inputs are [tack](https://github.com/manic-systems/tack) pins in
 `.tack/pins.toml`. `just update [NAME...]` relocks `.tack/pins.lock.json`, and
 `just tack ...` runs any other tack command, such as `freeze`, `look -v` or
 `undo`. `flake.nix` has no flake inputs: it imports the pins through the tack
 resolver in `.tack/default.nix` and loads `modules/` directly.
+Run `just prepare` before raw build commands on a new store or after GC.
+The deployment recipes, CI and pull services materialize patched trees for you.
 `checks.tack-pins` fails on a pin that no module references. `modules/security/agenix/_secrets.nix` is the standalone
 agenix CLI entry point and reads the flake's `agenixRules` output. The
 underscore keeps it out of automatic loading. The `dendritic` and `profiles`
@@ -139,23 +137,24 @@ and test inputs their modules read.
 Hardware regeneration writes `modules/hardware/<host>.nix`. Save the target's
 `nixos-generate-config --show-hardware-config` output locally, then run
 `just hardware-config nook /path/to/hardware-configuration.nix` and review it.
-The helper wraps the generated configuration in `nixos.<host>-hardware`.
+The helper wraps the generated configuration in `flake.modules.nixos.<host>-hardware`.
 
 ### Adding things
 
 Each kind of addition touches these places:
 
-- **Host:** create `modules/hosts/<host>/default.nix` with its
-  `flake.nixosConfigurations` or `darwinConfigurations` output, the profiles it
-  selects, a `network.<host>` entry if other hosts reach it and, for a deployed
-  host, `deploy.hosts.<host>`. For NixOS, create `modules/hardware/<host>.nix`
-  declaring `nixos.<host>-hardware`; `just hardware-config <host> <file>` then
+- **Host** — declare `den.hosts.<system>.<host>` in
+  `modules/hosts/<host>/default.nix`. Select aspects and hardware, declare
+  users and add `network.<host>` for reachable machines. The deployment
+  schema uses the network login by default. For NixOS create
+  `modules/hardware/<host>.nix` declaring `flake.modules.nixos.<host>-hardware`.
+  `just hardware-config <host> <file>` then
   refreshes it from generated output. Add the host key to
   `modules/security/agenix/pubkeys.nix` before it reads secrets. A workstation's
-  home imports `home.lisa` and `home.workstation`. nixd completes Home Manager
+  user selects `lisa` and `workstation`. nixd completes Home Manager
   options from one home per platform (`modules/development/nixd.nix`); change
   that mapping only if a second home on the same platform needs its own.
-- **Service:** add `modules/services/<feature>/` binding `nixos.<host>`
+- **Service:** add `modules/services/<feature>/` binding `flake.modules.nixos.<host>-local`
   (`server.nix`, plus `auth.nix` for its Authentik pieces). Application code and
   its tests go in `services/<name>/`, test-only helpers and fixtures named
   `test_*` too; the module runs the service from `flake.lib.runtimeSource`,
@@ -227,9 +226,15 @@ of payload per connection, a 120-second session lifetime and approximately
 
 ## Deployment
 
-Deployments use the locked `deploy-rs` input. Run the server commands from Vega,
-where the SSH aliases and builders are configured. Every command names one host;
-there is no fleet-wide deployment recipe.
+Read [the rollout and recovery procedure](docs/releases.md) first.
+During migration Atlas's installed updater still follows main. Hold it
+before merging. After cutover, only an approved, fully validated promotion
+advances `forge-release`. Asterion confirms locally, Nook follows with Comin,
+and Atlas uses its guarded timer. Vega stays local and manual.
+
+For explicitly approved manual recovery use the pinned deploy-rs app via
+these single-host recipes. A switch or test on a Comin host leaves a
+persistent hold. Verify the release and recovery state before resuming.
 
 ```sh
 just deploy-build nook
@@ -252,9 +257,9 @@ lock workflow advances every pin that is not frozen. Hold one with
 `just tack freeze <pin>`, advance it later with `just update <pin>` (it stays
 frozen at the new revision) and release it with `just tack unfreeze <pin>`.
 
-A deployable host sets `deploy.hosts.<host>` in its host module (its SSH user
-and options); `deploy.hosts.<host> = {}` registers it with the login from
-`network.<host>.ssh` and the host name as SSH hostname. Its platform comes from
+Every Den host has one deploy-rs node. Override `deploy.sshUser`,
+`deploy.hostname` or `deploy.interactiveSudo` on the host when needed.
+The platform comes from
 the host's own configuration and selects the deploy-rs activation, the `<host>`
 and `deploy-*-<host>` checks, the host's CI job and the `deploySystems` output
 the recipe reads. The recipe builds the host closure plus host-specific
@@ -384,7 +389,10 @@ The build matrix comes from the `ciMatrix` output (see Architecture): each
 NixOS, nix-darwin and standalone Home Manager configuration, both Asterion
 installers, the per-system check jobs and the VM tests, each on a native Linux or
 macOS runner. These are full builds, with lock-file changes disabled. CI does not
-activate configurations or deploy hosts.
+activate systems directly. The separate **Promote Forge** workflow repeats
+validation for an exact main SHA and requires environment approval to
+advance the protected ref. Asterion requires a private calibration archive on
+its reviewed ARM job. See [release prerequisites](docs/releases.md#trust-boundary-and-initial-setup).
 
 ## Further documentation
 
