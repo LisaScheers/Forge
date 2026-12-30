@@ -1,0 +1,41 @@
+name: Promote Forge
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Full current main commit to validate and release
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forge-promotion
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.repository == 'LisaScheers/Forge' && github.ref == 'refs/heads/main' && inputs.revision == github.sha
+    uses: ./.github/workflows/build-configurations.yml
+    with:
+      revision: ${{ github.sha }}
+    secrets:
+      FLAKE_INPUTS_TOKEN: ${{ secrets.FLAKE_INPUTS_TOKEN }}
+
+  promote:
+    needs: validate
+    if: needs.validate.result == 'success'
+    runs-on: ubuntu-24.04
+    environment: forge-release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Advance the protected release branch
+        env:
+          GH_TOKEN: ${{ secrets.FORGE_PROMOTION_TOKEN }}
+          REVISION: ${{ inputs.revision }}
+          VALIDATION: ${{ needs.validate.result }}
+        run: bash .github/scripts/promote.sh
