@@ -10,17 +10,38 @@ import time
 STATES = {"manual", "automatic", "held", "disabled", "pending", "failed", "unknown", "maintenance"}
 
 
-def valid(report):
+def valid_system(report):
     return (isinstance(report, dict)
-            and report.keys() == {"revision", "system", "generation", "reboot", "state"}
             and isinstance(report["revision"], str)
             and re.fullmatch(r"[a-f0-9]{40}|uncommitted", report["revision"])
             and isinstance(report["system"], str)
             and re.fullmatch(r"[0-9a-z]{32}", report["system"])
             and (report["generation"] is None or
-                 (type(report["generation"]) is int and 0 < report["generation"] < 10**9))
+                 (type(report["generation"]) is int and 0 < report["generation"] < 10**9)))
+
+
+def valid(report):
+    return (isinstance(report, dict)
+            and report.keys() == {"revision", "system", "generation", "reboot", "state"}
+            and valid_system(report)
             and (report["reboot"] is None or type(report["reboot"]) is bool)
             and isinstance(report["state"], str) and report["state"] in STATES)
+
+
+def valid_record(data):
+    def timestamp(value):
+        return type(value) is int and 0 < value < 2**40
+
+    if not isinstance(data, dict):
+        return False
+    fields = data.copy()
+    history = fields.pop("history", None)
+    return (timestamp(fields.pop("seen", None)) and valid(fields)
+            and isinstance(history, list) and 1 <= len(history) <= 10
+            and all(isinstance(item, dict)
+                    and item.keys() == {"revision", "system", "generation", "seen"}
+                    and timestamp(item["seen"]) and valid_system(item)
+                    for item in history))
 
 
 def record(previous, report, now):
@@ -78,8 +99,10 @@ class Collector(UnixStreamServer):
         self.reports = {}
         for host in peers.values():
             try:
-                self.reports[host] = json.loads((directory / f"{host}.json").read_text())
-            except (OSError, ValueError):
+                data = json.loads((directory / f"{host}.json").read_text())
+                if valid_record(data):
+                    self.reports[host] = data
+            except (OSError, ValueError, RecursionError):
                 continue
         path.unlink(missing_ok=True)
         super().__init__(str(path), Reports)

@@ -25,7 +25,8 @@ def reboot_needed(current, booted):
     if not booted.is_dir():
         return None
     artifacts = ["kernel", "initrd", "kernel-modules"]
-    return any((current / item).resolve() != (booted / item).resolve() for item in artifacts)
+    return any((current / item).resolve() != (booted / item).resolve()
+               for item in artifacts if (current / item).exists())
 
 
 def mode():

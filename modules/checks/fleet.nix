@@ -25,6 +25,20 @@
   lyra = flake.darwinConfigurations.lyra.config;
   lyraHost = den.hosts.aarch64-darwin.lyra;
   lyraJobs = lib.filter (job: job.target == ''darwinConfigurations."lyra".system'') flake.ciMatrix.include;
+  reporting = let
+    collector = nook.config.systemd.services.forge-reports.environment;
+    inventory = builtins.fromJSON atlas.config.systemd.services.home-dashboard.environment.FORGE_HOSTS;
+    peers = builtins.fromJSON collector.FORGE_PEERS;
+    active = ["asterion" "atlas" "nook" "vega"];
+  in
+    lib.all (host: host.config.systemd.timers ? forge-report) [asterion atlas nook]
+    && flake.darwinConfigurations.vega.config.launchd.daemons ? forge-report
+    && !(lyra.launchd.daemons ? forge-report)
+    && !(atlas.config.systemd.services ? forge-reports)
+    && collector.FORGE_READER == config.network.atlas.tailscale
+    && lib.sort builtins.lessThan (lib.attrValues peers) == active
+    && lib.all (host: peers.${config.network.${host}.tailscale} == host && inventory.${host}.active) active
+    && !inventory.lyra.active;
   isolated =
     !(lyraHost.hasAspect.forAnyClass den.aspects.base)
     && lyraHost.hasAspect.forAnyClass den.aspects.dev-tools
@@ -96,6 +110,7 @@ in {
       assert lib.assertMsg isolated "Lyra must stay local and independent of personal fleet access";
       assert lib.assertMsg servers "Server membership or SSH and sudo policy changed";
       assert lib.assertMsg releases "A host accepts unintended deployments";
+      assert lib.assertMsg reporting "Dashboard inventory, collection or Tailscale peer identity changed";
       assert lib.assertMsg homes "Home ownership or workstation routing changed";
       assert lib.assertMsg (lib.all (graph: lib.hasInfix " --> " graph) (lib.attrValues flake.diagrams)) "Invalid Den graph";
         pkgs.runCommand "forge-fleet" {} "touch $out";

@@ -130,15 +130,18 @@ in {
     systemd.services.home-dashboard.environment.FORGE_HOSTS = builtins.toJSON inventory;
     # A missing report or release ref must never block the service-status export.
     systemd.services.home-dashboard-status = {
-      path = [pkgs.curl pkgs.gitMinimal pkgs.coreutils];
+      path = [pkgs.curl pkgs.gitMinimal pkgs.coreutils pkgs.jq];
       postStart = ''
         cd /var/lib/home-dashboard-status
-        if ${curl} ${endpoint}/status -o reports.tmp; then
+        if ${curl} ${endpoint}/status -o reports.tmp && jq -e 'type == "object"' reports.tmp >/dev/null; then
           mv reports.tmp reports.json
         fi
-        if [ ! -e release ] || (( $(date +%s) - $(stat -c %Y release) >= 300 )); then
+        if [ ! -e release.attempt ] || (( $(date +%s) - $(stat -c %Y release.attempt) >= 300 )); then
+          touch release.attempt
           if GIT_TERMINAL_PROMPT=0 timeout 8 git ls-remote --exit-code --refs https://github.com/LisaScheers/Forge.git refs/heads/forge-release > release.tmp; then
             mv release.tmp release
+          elif [ "$?" = 2 ]; then
+            rm -f release
           fi
         fi
       '';

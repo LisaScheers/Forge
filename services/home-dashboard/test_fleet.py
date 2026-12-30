@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import socket
+import subprocess
 import tempfile
 import threading
 import time
@@ -47,7 +48,31 @@ class FleetTests(unittest.TestCase):
             self.assertIsNone(report.generation(root, profile))
             self.assertIsNone(report.reboot_needed(system, root / "missing"))
             self.assertFalse(report.reboot_needed(system, system))
+            self.assertFalse(report.reboot_needed(system, root))
+            (system / "kernel").touch()
             self.assertTrue(report.reboot_needed(system, root))
+
+    def test_comin_status(self):
+        with patch.object(report.sys, "platform", "linux"), patch.dict(os.environ, FORGE_COMIN="1"), \
+                patch.object(Path, "exists", lambda path: path.name == "enable-comin"), \
+                patch.object(subprocess, "run") as run:
+            run.return_value.returncode = 1
+            self.assertEqual(report.mode(), "failed")
+            run.return_value.returncode = 0
+            run.return_value.stdout = b"Confirmation needed for deploying"
+            run.return_value.stderr = b""
+            self.assertEqual(report.mode(), "pending")
+            run.return_value.stdout = b"No confirmation required"
+            self.assertEqual(report.mode(), "automatic")
+
+    def test_invalid_cached_reports_are_ignored(self):
+        row = fleet.record({}, SAMPLE, 100)
+        self.assertTrue(fleet.valid_record(row))
+        self.assertFalse(fleet.valid_record(None))
+        self.assertFalse(fleet.valid_record({}))
+        for invalid in [{"seen": "old"}, {"history": [None]}, {"history": []},
+                        {"history": [{"seen": 90}]}, {"state": "ok"}, {"unexpected": True}]:
+            self.assertFalse(fleet.valid_record(row | invalid))
 
     def test_private_export_treats_inactive_stale_and_unreported_separately(self):
         hosts = {"one": {"active": True}, "future": {"active": False}, "two": {"active": True}}
@@ -57,7 +82,7 @@ class FleetTests(unittest.TestCase):
             self.assertIsNone(server.deployments(now)["release"])
             (Path(tmp) / "release").write_text("a" * 40 + "\trefs/heads/forge-release\n")
             row = fleet.record({}, SAMPLE, now)
-            (Path(tmp) / "reports.json").write_text(json.dumps({"one": row, "future": row, "unlisted": row}))
+            (Path(tmp) / "reports.json").write_text(json.dumps({"one": row, "future": row, "two": {}, "unlisted": row}))
             view = server.deployments(now + 2)
             self.assertEqual(view["release"], SAMPLE["revision"])
             self.assertFalse(view["machines"][0]["stale"])

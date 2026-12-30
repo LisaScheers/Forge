@@ -8,6 +8,8 @@ import socketserver
 import time
 from urllib.parse import urlsplit
 
+from fleet import valid_record
+
 ROOT = Path(__file__).parent
 STATUS = Path(os.environ.get("DASH_STATUS", "/var/lib/home-dashboard-status"))
 
@@ -25,12 +27,12 @@ def deployments(now):
         pass
     try:
         reports = json.loads((STATUS / "reports.json").read_text())
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         reports = {}
     machines = []
     for name, info in inventory.items():
         machine = {"name": name, **info}
-        if info["active"] and isinstance(reports, dict) and name in reports:
+        if info["active"] and isinstance(reports, dict) and valid_record(reports.get(name)):
             report = reports[name]
             machine["report"] = report
             machine["stale"] = not 0 <= now - report["seen"] < 360
