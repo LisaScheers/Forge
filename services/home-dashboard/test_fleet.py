@@ -1,0 +1,107 @@
+import http.client
+import json
+import os
+from pathlib import Path
+import socket
+import tempfile
+import threading
+import time
+import unittest
+from unittest.mock import patch
+
+import fleet
+import report
+import server
+
+
+SAMPLE = {"revision": "a" * 40, "generation": 12, "system": "1" * 32,
+          "state": "automatic", "reboot": False}
+
+
+class FleetTests(unittest.TestCase):
+    def test_strict_payload(self):
+        self.assertTrue(fleet.valid(SAMPLE))
+        self.assertTrue(fleet.valid(SAMPLE | {"revision": "uncommitted", "reboot": None, "generation": None}))
+        for invalid in [{"name": "another"}, {"revision": "main"}, {"system": "/etc/passwd"},
+                        {"seen": 123}, {"generation": True}, {"reboot": "yes"}, {"state": ["ok"]}]:
+            self.assertFalse(fleet.valid(SAMPLE | invalid))
+
+    def test_history_includes_rollback_but_not_heartbeats(self):
+        initial = fleet.record({}, SAMPLE, 10)
+        current = fleet.record(initial, SAMPLE | {"state": "pending"}, 11)
+        self.assertEqual(current["seen"], 11)
+        self.assertEqual(current["history"], initial["history"])
+        for n in range(13, 30):
+            current = fleet.record(current, SAMPLE | {"generation": n}, n)
+        restored = fleet.record(current, SAMPLE, 30)
+        self.assertEqual([r["generation"] for r in restored["history"]], [12, *range(29, 20, -1)])
+
+    def test_profile_and_boot_drift(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            system = root / "system-17-link"
+            profile = root / "system"
+            system.mkdir()
+            profile.symlink_to(system.name)
+            self.assertEqual(report.generation(system, profile), 17)
+            self.assertIsNone(report.generation(root, profile))
+            self.assertIsNone(report.reboot_needed(system, root / "missing"))
+            self.assertFalse(report.reboot_needed(system, system))
+            self.assertTrue(report.reboot_needed(system, root))
+
+    def test_private_export_treats_inactive_stale_and_unreported_separately(self):
+        hosts = {"one": {"active": True}, "future": {"active": False}, "two": {"active": True}}
+        now = int(time.time())
+        with tempfile.TemporaryDirectory() as tmp, patch.object(server, "STATUS", Path(tmp)), patch.dict(
+                os.environ, FORGE_HOSTS=json.dumps(hosts)):
+            self.assertIsNone(server.deployments(now)["release"])
+            (Path(tmp) / "release").write_text("a" * 40 + "\trefs/heads/forge-release\n")
+            row = fleet.record({}, SAMPLE, now)
+            (Path(tmp) / "reports.json").write_text(json.dumps({"one": row, "future": row, "unlisted": row}))
+            view = server.deployments(now + 2)
+            self.assertEqual(view["release"], SAMPLE["revision"])
+            self.assertFalse(view["machines"][0]["stale"])
+            self.assertEqual(len(view["machines"]), 3)
+            for machine in view["machines"][1:]:
+                self.assertNotIn("report", machine)
+            later = server.deployments(now + 700)
+            self.assertIsNone(later["release"])
+            self.assertTrue(later["machines"][0]["stale"])
+            self.assertEqual(later["machines"][0]["report"]["revision"], SAMPLE["revision"])
+
+    def test_peer_is_the_only_identity_and_history_survives_restart(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "api.sock"
+
+            def send(peer, payload=None, expected=403):
+                conn = http.client.HTTPConnection("localhost")
+                conn.sock = socket.socket(socket.AF_UNIX)
+                conn.sock.connect(str(path))
+                try:
+                    headers = {"X-Forge-Peer": peer, "X-Forwarded-For": "reader"}
+                    if payload is None:
+                        conn.request("GET", "/forge/status", headers=headers)
+                    else:
+                        conn.request("POST", "/forge/report", json.dumps(payload), headers)
+                    response = conn.getresponse()
+                    self.assertEqual(response.status, expected)
+                    return response.read()
+                finally:
+                    conn.close()
+
+            with fleet.Collector(path, root, {"writer": "one"}, "reader") as collector:
+                worker = threading.Thread(target=collector.serve_forever, daemon=True)
+                worker.start()
+                try:
+                    send("unknown", SAMPLE)
+                    send("writer", SAMPLE | {"host": "another"}, 400)
+                    send("writer", SAMPLE, 204)
+                    send("writer")
+                    data = json.loads(send("reader", expected=200))
+                    self.assertEqual(list(data), ["one"])
+                finally:
+                    collector.shutdown()
+                    worker.join()
+            with fleet.Collector(path, root, {"writer": "one"}, "reader") as collector:
+                self.assertEqual(collector.reports, data)

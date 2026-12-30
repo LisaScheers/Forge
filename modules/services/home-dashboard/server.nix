@@ -29,6 +29,7 @@ in {
       assert lib.assertMsg (staleAddresses == []) "home-dashboard catalog.json has addresses not in network.nook: ${toString staleAddresses}";
         pkgs.runCommand "home-dashboard-tests" {} ''
           ${pkgs.python3}/bin/python3 -B -m unittest discover -s ${tree} -v
+          ${pkgs.nodejs}/bin/node --check ${tree}/public/dashboard.js
           touch "$out"
         '';
   };

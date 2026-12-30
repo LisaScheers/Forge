@@ -16,6 +16,7 @@ in {
       name = host;
       includes = [
         aspects.base
+        aspects.deployment-reporter
         aspects.server
         aspects.authentik
         aspects.matrix

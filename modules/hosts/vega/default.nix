@@ -7,6 +7,7 @@
   host = "vega";
   system = "aarch64-darwin";
 in {
+  network.${host}.tailscale = "100.111.231.48";
   den.hosts.${system}.${host} = {
     instantiate = inputs.nix-darwin.lib.darwinSystem;
     deploy = {
@@ -19,6 +20,7 @@ in {
       name = host;
       includes = [
         aspects.base
+        aspects.deployment-reporter
         aspects.home-manager
       ];
       darwin = {

@@ -17,6 +17,7 @@ in {
       name = host;
       includes = [
         aspects.base
+        aspects.deployment-reporter
         aspects.server
         aspects.home-manager
         aspects.cognee-backup

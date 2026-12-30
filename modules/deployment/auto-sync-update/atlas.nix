@@ -1,4 +1,4 @@
-{inputs, ...}: {
+{
   flake.modules.nixos.atlas-local = {
     config,
     pkgs,
@@ -12,7 +12,6 @@
       flakeHost = "atlas";
     }) rebuild;
   in {
-    environment.etc."forge/revision".text = inputs.self.rev or "uncommitted";
     assertions = [
       {
         assertion = !(config.services.comin.enable or false) && !config.system.autoUpgrade.enable;

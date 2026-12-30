@@ -3,12 +3,39 @@ from http.server import BaseHTTPRequestHandler
 import json
 import os
 from pathlib import Path
+import re
 import socketserver
 import time
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).parent
 STATUS = Path(os.environ.get("DASH_STATUS", "/var/lib/home-dashboard-status"))
+
+
+def deployments(now):
+    inventory = json.loads(os.environ.get("FORGE_HOSTS", "{}"))
+    release = None
+    try:
+        path = STATUS / "release"
+        fields = path.read_text().split()
+        if (len(fields) == 2 and fields[1] == "refs/heads/forge-release"
+                and re.fullmatch("[a-f0-9]{40}", fields[0]) and 0 <= now - path.stat().st_mtime < 600):
+            release = fields[0]
+    except (OSError, ValueError):
+        pass
+    try:
+        reports = json.loads((STATUS / "reports.json").read_text())
+    except (OSError, ValueError):
+        reports = {}
+    machines = []
+    for name, info in inventory.items():
+        machine = {"name": name, **info}
+        if info["active"] and isinstance(reports, dict) and name in reports:
+            report = reports[name]
+            machine["report"] = report
+            machine["stale"] = not 0 <= now - report["seen"] < 360
+        machines.append(machine)
+    return {"release": release, "machines": machines}
 
 
 def read_view(private):
@@ -52,6 +79,7 @@ class Handler(BaseHTTPRequestHandler):
             view = read_view(private)
             if private:
                 view["user"] = user
+                view["fleet"] = deployments(time.time())
             self.reply(200, json.dumps(view, ensure_ascii=False).encode())
         elif route == "/login":
             self.send_response(302)
