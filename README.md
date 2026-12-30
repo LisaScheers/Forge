@@ -2,8 +2,8 @@
 
 ## About
 
-This flake manages Nook, Atlas, Vega, and Asterion. Altair no longer exists and
-is not a flake output.
+Forge manages Atlas and Nook (servers), Asterion (Asahi Linux), Vega (personal
+Mac) and Lyra (work Mac). Altair has been retired.
 
 [Asterion](docs/asterion.md) is the installed Asahi configuration for the
 16-inch M3 Pro MacBook Pro, with a dedicated live installer image. Installation is
@@ -22,10 +22,16 @@ system settings, home settings, packages, checks, and inputs together.
 the reusable capabilities it selects, its users and deployment overrides.
 Each user's aspect supplies both integrated and standalone Home Manager.
 Lisa shares her shell, editors and tools across three homes. Vega and Asterion
-also select `workstation` for Java, Ghostty, Zed, SSH keys and 1Password.
+also select `workstation` for Java, Ghostty, Zed and 1Password, plus their SSH keys.
 Vega keeps these CLI tools in Lisa's home and GUI apps in
 `/Applications/Nix Apps`. Nook's Codex account has its own restricted
-integrated home. Atlas has no Home Manager users.
+integrated home. Atlas and Nook share the `server` role for headless SSH,
+sudo and nginx policy. Atlas has no Home Manager users.
+
+[Lyra](docs/releases.md#lyra) selects only `lix` and `dev-tools`. Its Apple
+Silicon configuration installs the same development CLI tools system-wide
+that Vega and Asterion select through Home Manager. It manages no account,
+personal network, credentials or remote builders.
 
 Read the [migration and diagrams](docs/migration.md), [release and recovery
 guide](docs/releases.md), [agent configuration](docs/agents.md) and
@@ -36,15 +42,20 @@ configurations and [Vimjoyer's examples](https://vimjoyer.com/nix/):
 
 | Directory | Contents |
 | --- | --- |
-| `modules/flake/` | Inputs, Den integration, base system settings, package sets, checks, CI, deployment |
-| `modules/hosts/<host>/` | Den hosts, users, capability selection, machine settings |
-| `modules/homes/` | Lisa's settings, the shared `workstation` aspect, XDG settings, macOS mutable preferences |
+| `modules/den/` | Den integration, schemas, Home Manager routing, diagrams and compatibility exports |
+| `modules/flake/` | Inputs, package sets, overlays and source helpers |
+| `modules/hosts/<host>/` | Composition, machine settings, local hardware and disks |
+| `modules/users/` | Shared user settings, per-machine homes and restricted service accounts |
+| `modules/roles/` | Compositions for the private fleet (`base`), interactive homes (`workstation`) and headless hosts (`server`) |
+| `modules/system/` | Lix, networking and macOS integration |
+| `modules/deployment/` | Comin, guarded Atlas updater, deploy-rs and deployment tests |
+| `modules/checks/` | Fleet invariants, CI routing, lint and script tests |
 | `modules/shell/` | Git, Bash, Zsh, Nushell, prompts, direnv, package lookup |
 | `modules/development/` | Editors, AI tools, development shell, local helpers; vendored pstack skills under `ai-skills/pstack/` |
-| `modules/desktop/` | Terminal, theme, fonts, desktop settings |
+| `modules/desktop/` | Terminal, theme, fonts, desktop settings and mutable preferences |
 | `modules/services/<feature>/` | Related server, authentication, proxy, or collector pieces |
 | `modules/security/` | Agenix, SSH, GnuPG, 1Password |
-| `modules/hardware/` | Host hardware, disk support, Apple Silicon installers |
+| `modules/hardware/` | Shared disk support, Apple Silicon platform and installers |
 | `services/<name>/` | Source and tests of daemons and web apps that modules run on a host (Python services, catalogs), with the app's Authentik blueprint |
 | `tools/<name>/` | Source and tests of command-line tools installed on workstations (Chrome tab bridge, Forgejo API) |
 | `scripts/`, `tests/` | Operator scripts run from a checkout (deploy, switch, hardware import, Asterion's tethered boot), and their tests |
@@ -59,10 +70,13 @@ in `flake.modules.nixos.<host>-local` or a hardware module. A feature can
 contribute settings directly to `flake.modules.homeManager.lisa-vega-local`
 without becoming a reusable aspect. The class modules merge through
 flake-parts. The Den host and user declarations select them explicitly.
+In a feature directory, put reusable behavior in `default.nix`, host bindings
+in `<host>.nix` and tests alongside them. For example, see
+[`deployment/comin`](modules/deployment/comin/) and [`services/matrix`](modules/services/matrix/).
 
 `just diagram nook` or `just diagram lisa@vega` emits a Mermaid graph of
 resolved capabilities. `just features nook` lists direct contributions,
-including local settings. Use `just features base`, `just features lisa home`
+including local settings. Use `just features server`, `just features lisa home`
 and `just features workstation home` to inspect specific capabilities.
 `flake.modules` retains the public class modules. The optional local gateway
 `lisa-proxy` is exercised by `checks.lisa-proxy-profile` and selected by no
@@ -94,7 +108,7 @@ secret-rekey`. Narrowing recipients does not revoke access to older revisions in
 Git; rotate the credential itself when a former recipient must lose access.
 
 CI targets are declared beside their home or installer output, and
-`modules/flake/deploy.nix` adds one per deployed host. The CI module maps those
+`modules/deployment/deploy-rs.nix` adds one per Den host. The CI module maps those
 targets to native runners without evaluating host builds. A target lists the
 flake checks that share its closure, such as a host's toplevel and deploy-rs
 checks, and its job builds them together; evaluation fails if a listed check
@@ -145,8 +159,8 @@ Each kind of addition touches these places:
 
 - **Host** — declare `den.hosts.<system>.<host>` in
   `modules/hosts/<host>/default.nix`. Select aspects and hardware, declare
-  users and add `network.<host>` for reachable machines. The deployment
-  schema uses the network login by default. For NixOS create
+  users and add `network.<host>` for reachable machines. Set `deploy.enable`
+  only for deploy-rs recovery. The SSH login defaults to the network login. For NixOS create
   `modules/hosts/<host>/hardware.nix` declaring `flake.modules.nixos.<host>-hardware`.
   `just hardware-config <host> <file>` then
   refreshes it from generated output. Add the host key to
@@ -230,7 +244,7 @@ Read [the rollout and recovery procedure](docs/releases.md) first.
 During migration Atlas's installed updater still follows main. Hold it
 before merging. After cutover, only an approved, fully validated promotion
 advances `forge-release`. Asterion confirms locally, Nook follows with Comin,
-and Atlas uses its guarded timer. Vega stays local and manual.
+and Atlas uses its guarded timer. Vega and Lyra stay local and manual.
 
 For explicitly approved manual recovery use the pinned deploy-rs app via
 these single-host recipes. A switch or test on a Comin host leaves a
@@ -257,7 +271,10 @@ lock workflow advances every pin that is not frozen. Hold one with
 `just tack freeze <pin>`, advance it later with `just update <pin>` (it stays
 frozen at the new revision) and release it with `just tack unfreeze <pin>`.
 
-Every Den host has one deploy-rs node. Override `deploy.sshUser`,
+Every Den host gets a native closure check and CI job. Only hosts with
+`deploy.enable = true` get a deploy-rs node. Lyra builds with
+`nix build --no-link .#darwinConfigurations.lyra.system` after `just prepare`.
+For a deploy-rs node, override `deploy.sshUser`,
 `deploy.hostname` or `deploy.interactiveSudo` on the host when needed.
 The platform comes from
 the host's own configuration and selects the deploy-rs activation, the `<host>`

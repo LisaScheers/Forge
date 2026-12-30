@@ -62,7 +62,7 @@ encrypted backup. Cognee's own model calls also go through the gateway.
 
 ## Session backup
 
-`modules/services/session-backup.nix` backs up `~/.claude/projects`,
+`modules/services/session-backup/vega-to-nook.nix` backs up `~/.claude/projects`,
 `~/.codex/sessions` and `~/.codex/archived_sessions` from Vega to Nook every day
 at 04:45, with restic. Snapshots are deduplicated, so each day stores only what
 changed, and restic keeps 14 daily, 8 weekly and 12 monthly snapshots.
@@ -160,7 +160,7 @@ session.
 
 ## MCP servers
 
-`modules/development/mcp.nix` declares the shared servers once: Cognee (personal
+`modules/development/mcp/default.nix` declares the shared servers once: Cognee (personal
 memory, OAuth through Authentik; Nook's Codex service gets it too), Clerk,
 `mcp-nixos` (NixOS, Home Manager and nix-darwin package and option lookup),
 webmcp (a Nix-packaged bundle, so nothing is fetched from npm at run time,

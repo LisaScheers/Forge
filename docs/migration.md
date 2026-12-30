@@ -25,7 +25,12 @@ flowchart LR
 ```mermaid
 flowchart LR
   T[Tack + flake-parts + import-tree] --> F[Den hosts, users, homes and aspects]
-  F --> H[NixOS / Darwin + integrated Home Manager]
+  F --> H[Private hosts with base]
+  H --> W[Vega and Asterion workstation homes]
+  H --> B[Atlas and Nook server role]
+  F --> L[Lyra local Darwin rebuild]
+  W --> T2[dev-tools in Home Manager]
+  L --> T3[dev-tools system-wide]
   F --> S[Standalone homes]
   T --> I[Apple installer modules]
   H --> V[Vega local switch]
@@ -52,10 +57,11 @@ flowchart LR
 
 ## Implemented boundaries
 
-- `den.hosts` is the only fleet registration. Host schema options describe SSH exceptions. Den constructs the systems and discovers integrated users. The user aspect is passed to the matching `den.homes` entry. Standalone evaluation keeps the original per-system package set and remains independent of the installed OS. The Apple installer stack stays outside the deployable fleet.
-- Shared roles, class modules with configurable options and cross-platform settings belong in `den.aspects`. Examples include `workstation`, `nginx`, `forge-comin`, `matrix` and the backup reader and pull roles. Single-machine bindings stay in the host or user entity and ordinary flake-parts class modules. Den synthesizes empty registry entries for entities. The compatibility exports resolve the actual inline aspects instead.
-- The old custom profile types, individual system and standalone-home constructors and separate deploy host registry are gone. `modules/flake/profiles.nix` retains the public module names and direct source lookup. The network registry still owns addresses and SSH aliases. Packages, overlays, agenix readers, import-tree, hardware and CI routing remain feature-owned.
-- `just diagram atlas`, `just diagram nook`, `just diagram vega`, `just diagram asterion` and `just diagram lisa@vega` (also Asterion and Nook) emit live Mermaid using Den capture and den-diagram. Each projection uses the entity's actual class. A capability graph shows selected roles. Use `just features nook` or `just features lisa-asterion home` for direct settings and hardware source files.
+- `den.hosts` is the only fleet registration. Host schema options make deploy-rs opt-in and describe SSH exceptions. Den constructs the systems and discovers integrated users. The user aspect is passed to the matching `den.homes` entry. Standalone evaluation keeps the original per-system package set and remains independent of the installed OS. The Apple installer stack stays outside the deployable fleet.
+- Shared roles, class modules with configurable options and cross-platform settings belong in `den.aspects`. Examples include `server`, `workstation`, `nginx`, `forge-comin`, `matrix` and the backup reader and pull roles. Single-machine bindings stay in the host or user entity and ordinary flake-parts class modules. Den synthesizes empty registry entries for entities. The compatibility exports resolve the actual inline aspects instead.
+- `modules/roles/server.nix` selects nginx and sets shared TLS, proxy, SSH and sudo policy. Trusted keys, firewall openings, monitoring targets and deployment mechanisms stay explicit on each server. The private `base` opts into agenix and networking. Lyra shares Lix and developer packages without selecting that role. Den's explicit class routing prevents a user's Darwin-capable aspect from also installing its packages on the host.
+- The old custom profile types, individual system and standalone-home constructors and separate deploy host registry are gone. `modules/den/exports.nix` retains the public module names and direct source lookup. The network registry still owns addresses and SSH aliases. Packages, overlays, agenix readers, import-tree, hardware and CI routing remain feature-owned.
+- `just diagram atlas`, `just diagram nook`, `just diagram vega`, `just diagram lyra`, `just diagram asterion` and `just diagram lisa@vega` (also Asterion and Nook) emit live Mermaid using Den capture and den-diagram. Each projection uses the entity's actual class. A capability graph shows selected roles. Use `just features nook` or `just features lisa-asterion home` for direct settings and hardware source files.
 - Keep the small [Comin executor patch](../packages/forge-comin/executor.patch) under review on every bump. It gates the immutable Git source before evaluation and delegates Linux profile changes to the shared transaction. Upstream's pre-deployment hook runs after evaluation, and its normal profile pruning is inappropriate for Forge's deploy-rs recovery generations. The protected release branch is mandatory even on manual-confirmation hosts. Both services root patched trees in `/var/lib/forge`. Lix's normal generation GC policy still applies.
 - Atlas retains its tested mail, lock, maintenance and delayed reboot machinery. Replacing it today would require a parallel scheduler and mail integration around Comin. A future replacement must pass the same updater VM contract, including existing countdowns and interrupted recovery. No second poller is installed.
 - See [releases and recovery](releases.md) for the trust model, input provisioning, staged rollout and per-host rollback. Verification details are in [the migration report](migration-results.md).

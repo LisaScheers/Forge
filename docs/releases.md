@@ -5,11 +5,34 @@
 | Host | Ordinary operation | Hold or fallback |
 | --- | --- | --- |
 | Vega | Local `just switch` with confirmation in Apple Terminal | Keep the prior Darwin generation |
+| Lyra | Local manual nix-darwin rebuild on the work Mac | Keep the prior Darwin generation, no deploy-rs node |
 | Asterion | Comin polls every five minutes and builds the latest release. Root confirms the switch. | Persistent hold and local switch or deploy-rs |
 | Nook | Comin switches a promoted release without a second approval on the machine | Persistent hold and deploy-rs |
 | Atlas | Guarded timer checks the same branch every 3,000 seconds | Persistent database marker, timer pause and deploy-rs |
 
 The servers pull independently of Vega, the AI SSH agent and 1Password. A sleeping host can skip intermediate releases. Each release must support upgrades from the last installed generation. Stage schema changes with compatible intermediate versions and confirm every affected host before releasing a dependent change.
+
+## Lyra
+
+Lyra is an independent Apple Silicon work Mac. Confirm the architecture,
+permission to manage the Nix daemon and the hostname `lyra` before the first
+switch. The system uses Lix and installs Just, Alejandra, nil, ripgrep, tree,
+pnpm, Node.js 24, oxlint and oxfmt. It leaves local users and their dotfiles
+alone. It has no Forge SSH identity, private builder, Home Manager user,
+agenix secrets or pull service.
+
+Build from a reviewed checkout with `just prepare` and
+`nix build --no-link .#darwinConfigurations.lyra.system`. Inspect the selection
+with `just diagram lyra` and `just features dev-tools darwin`. The build
+requires no macOS short username. For an existing nix-darwin installation,
+record the current generation with `darwin-rebuild --list-generations`.
+Only with explicit approval on the work Mac, run
+`sudo darwin-rebuild switch --flake .#lyra` locally. Check the hostname,
+`nix --version`, `node --version` and access to the existing account.
+Use `sudo darwin-rebuild --switch-generation N` to restore the prior generation
+with approval. On a first installation, preserve the pre-install configuration
+and recovery path before introducing nix-darwin. The Vega-specific Terminal
+launcher and deploy-rs recipes do not apply to Lyra.
 
 ## Trust boundary and initial setup
 

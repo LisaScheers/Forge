@@ -1,6 +1,6 @@
 # Forge: rules for coding agents
 
-This flake configures Nook, Atlas, Vega and Asterion. Lisa's global instructions
+This flake configures Nook, Atlas, Vega, Lyra and Asterion. Lisa's global instructions
 still apply; this file adds what is specific to this repository. The
 [README](README.md) explains the layout, and [docs/agents.md](docs/agents.md)
 explains how the agents themselves are configured.
@@ -37,7 +37,7 @@ Run the narrowest check that proves the change, then `just lint`:
 | --- | --- |
 | Agent clients, MCP, skills, instructions | `nix build .#checks.aarch64-darwin.agent-policy` |
 | A home profile | `nix build '.#homeConfigurations."lisa@vega".activationPackage' --no-link` |
-| A host | `just deploy-build HOST` (Linux builds use the configured remote builders) |
+| A host | For Lyra use `nix build --no-link .#darwinConfigurations.lyra.system`. Otherwise use `just deploy-build HOST` (Linux builds use the configured remote builders) |
 | A service under `services/` | its `checks.<system>.<name>` from the module that runs it |
 | Everything on this system | `just check` |
 
