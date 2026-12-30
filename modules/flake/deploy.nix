@@ -4,32 +4,17 @@
   lib,
   ...
 }: let
-  # Each host module sets deploy.hosts.<host>; its platform comes from its own
-  # configuration, so it is declared only once.
-  hosts = config.deploy.hosts;
-  darwinConfigurations = config.flake.darwinConfigurations or {};
-  nixosConfigurations = config.flake.nixosConfigurations or {};
-  outputOf = host:
-    assert lib.assertMsg (darwinConfigurations ? ${host} != nixosConfigurations ? ${host})
-    "deploy.hosts.${host} needs exactly one NixOS or nix-darwin configuration of that name";
-      if darwinConfigurations ? ${host}
-      then {
-        kind = "darwin";
-        collection = "darwinConfigurations";
-        toplevel = ["system"];
-      }
-      else {
-        kind = "nixos";
-        collection = "nixosConfigurations";
-        toplevel = ["config" "system" "build" "toplevel"];
-      };
-  configurationOf = host: config.flake.${(outputOf host).collection}.${host};
-  systemOf = host: (configurationOf host).pkgs.stdenv.hostPlatform.system;
-  activate = host: inputs.deploy-rs.lib.${systemOf host}.activate.${(outputOf host).kind} (configurationOf host);
-  # scripts/deploy.sh pauses Atlas's updater through the `atlas` SSH alias, the
-  # same name deploy-rs connects to. Asserted here so the host checks see it too.
-  deploy = assert lib.assertMsg ((hosts.atlas.hostname or "atlas") == "atlas")
-  "deploy.hosts.atlas.hostname must stay \"atlas\": scripts/deploy.sh reaches Atlas's updater through that SSH alias"; {
+  fleet = lib.concatMap lib.attrValues (lib.attrValues config.den.hosts);
+  hosts = assert lib.assertMsg (lib.allUnique (map (host: host.name) fleet)) "Deploy targets need unique host names";
+    lib.listToAttrs (map (host: lib.nameValuePair host.name host) fleet);
+  configurationOf = name: lib.getAttrFromPath hosts.${name}.intoAttr config.flake;
+  systemOf = name: hosts.${name}.system;
+  toplevel = name:
+    if hosts.${name}.class == "darwin"
+    then ["system"]
+    else ["config" "system" "build" "toplevel"];
+  activate = name: inputs.deploy-rs.lib.${systemOf name}.activate.${hosts.${name}.class} (configurationOf name);
+  deploy = assert lib.assertMsg (hosts.atlas.deploy.hostname == "atlas") "The Atlas timer guard uses the atlas SSH alias"; {
     autoRollback = true;
     magicRollback = true;
     activationTimeout = 600;
@@ -38,13 +23,13 @@
     nodes =
       lib.mapAttrs (host: node:
         {
-          inherit (node) hostname sshUser;
+          inherit (node.deploy) hostname sshUser;
           profiles.system = {
             user = "root";
             path = activate host;
           };
         }
-        // lib.optionalAttrs node.interactiveSudo {inherit (node) interactiveSudo;})
+        // lib.optionalAttrs node.deploy.interactiveSudo {inherit (node.deploy) interactiveSudo;})
       hosts;
   };
 
@@ -53,11 +38,27 @@
   hostChecks = host: let
     checks = inputs.deploy-rs.lib.${systemOf host}.deployChecks (deploy // {nodes = {${host} = deploy.nodes.${host};};});
   in {
-    ${host} = lib.getAttrFromPath (outputOf host).toplevel (configurationOf host);
+    ${host} = lib.getAttrFromPath (toplevel host) (configurationOf host);
     "deploy-schema-${host}" = checks.deploy-schema;
     "deploy-activate-${host}" = checks.deploy-activate;
   };
 in {
+  den.schema.host.imports = [
+    ({name, ...}: {
+      options.deploy = {
+        hostname = lib.mkOption {
+          type = lib.types.str;
+          default = name;
+        };
+        sshUser = lib.mkOption {
+          type = lib.types.str;
+          default = config.network.${name}.ssh.user;
+          defaultText = lib.literalExpression "config.network.<host>.ssh.user";
+        };
+        interactiveSudo = lib.mkEnableOption "prompting for sudo during activation";
+      };
+    })
+  ];
   flake.deploy = deploy;
 
   flake.deploySystems = lib.mapAttrs (host: _: systemOf host) hosts;
@@ -65,7 +66,7 @@ in {
   ci.targets =
     lib.mapAttrsToList (host: _: {
       # For example nixosConfigurations."atlas".config.system.build.toplevel.
-      target = lib.concatStringsSep "." ([(outputOf host).collection ''"${host}"''] ++ (outputOf host).toplevel);
+      target = lib.concatStringsSep "." ([(builtins.head hosts.${host}.intoAttr) ''"${host}"''] ++ (toplevel host));
       system = systemOf host;
       checks = builtins.attrNames (hostChecks host);
     })

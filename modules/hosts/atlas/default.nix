@@ -9,13 +9,11 @@ in {
       identityFile = "~/.ssh/lisa@atlas.pub";
     };
   };
-  den.hosts.${system}.${host} = {
-  };
+  den.hosts.${system}.${host} = {};
   den.aspects.${host} = {
     includes = [
       config.den.aspects.atlas-hardware
     ];
     nixos.networking.hostName = host;
   };
-  deploy.hosts.${host} = {};
 }

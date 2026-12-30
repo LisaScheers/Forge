@@ -20,5 +20,4 @@ in {
     ];
     nixos.networking.hostName = host;
   };
-  deploy.hosts.${host} = {};
 }

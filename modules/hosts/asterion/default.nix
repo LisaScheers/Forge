@@ -3,6 +3,7 @@
   system = "aarch64-linux";
 in {
   den.hosts.${system}.${host} = {
+    deploy.sshUser = "root";
     users.lisa = {};
   };
   den.aspects.${host} = {
@@ -16,5 +17,4 @@ in {
     ];
     nixos.networking.hostName = host;
   };
-  deploy.hosts.${host}.sshUser = "root";
 }
