@@ -303,6 +303,15 @@
     };
     lint = {
       enable = true;
+      # Codeberg's Git endpoint times out on cold CI runners. The commit
+      # archive unpacks to the same fixed-output tree pinned by Nixpkgs.
+      package = pkgs.vimPlugins.nvim-lint.overrideAttrs (old: {
+        src = pkgs.fetchzip {
+          inherit (old.src) name;
+          url = "https://codeberg.org/mfussenegger/nvim-lint/archive/${old.src.rev}.tar.gz";
+          hash = old.src.outputHash;
+        };
+      });
       autoInstall.enable = true;
       autoInstall.overrides.oxlint = oxlint;
       linters.oxlint.cmd = lib.getExe oxlint;
