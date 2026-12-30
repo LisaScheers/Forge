@@ -12,6 +12,7 @@ in {
       turnSecretFile = config.age.secrets.matrix-turn-secret.path;
       volume = {
         enable = true;
+        marker = "atlas-matrix-volume-v1";
         device = "/dev/disk/by-id/scsi-0HC_Volume_107199635";
       };
     };

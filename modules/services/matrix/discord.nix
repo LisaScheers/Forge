@@ -8,6 +8,9 @@
       enable = true;
       initialBackfillLimit = 90000;
     };
+    services.mautrix-discord.settings.bridge.permissions = lib.mkIf config.forge.matrix.discord.enable {
+      "@lisa:${config.networking.domain}" = "admin";
+    };
     age.secrets.discord-bridge-env = lib.mkIf config.forge.matrix.discord.enable {
       file = ../../security/agenix/secrets/atlas/discord-bridge-env.age;
       owner = "root";
@@ -78,10 +81,7 @@
             };
           };
           bridge = {
-            permissions = {
-              "*" = "relay";
-              "@lisa:${domain}" = "admin";
-            };
+            permissions."*" = "relay";
             # No guilds are linked by enabling the service. Each portal needs an
             # explicit access/history review before it is created.
             restricted_rooms = false;

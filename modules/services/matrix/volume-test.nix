@@ -10,6 +10,7 @@
         imports = [config.flake.modules.nixos.matrix-volume];
         forge.matrix.volume = {
           enable = true;
+          marker = "fixture-matrix-volume-v1";
           device = "/dev/disk/by-label/matrix-test";
         };
         services.matrix-synapse = {
@@ -53,7 +54,7 @@
         with subtest("initialized volume hosts real media"):
             machine.succeed("mkfs.ext4 -q -L matrix-test /dev/vdb; udevadm settle")
             machine.succeed("systemctl reset-failed; systemctl start srv-matrix.mount")
-            machine.succeed("printf '%s\\n' atlas-matrix-volume-v1 >/srv/matrix/.matrix-volume; chmod 0444 /srv/matrix/.matrix-volume")
+            machine.succeed("printf '%s\\n' fixture-matrix-volume-v1 >/srv/matrix/.matrix-volume; chmod 0444 /srv/matrix/.matrix-volume")
             try:
                 machine.succeed("systemctl start matrix-synapse")
             except Exception:
