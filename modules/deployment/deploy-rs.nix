@@ -7,6 +7,7 @@
   fleet = lib.concatMap lib.attrValues (lib.attrValues config.den.hosts);
   hosts = assert lib.assertMsg (lib.allUnique (map (host: host.name) fleet)) "Deploy targets need unique host names";
     lib.listToAttrs (map (host: lib.nameValuePair host.name host) fleet);
+  deployable = lib.filterAttrs (_: host: host.deploy.enable) hosts;
   configurationOf = name: lib.getAttrFromPath hosts.${name}.intoAttr config.flake;
   systemOf = name: hosts.${name}.system;
   toplevel = name:
@@ -30,22 +31,25 @@
           };
         }
         // lib.optionalAttrs node.deploy.interactiveSudo {inherit (node.deploy) interactiveSudo;})
-      hosts;
+      deployable;
   };
 
   # Per-host closure and deploy-rs checks; scripts/deploy.sh builds them before
   # deploying, and the host's CI job builds them together.
   hostChecks = host: let
     checks = inputs.deploy-rs.lib.${systemOf host}.deployChecks (deploy // {nodes = {${host} = deploy.nodes.${host};};});
-  in {
-    ${host} = lib.getAttrFromPath (toplevel host) (configurationOf host);
-    "deploy-schema-${host}" = checks.deploy-schema;
-    "deploy-activate-${host}" = checks.deploy-activate;
-  };
+  in
+    {
+      ${host} = lib.getAttrFromPath (toplevel host) (configurationOf host);
+    }
+    // lib.optionalAttrs hosts.${host}.deploy.enable {
+      "deploy-schema-${host}" = checks.deploy-schema;
+      "deploy-activate-${host}" = checks.deploy-activate;
+    };
 in {
   flake.deploy = deploy;
 
-  flake.deploySystems = lib.mapAttrs (host: _: systemOf host) hosts;
+  flake.deploySystems = lib.mapAttrs (host: _: systemOf host) deployable;
   flake.checks = lib.mkMerge (lib.mapAttrsToList (host: _: {${systemOf host} = hostChecks host;}) hosts);
   ci.targets =
     lib.mapAttrsToList (host: _: {

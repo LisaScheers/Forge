@@ -10,6 +10,7 @@ in {
   den.hosts.${system}.${host} = {
     instantiate = inputs.nix-darwin.lib.darwinSystem;
     deploy = {
+      enable = true;
       hostname = "localhost";
       sshUser = "lisa";
       interactiveSudo = true;

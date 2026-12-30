@@ -11,6 +11,7 @@ in {
     };
   };
   den.hosts.${system}.${host} = {
+    deploy.enable = true;
     aspect = {
       name = host;
       includes = [

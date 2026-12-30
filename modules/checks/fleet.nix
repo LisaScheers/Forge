@@ -21,6 +21,20 @@
     && c.systemd.services.comin.unitConfig.ConditionPathExists == ["/var/lib/forge/enable-comin" "!/var/lib/forge/hold"]
     && !(c.systemd.services ? nix-auto-sync-update)
     && !c.system.autoUpgrade.enable;
+  work = flake.darwinConfigurations.work.config;
+  isolated =
+    !(den.hosts.aarch64-darwin.work.hasAspect.forAnyClass den.aspects.base)
+    && !(work ? home-manager)
+    && !(work ? age)
+    && !(work ? forge.hosts)
+    && work.services.openssh.enable == null
+    && !work.services.tailscale.enable
+    && !work.nix.distributedBuilds
+    && work.nix.buildMachines == []
+    && !(flake.deploy.nodes ? work)
+    && !(flake.deploySystems ? work)
+    && flake.checks.aarch64-darwin ? work
+    && lib.any (job: job.target == ''darwinConfigurations."work".system'' && job.checks == ''checks.aarch64-darwin."work"'') flake.ciMatrix.include;
   releases =
     pull asterion "manual"
     && pull nook "without"
@@ -66,6 +80,7 @@ in {
   perSystem = {pkgs, ...}: {
     checks.fleet =
       assert lib.assertMsg (lib.hasInfix "workstation" flake.diagrams."lisa@vega" && !(lib.hasInfix "workstation" flake.diagrams."lisa@nook")) "Den home projections must be scoped by class and recipient";
+      assert lib.assertMsg isolated "Work must stay local and independent of personal fleet access";
       assert lib.assertMsg servers "Server membership or SSH and sudo policy changed";
       assert lib.assertMsg releases "A host accepts unintended deployments";
       assert lib.assertMsg homes "Home ownership or workstation routing changed";

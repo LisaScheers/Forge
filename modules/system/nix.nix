@@ -3,20 +3,24 @@
   inputs,
   ...
 }: let
-  base = {pkgs, ...}: {
+  lix = {pkgs, ...}: {
     # Lix releases from Nixpkgs are built by Hydra and come from cache.nixos.org.
     nix.package = pkgs.lixPackageSets.latest.lix;
-    nixpkgs.config.allowUnfree = true;
-    nixpkgs.overlays = [config.flake.overlays.default];
     nix.nixPath = ["nixpkgs=${inputs.nixpkgs}"];
     nix.settings.nix-path = ["nixpkgs=${inputs.nixpkgs}"];
     nix.registry.nixpkgs.flake = inputs.nixpkgs;
+  };
+  base = {
+    nixpkgs.config.allowUnfree = true;
+    nixpkgs.overlays = [config.flake.overlays.default];
     nix.gc = {
       automatic = true;
       options = "--delete-older-than 14d";
     };
   };
 in {
+  den.aspects.lix.nixos = lix;
+  den.aspects.lix.darwin = lix;
   den.aspects.base.nixos = {
     imports = [base];
     # After Atlas's 03:00 UTC pg_dumpall and Nook's 04:30 UTC backup pull.

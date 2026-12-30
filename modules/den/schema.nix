@@ -7,6 +7,7 @@
   den.schema.host.imports = [
     ({name, ...}: {
       options.deploy = {
+        enable = lib.mkEnableOption "manual recovery through deploy-rs";
         hostname = lib.mkOption {
           type = lib.types.str;
           default = name;

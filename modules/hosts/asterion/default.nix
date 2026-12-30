@@ -4,6 +4,7 @@
   system = "aarch64-linux";
 in {
   den.hosts.${system}.${host} = {
+    deploy.enable = true;
     deploy.sshUser = "root";
     aspect = {
       name = host;

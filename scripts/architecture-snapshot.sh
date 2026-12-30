@@ -38,7 +38,7 @@ for collection in nixosConfigurations darwinConfigurations; do
     platform = h.pkgs.stdenv.hostPlatform.system;
     nix = c.nix.package.drvPath;
     users = names c.users.users;
-    secrets = builtins.mapAttrs (_: v: { inherit (v) owner group mode path; }) c.age.secrets;
+    secrets = builtins.mapAttrs (_: v: { inherit (v) owner group mode path; }) (c.age.secrets or {});
     systemPackages = packages c.environment.systemPackages;
     networking = builtins.mapAttrs (_: sort) (c.networking.hosts or {});
     tcp = sort (c.networking.firewall.allowedTCPPorts or []);
