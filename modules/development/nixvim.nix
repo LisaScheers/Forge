@@ -1,4 +1,18 @@
 {inputs, ...}: {
+  # Codeberg Git fetches time out on cold runners. Use the same pinned
+  # trees via commit archives, including nvim-dap's indirect consumers.
+  overlays.nvim-codeberg = final: prev: {
+    vimPlugins = prev.vimPlugins.extend (_: plugins:
+      final.lib.genAttrs ["nvim-lint" "nvim-dap" "nvim-dap-python"] (name:
+        plugins.${name}.overrideAttrs (old: {
+          src = final.fetchzip {
+            inherit (old.src) name;
+            url = "${final.lib.removeSuffix "/" old.src.url}/archive/${old.src.rev}.tar.gz";
+            hash = old.src.outputHash;
+          };
+        })));
+  };
+
   perSystem = {
     system,
     pkgs,
