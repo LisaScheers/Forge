@@ -9,6 +9,10 @@
   inherit (den.lib.aspects) resolve;
   hosts = lib.concatMap lib.attrValues (lib.attrValues den.hosts);
 
+  # Den synthesizes empty aspect entries for registered entities, even
+  # when they have an explicit inline aspect. Export the real ones below.
+  capabilities = removeAttrs den.aspects (map (h: h.name) hosts ++ lib.concatMap builtins.attrNames (lib.attrValues den.homes));
+
   # These exports are for consumers of the original flake.modules API.
   # Den builds the fleet directly from each entity's aspect.
   shared = class:
@@ -16,7 +20,7 @@
       imports =
         [(resolve class aspect)]
         ++ lib.optional (name == "home-manager") inputs.home-manager."${class}Modules".home-manager;
-    }) (lib.filterAttrs (_: aspect: aspect ? ${class}) den.aspects);
+    }) (lib.filterAttrs (_: aspect: aspect ? ${class}) capabilities);
   forHost = host: let
     inherit (host) class name;
     users = lib.filterAttrs (_: user: builtins.elem "homeManager" user.classes) host.users;

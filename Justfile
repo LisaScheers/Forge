@@ -50,6 +50,11 @@ prepare:
 tree:
     nix flake show
 
+# Render a Den dependency graph as Mermaid, e.g. just diagram lisa@vega.
+[group('flake')]
+diagram entity:
+    nix eval --raw ".#diagrams.\"$1\""
+
 # List the files that bind a profile directly, for example `just features nook`
 # or `just features lisa home`; profiles it imports, such as base, list under
 # their own names.
