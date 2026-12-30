@@ -60,13 +60,17 @@
           };
           virtualisation.memorySize = 2048;
           virtualisation.writableStore = true;
-          environment.systemPackages = [pkgs.git];
+          environment.systemPackages = [
+            pkgs.git
+            (pkgs.callPackage ../../../packages/forge-comin/health.nix {})
+          ];
           system.stateVersion = "26.05";
         };
         testScript = ''
           start_all()
           machine.wait_for_unit("multi-user.target")
           machine.fail("systemctl is-active comin")
+          machine.fail("comin-health")
           machine.succeed("ln -s $(readlink -f /run/current-system) /run/original")
           machine.succeed("nix-env -p /nix/var/nix/profiles/system --set $(readlink -f /run/current-system)")
           machine.succeed("git init -b main /root/origin; mkdir /root/origin/.tack; cp ${flake} /root/origin/flake.nix; cp ${tack} /root/origin/.tack/default.nix")
@@ -98,6 +102,7 @@
               confirm()
               machine.wait_until_succeeds("grep -qx one /run/activations && test ! -f /var/lib/forge/hold", timeout=45)
               machine.fail("grep testing /run/activations")
+              machine.wait_until_succeeds("comin-health", timeout=15)
 
           with subtest("offline catch-up and materialization after GC"):
               machine.succeed("systemctl stop comin; patched=$(readlink -e /var/lib/forge/patched); rm /var/lib/forge/patched; nix-store --gc >/dev/null 2>&1 && test ! -e $patched")
@@ -121,6 +126,7 @@
               commit("broken")
               machine.wait_until_succeeds("journalctl -u comin | grep 'fixture-broken.*failed'", timeout=45)
               machine.fail("grep broken /run/activations")
+              machine.wait_until_succeeds("! comin-health", timeout=15)
               commit("fail")
               confirm()
               machine.wait_until_succeeds("grep -qx fail /run/activations && test $(tail -1 /run/activations) = three", timeout=45)
@@ -131,6 +137,8 @@
               machine.succeed("rm /var/lib/forge/hold; systemctl start comin")
               confirm()
               machine.wait_until_succeeds("grep -qx fixed /run/activations && test ! -f /var/lib/forge/hold", timeout=45)
+
+              machine.wait_until_succeeds("comin-health", timeout=15)
 
           with subtest("service regression despite successful switch"):
               commit("unhealthy")

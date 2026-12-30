@@ -57,14 +57,7 @@
           '');
         }
       ];
-    comin = pkgs.writeShellScript "comin-health" ''
-      set -eo pipefail
-      ${pkgs.curl}/bin/curl -fsS --max-time 10 http://127.0.0.1:4243/metrics |
-        ${pkgs.gawk}/bin/awk '
-          /^comin_last_fetch_failed[{]/ { fetched = 1 }
-          /^comin_(last_.*_failed|is_suspended)/ && $NF != 0 { failed = 1 }
-          END { exit !(fetched && !failed) }'
-    '';
+    comin = pkgs.callPackage ../../../packages/forge-comin/health.nix {};
     probeScript = pkgs.writeShellScript "uptime-kuma-probes" ((lib.concatMapStringsSep "\n" (probe: ''
           if ${probe.command} >/dev/null 2>&1; then
             ${lib.getExe report} ${lib.escapeShellArg probe.key} up "Local check passed" || true
@@ -76,7 +69,7 @@
       + lib.optionalString (config.services.comin.enable or false) ''
         # A separately provisioned push token opts this host into monitoring.
         if ${pkgs.jq}/bin/jq -e '.comin' "$UPTIME_KUMA_TOKENS_FILE" >/dev/null; then
-          if ${comin}; then
+          if ${lib.getExe comin}; then
             ${lib.getExe report} comin up "Release poll healthy" || true
           else
             ${lib.getExe report} comin down "Check Comin and deployment holds" || true
