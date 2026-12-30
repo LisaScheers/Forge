@@ -29,6 +29,7 @@ in {
       includes = [
         aspects.lisa
         aspects.workstation
+        aspects.ssh-public-keys
       ];
       homeManager.imports = [config.flake.modules.homeManager.lisa-asterion-local];
     };

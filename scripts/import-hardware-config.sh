@@ -8,7 +8,7 @@ case "$host" in
 esac
 
 repo_root=$(git rev-parse --show-toplevel)
-destination="$repo_root/modules/hardware/$host.nix"
+destination="$repo_root/modules/hosts/$host/hardware.nix"
 test -f "$destination" || { echo "No existing hardware feature for $host." >&2; exit 1; }
 nix-instantiate --parse "$source_file" >/dev/null
 

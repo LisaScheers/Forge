@@ -16,17 +16,6 @@
         };
       };
 
-      codex = {
-        isNormalUser = true;
-        description = "Codex daemon and agents";
-        home = "/home/codex";
-        createHome = true;
-        hashedPassword = "!";
-        # Keep background user services running without an interactive login.
-        linger = true;
-        packages = [pkgs.codex];
-      };
-
       nix-remote-builder = {
         isNormalUser = true;
         description = "Nix remote builder";

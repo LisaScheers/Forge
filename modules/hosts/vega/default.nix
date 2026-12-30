@@ -33,6 +33,7 @@ in {
       includes = [
         aspects.lisa
         aspects.workstation
+        aspects.ssh-public-keys
         aspects.mutable-preferences
         aspects.t3-code
         aspects.aurora-viewer

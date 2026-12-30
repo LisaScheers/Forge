@@ -135,7 +135,7 @@ deploy-maintenance:
 nixos-install target host *args:
     nix shell --inputs-from . nixpkgs#nixos-anywhere -c nixos-anywhere --flake ".#$2" --target-host "$1" "${@:3}"
 
-# Import generated hardware into modules/hardware/<host>.nix before installation.
+# Import generated hardware into modules/hosts/<host>/hardware.nix before installation.
 [group('install')]
 hardware-config host source:
     bash scripts/import-hardware-config.sh "$1" "$2"

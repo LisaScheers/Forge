@@ -134,7 +134,7 @@ not recipes: `asterion-gpu/default.nix` assembles Asterion's GPU boot chain from
 the `asterion-gpu-*` recipes, and `java4shell` and `node2shell` hold the patches
 and test inputs their modules read.
 
-Hardware regeneration writes `modules/hardware/<host>.nix`. Save the target's
+Hardware regeneration writes `modules/hosts/<host>/hardware.nix`. Save the target's
 `nixos-generate-config --show-hardware-config` output locally, then run
 `just hardware-config nook /path/to/hardware-configuration.nix` and review it.
 The helper wraps the generated configuration in `flake.modules.nixos.<host>-hardware`.
@@ -147,7 +147,7 @@ Each kind of addition touches these places:
   `modules/hosts/<host>/default.nix`. Select aspects and hardware, declare
   users and add `network.<host>` for reachable machines. The deployment
   schema uses the network login by default. For NixOS create
-  `modules/hardware/<host>.nix` declaring `flake.modules.nixos.<host>-hardware`.
+  `modules/hosts/<host>/hardware.nix` declaring `flake.modules.nixos.<host>-hardware`.
   `just hardware-config <host> <file>` then
   refreshes it from generated output. Add the host key to
   `modules/security/agenix/pubkeys.nix` before it reads secrets. A workstation's

@@ -1,7 +1,10 @@
 {config, ...}: {
-  # What Lisa's workstation homes (Vega and Asterion) share beyond home.lisa.
+  # What Lisa's workstation homes (Vega and Asterion) share beyond the shared Lisa home.
   # Each still names its own 1Password signer, Java 8 build and GUI apps.
-  den.aspects.workstation.includes = [config.den.aspects.chrome-tab config.den.aspects.ssh-public-keys config.den.aspects.onepassword];
+  den.aspects.workstation.includes = with config.den.aspects; [
+    chrome-tab
+    onepassword
+  ];
   den.aspects.workstation.homeManager = {pkgs, ...}: {
     xdg.enable = true;
     programs.home-manager.enable = true;
