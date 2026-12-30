@@ -100,8 +100,8 @@
               machine.fail("grep -E 'two|testing' /run/activations")
 
           with subtest("manual recovery excludes a simultaneous switch"):
-              machine.succeed("systemd-run --unit=busy flock /run/forge-activation.lock sh -c 'touch /run/busy; sleep 120'")
-              machine.wait_for_file("/run/busy")
+              machine.succeed("systemd-run --unit=busy flock /run/forge-activation.lock /bin/sh -c '/run/current-system/sw/bin/touch /run/busy; /run/current-system/sw/bin/sleep 120'")
+              machine.wait_for_file("/run/busy", timeout=20)
               commit("race")
               confirm()
               machine.wait_until_succeeds("journalctl -u comin | grep 'Deployment in progress'", timeout=45)
