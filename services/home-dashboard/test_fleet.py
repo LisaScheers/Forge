@@ -1,4 +1,5 @@
 import http.client
+import io
 import json
 import os
 from pathlib import Path
@@ -8,7 +9,7 @@ import tempfile
 import threading
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import fleet
 import report
@@ -20,6 +21,16 @@ SAMPLE = {"revision": "a" * 40, "generation": 12, "system": "1" * 32,
 
 
 class FleetTests(unittest.TestCase):
+    def test_denied_post_consumes_only_a_bounded_body_before_replying(self):
+        for length, consumed in [("3", 3), ("0", 0), ("1025", 0), ("invalid", 0)]:
+            with self.subTest(length=length):
+                request = Mock(path="/forge/report", server=Mock(peers={}),
+                               headers={"X-Forge-Peer": "unknown", "Content-Length": length},
+                               rfile=io.BytesIO(b"bad trailing bytes"))
+                request.reply.side_effect = lambda status: self.assertEqual(request.rfile.tell(), consumed)
+                fleet.Reports.do_POST(request)
+                request.reply.assert_called_once_with(403)
+
     def test_strict_payload(self):
         self.assertTrue(fleet.valid(SAMPLE))
         self.assertTrue(fleet.valid(SAMPLE | {"revision": "uncommitted", "reboot": None, "generation": None}))

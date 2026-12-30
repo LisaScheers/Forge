@@ -65,14 +65,20 @@ class Reports(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            length = 0
+        # Headers and body can arrive separately. Closing on the headers alone
+        # can break the sender's write before it receives our 403.
+        body = self.rfile.read(length) if 0 < length <= 1024 else b""
         host = self.server.peers.get(self.headers.get("X-Forge-Peer"))
         if self.path != "/forge/report" or not host:
             return self.reply(403)
+        if not body or len(body) != length:
+            return self.reply(400)
         try:
-            length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= 1024:
-                return self.reply(400)
-            report = json.loads(self.rfile.read(length))
+            report = json.loads(body)
             if not valid(report):
                 return self.reply(400)
         except (ValueError, RecursionError):
