@@ -1,0 +1,40 @@
+diff --git a/internal/executor/nix_flake.go b/internal/executor/nix_flake.go
+index 86f1f89..7ac10eb 100644
+--- a/internal/executor/nix_flake.go
++++ b/internal/executor/nix_flake.go
+@@ -65,6 +65,12 @@ func (n *GitNixFlake) Eval(ctx context.Context, source *protobuf.Source, stdout,
+ 	if n.submodules {
+ 		flakeUrl += "&submodules=1"
+ 	}
++	if gitSource.SelectedBranchName != "forge-release" || gitSource.SelectedBranchIsTesting.GetValue() {
++		return "", "", "", fmt.Errorf("refusing a non-release source")
++	}
++	if err = runNixCommand(ctx, "forge-prepare", []string{flakeUrl}, stdout, stderr); err != nil {
++		return
++	}
+ 	drvPath, outPath, err = showDerivationWithFlake(ctx, flakeUrl, gitSource.Hostname, n.systemAttr, stdout, stderr)
+ 	if err != nil {
+ 		return
+diff --git a/internal/executor/utils.go b/internal/executor/utils.go
+index 5a282ff..fb3c223 100644
+--- a/internal/executor/utils.go
++++ b/internal/executor/utils.go
+@@ -311,15 +311,9 @@ func deployLinux(ctx context.Context, outPath, operation string, profilePaths []
+ 	// done by the manager.
+ 	beforeCominUnitFileHash := cominUnitFileHashLinux()
+ 
+-	// This is required to write boot entries
+-	// Only do this is operation is switch or boot
+-	if profilePath, err = profile.SetSystemProfile(operation, outPath, false); err != nil {
+-		return
+-	}
+-	// We append the new profile path to the list of profile to preserve
+-	profile.RemoveProfiles(append(profilePaths, profilePath))
+-
+-	if err = switchToConfigurationLinux(operation, outPath, false, stdout, stderr); err != nil {
++	// Use the regular NixOS system profile, shared with manual recovery.
++	// Keep the lock across both profile selection and activation.
++	if err = runNixCommand(ctx, "forge-activate", []string{operation, outPath}, stdout, stderr); err != nil {
+ 		return
+ 	}
+ 
