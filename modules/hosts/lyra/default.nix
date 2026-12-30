@@ -3,8 +3,9 @@
   inputs,
   ...
 }: {
-  # Local builds only. Leave accounts and device policy to macOS.
   den.hosts.aarch64-darwin.lyra = {
+    # Future work Mac. Keep the configuration available for explicit local builds.
+    active = false;
     instantiate = inputs.nix-darwin.lib.darwinSystem;
     aspect = {
       name = "lyra";

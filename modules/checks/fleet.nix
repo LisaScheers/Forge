@@ -23,9 +23,11 @@
     && !(c.systemd.services ? nix-auto-sync-update)
     && !c.system.autoUpgrade.enable;
   lyra = flake.darwinConfigurations.lyra.config;
+  lyraHost = den.hosts.aarch64-darwin.lyra;
+  lyraJobs = lib.filter (job: job.target == ''darwinConfigurations."lyra".system'') flake.ciMatrix.include;
   isolated =
-    !(den.hosts.aarch64-darwin.lyra.hasAspect.forAnyClass den.aspects.base)
-    && den.hosts.aarch64-darwin.lyra.hasAspect.forAnyClass den.aspects.dev-tools
+    !(lyraHost.hasAspect.forAnyClass den.aspects.base)
+    && lyraHost.hasAspect.forAnyClass den.aspects.dev-tools
     && lyra.networking.hostName == "lyra"
     && lib.all (name: let
       installed = packages: lib.any (p: lib.getName p == name) packages;
@@ -44,8 +46,8 @@
     && lyra.nix.buildMachines == []
     && !(flake.deploy.nodes ? lyra)
     && !(flake.deploySystems ? lyra)
-    && flake.checks.aarch64-darwin ? lyra
-    && lib.any (job: job.target == ''darwinConfigurations."lyra".system'' && job.checks == ''checks.aarch64-darwin."lyra"'') flake.ciMatrix.include;
+    && (flake.checks.aarch64-darwin ? lyra) == lyraHost.active
+    && map (job: job.checks) lyraJobs == lib.optional lyraHost.active ''checks.aarch64-darwin."lyra"'';
   releases =
     pull asterion "manual"
     && pull nook "without"

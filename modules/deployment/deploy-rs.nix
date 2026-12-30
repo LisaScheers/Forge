@@ -6,7 +6,7 @@
 }: let
   fleet = lib.concatMap lib.attrValues (lib.attrValues config.den.hosts);
   hosts = assert lib.assertMsg (lib.allUnique (map (host: host.name) fleet)) "Deploy targets need unique host names";
-    lib.listToAttrs (map (host: lib.nameValuePair host.name host) fleet);
+    lib.listToAttrs (map (host: lib.nameValuePair host.name host) (builtins.filter (host: host.active) fleet));
   deployable = lib.filterAttrs (_: host: host.deploy.enable) hosts;
   configurationOf = name: lib.getAttrFromPath hosts.${name}.intoAttr config.flake;
   systemOf = name: hosts.${name}.system;

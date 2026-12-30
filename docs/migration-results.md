@@ -1,6 +1,8 @@
 # Forge migration verification
 
-See the [Den layout and Lyra follow-up](#den-layout-and-lyra) for the five-host fleet. The original migration below covered four hosts.
+Lyra is now inactive. The [five-host comparison](#den-layout-and-lyra) and
+review results below predate that decision. The current matrix retains all
+13 other jobs, and Lyra remains available for explicit local builds.
 
 The comparison uses baseline `e6407e5` and implementation `980b3bd` on Lix 2.96.0. No switch, push, production operation, secret decryption or live release was performed. Activations and service failures below refer to disposable VMs.
 

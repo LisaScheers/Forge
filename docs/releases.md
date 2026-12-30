@@ -5,7 +5,6 @@
 | Host | Ordinary operation | Hold or fallback |
 | --- | --- | --- |
 | Vega | Local `just switch` with confirmation in Apple Terminal | Keep the prior Darwin generation |
-| Lyra | Local manual nix-darwin rebuild on the work Mac | Keep the prior Darwin generation, no deploy-rs node |
 | Asterion | Comin polls every five minutes and builds the latest release. Root confirms the switch. | Persistent hold and local switch or deploy-rs |
 | Nook | Comin switches a promoted release without a second approval on the machine | Persistent hold and deploy-rs |
 | Atlas | Guarded timer checks the same branch every 3,000 seconds | Persistent database marker, timer pause and deploy-rs |
@@ -14,7 +13,12 @@ The servers pull independently of Vega, the AI SSH agent and 1Password. A sleepi
 
 ## Lyra
 
-Lyra is an independent Apple Silicon work Mac. Confirm the architecture,
+Lyra is a future work Mac. Its [host declaration](../modules/hosts/lyra/default.nix)
+sets `active = false`. There is no routine closure build, promotion job or
+deploy-rs target for Lyra. The fleet check still verifies its isolation.
+
+When the Mac is available, remove `active = false` to restore the native
+CI build. This leaves activation manual. Confirm the architecture,
 permission to manage the Nix daemon and the hostname `lyra` before the first
 switch. The system uses Lix and installs Just, Alejandra, nil, ripgrep, tree,
 pnpm, Node.js 24, oxlint and oxfmt. It leaves local users and their dotfiles

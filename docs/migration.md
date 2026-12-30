@@ -28,7 +28,7 @@ flowchart LR
   F --> H[Private hosts with base]
   H --> W[Vega and Asterion workstation homes]
   H --> B[Atlas and Nook server role]
-  F --> L[Lyra local Darwin rebuild]
+  F -.-> L[Lyra · inactive work Mac]
   W --> T2[dev-tools in Home Manager]
   L --> T3[dev-tools system-wide]
   F --> S[Standalone homes]

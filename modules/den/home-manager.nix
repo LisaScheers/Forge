@@ -13,11 +13,12 @@
   homes =
     lib.concatMap (host:
       map (user: {
-        inherit (host) system;
+        inherit (host) active system;
         inherit (user) aspect;
         name = "${user.userName}@${host.name}";
       }) (lib.filter (user: builtins.elem "homeManager" user.classes) (lib.attrValues host.users)))
     (lib.concatMap lib.attrValues (lib.attrValues config.den.hosts));
+  activeHomes = builtins.filter (home: home.active) homes;
 in {
   den.aspects.home-manager.nixos.home-manager = settings;
   den.aspects.home-manager.darwin.home-manager = settings;
@@ -28,6 +29,7 @@ in {
       system,
       name,
       aspect,
+      ...
     }: {
       ${system}.${name} = {
         inherit aspect;
@@ -43,7 +45,7 @@ in {
     }: {
       ${system}."home-${name}" = config.flake.homeConfigurations.${name}.activationPackage;
     })
-    homes);
+    activeHomes);
   ci.targets =
     map ({
       system,
@@ -54,5 +56,5 @@ in {
       inherit system;
       checks = ["home-${name}"];
     })
-    homes;
+    activeHomes;
 }

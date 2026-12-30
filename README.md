@@ -2,8 +2,9 @@
 
 ## About
 
-Forge manages Atlas and Nook (servers), Asterion (Asahi Linux), Vega (personal
-Mac) and Lyra (work Mac). Altair has been retired.
+Forge manages Atlas and Nook (servers), Asterion (Asahi Linux) and Vega
+(personal Mac). Lyra is a future work Mac and is currently inactive.
+Altair has been retired.
 
 [Asterion](docs/asterion.md) is the installed Asahi configuration for the
 16-inch M3 Pro MacBook Pro, with a dedicated live installer image. Installation is
@@ -108,7 +109,7 @@ secret-rekey`. Narrowing recipients does not revoke access to older revisions in
 Git; rotate the credential itself when a former recipient must lose access.
 
 CI targets are declared beside their home or installer output, and
-`modules/deployment/deploy-rs.nix` adds one per Den host. The CI module maps those
+`modules/deployment/deploy-rs.nix` adds one per active Den host. The CI module maps those
 targets to native runners without evaluating host builds. A target lists the
 flake checks that share its closure, such as a host's toplevel and deploy-rs
 checks, and its job builds them together; evaluation fails if a listed check
@@ -244,7 +245,7 @@ Read [the rollout and recovery procedure](docs/releases.md) first.
 During migration Atlas's installed updater still follows main. Hold it
 before merging. After cutover, only an approved, fully validated promotion
 advances `forge-release`. Asterion confirms locally, Nook follows with Comin,
-and Atlas uses its guarded timer. Vega and Lyra stay local and manual.
+and Atlas uses its guarded timer. Vega stays local and manual.
 
 For explicitly approved manual recovery use the pinned deploy-rs app via
 these single-host recipes. A switch or test on a Comin host leaves a
@@ -271,8 +272,9 @@ lock workflow advances every pin that is not frozen. Hold one with
 `just tack freeze <pin>`, advance it later with `just update <pin>` (it stays
 frozen at the new revision) and release it with `just tack unfreeze <pin>`.
 
-Every Den host gets a native closure check and CI job. Only hosts with
-`deploy.enable = true` get a deploy-rs node. Lyra builds with
+Every active Den host gets a native closure check and CI job. Only active hosts
+with `deploy.enable = true` get a deploy-rs node. Lyra has `active = false`,
+so its configuration remains available for an explicit build with
 `nix build --no-link .#darwinConfigurations.lyra.system` after `just prepare`.
 For a deploy-rs node, override `deploy.sshUser`,
 `deploy.hostname` or `deploy.interactiveSudo` on the host when needed.

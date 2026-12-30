@@ -1,6 +1,7 @@
 # Forge: rules for coding agents
 
-This flake configures Nook, Atlas, Vega, Lyra and Asterion. Lisa's global instructions
+This flake configures Nook, Atlas, Vega and Asterion. Lyra is a future work Mac
+and is currently inactive. Lisa's global instructions
 still apply; this file adds what is specific to this repository. The
 [README](README.md) explains the layout, and [docs/agents.md](docs/agents.md)
 explains how the agents themselves are configured.
@@ -41,6 +42,6 @@ Run the narrowest check that proves the change, then `just lint`:
 | A service under `services/` | its `checks.<system>.<name>` from the module that runs it |
 | Everything on this system | `just check` |
 
-`just fmt` formats Nix and packages. CI validates every host and check.
+`just fmt` formats Nix and packages. CI validates every active host and all checks.
 Promotion, confirmation, changing deployment holds and enabling pull services
 are deployment actions. See [the release runbook](docs/releases.md).

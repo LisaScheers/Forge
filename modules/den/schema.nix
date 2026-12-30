@@ -9,6 +9,11 @@
   den.schema.user.classes = lib.mkDefault ["homeManager"];
   den.schema.host.imports = [
     ({name, ...}: {
+      options.active = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Include this host and its homes in routine builds and allow configured deploy-rs access.";
+      };
       options.deploy = {
         enable = lib.mkEnableOption "manual recovery through deploy-rs";
         hostname = lib.mkOption {
