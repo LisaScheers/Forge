@@ -3,32 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#241943">
-  <title>Home · Lisa</title>
+  <meta name="theme-color" content="#292251">
+  <title>Services · Lisa’s home</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
   <script src="/dashboard.js" defer></script>
 </head>
 <body>
-  <main>
-    <header>
-      <a class="brand" href="/" aria-label="Lisa's home"><span class="brand-icon">✳</span> lisa<span class="brand-dot">.</span></a>
-      <div class="account"><span id="user"></span><a id="auth" class="auth" href="/login">Sign in <span aria-hidden="true">↗</span></a></div>
-    </header>
-    <section class="intro">
-      <div class="eyebrow">YOUR LITTLE CORNER OF THE INTERNET</div>
-      <h1>Make yourself<br>at home<span class="brand-dot">.</span></h1>
-      <p id="welcome">Public services, all in one place. Sign in for the rest.</p>
-      <svg class="orbit" viewBox="0 0 220 220" fill="none" aria-hidden="true"><circle cx="110" cy="110" r="68"/><ellipse cx="110" cy="110" rx="100" ry="37" transform="rotate(-35 110 110)"/><ellipse cx="110" cy="110" rx="100" ry="37" transform="rotate(35 110 110)"/><path d="M110 71v78M71 110h78M82 82l56 56M138 82l-56 56"/><circle cx="190" cy="62" r="8" class="planet"/><circle cx="37" cy="162" r="5" class="planet"/></svg>
-    </section>
-    <div class="toolbar">
-      <div class="filters" aria-label="Filter services"><button class="selected" id="all" type="button" aria-pressed="true">All services <span id="total">—</span></button><button id="issues" type="button" aria-pressed="false">Issues <span id="issue-count">—</span></button></div>
-      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="Find your service…" aria-label="Search services" autocomplete="off"><kbd>/</kbd></label>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="/" aria-label="Lisa’s home"><img alt="" src="/favicon.svg" width="36" height="36">Lisa’s home</a>
+      <nav hidden aria-label="Dashboard">
+        <a href="#services" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Services</a>
+        <a href="#deployments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>Deployments</a>
+      </nav>
+      <div class="account"><span id="user"></span><a id="auth" href="/login">Sign in</a></div>
     </div>
-    <div id="notice" role="status" aria-live="polite">Checking services…</div>
-    <div id="services"></div>
-    <footer><span id="updated">Waiting for status</span><span>Made a home, by Lisa <span aria-hidden="true">✳</span></span></footer>
-    <noscript><p>Enable JavaScript to load service links and status. <a href="/login">Sign in with Authentik</a>.</p></noscript>
+  </header>
+  <main class="wrap">
+    <section class="sky" aria-labelledby="heading">
+      <h1 id="heading">Welcome home</h1>
+      <p id="subtitle">Sign in to see all your services.</p>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg>
+        <input id="search" type="search" placeholder="Find a service…" aria-label="Find a service" autocomplete="off" spellcheck="false"><kbd>/</kbd>
+      </label>
+    </section>
+    <div class="meta">
+      <span id="notice" role="status">Checking services…</span>
+      <button id="refresh" type="button" aria-label="Refresh dashboard">
+        <span id="updated"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 14 1l1 2M4 13l1 2a8 8 0 0 0 14 1"/></svg>
+      </button>
+    </div>
+    <div id="launcher">
+      <div class="toolbar" hidden>
+        <div class="filters" role="group" aria-label="Service category"></div>
+        <select id="category" aria-label="Service category"></select>
+        <button id="issues" aria-pressed="false" type="button">Needs attention <span></span></button>
+      </div>
+      <div id="catalog"></div>
+    </div>
+    <section id="machines" aria-label="Machine deployments" hidden></section>
+    <noscript><p>Enable JavaScript to see service links and status. <a href="/login">Sign in with Authentik</a>.</p></noscript>
   </main>
 </body>
 </html>
