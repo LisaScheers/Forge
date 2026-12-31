@@ -143,11 +143,14 @@ jobs:
         run: bash .github/scripts/build-configuration.sh
 
   # Upstream Crane already builds Zed in two phases. Give each phase its own
-  # hosted runner budget, sharing only the public dependency output in this run.
+  # hosted runner budget. Only the public dependency export is cached.
   zed-deps:
     needs: matrix
     if: needs.matrix.outputs.vega != ''
     runs-on: ${{ fromJSON(needs.matrix.outputs.vega).include[0].runner }}
+    env:
+      DEPS: .#packages.aarch64-darwin.zed-editor.cargoArtifacts
+      GIT_LFS_SKIP_SMUDGE: "1"
     outputs:
       artifact: ${{ steps.upload.outputs.artifact-id }}
     steps:
@@ -155,13 +158,40 @@ jobs:
       - *lix
       - *free-space
       - *prepare
-      - name: Build Zed's pinned Darwin dependencies
-        env:
-          GIT_LFS_SKIP_SMUDGE: "1"
+      - name: Identify Zed's pinned Darwin dependencies
+        id: zed
         run: |
           set -euo pipefail
-          nix build --no-write-lock-file --out-link "$RUNNER_TEMP/zed-deps" .#packages.aarch64-darwin.zed-editor.cargoArtifacts
-          nix-store --export "$(readlink "$RUNNER_TEMP/zed-deps")" > "$RUNNER_TEMP/zed.export"
+          expected=$(nix eval --raw --no-write-lock-file "$DEPS.outPath")
+          [[ "$expected" == /nix/store/?* ]] || exit 1
+          echo "expected=$expected" >> "$GITHUB_OUTPUT"
+      - id: restore
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        continue-on-error: true
+        with: &zed-cache
+          key: zed-v1-${{ steps.zed.outputs.expected }}
+          path: |
+            ${{ runner.temp }}/zed.export
+            ${{ runner.temp }}/zed.export.sha256
+      - name: Check the cached export or build Zed's pinned Darwin dependencies
+        id: prepare-zed
+        env:
+          EXPECTED: ${{ steps.zed.outputs.expected }}
+          CACHE_HIT: ${{ steps.restore.outcome == 'success' && steps.restore.outputs.cache-hit == 'true' }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/zed.export"
+          if [[ "$CACHE_HIT" == true && -s "$archive" && -s "$archive.sha256" ]] &&
+             digest=$(nix hash file "$archive") && [[ "$(<"$archive.sha256")" == "$EXPECTED $digest" ]]; then
+            echo "Reusing $EXPECTED"
+            exit 0
+          fi
+          rm -f "$archive" "$archive.sha256"
+          nix build --no-write-lock-file --out-link "$RUNNER_TEMP/zed-deps" "$DEPS"
+          [[ "$(readlink "$RUNNER_TEMP/zed-deps")" == "$EXPECTED" ]] || exit 1
+          nix-store --export "$EXPECTED" > "$archive"
+          digest=$(nix hash file "$archive")
+          echo "$EXPECTED $digest" > "$archive.sha256"
       - id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -170,6 +200,15 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 3
+      # GitHub scopes PR writes to refs/pull/<number>/merge. Scheduled lock
+      # updates can check out a different revision while running on main.
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        if: >-
+          steps.restore.outputs.cache-hit != 'true' &&
+          ((github.event_name == 'push' && github.ref == 'refs/heads/main' && inputs.revision == '') ||
+           (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+        continue-on-error: true
+        with: *zed-cache
 
   vega:
     needs: [matrix, zed-deps]

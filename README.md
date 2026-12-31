@@ -415,11 +415,21 @@ its reviewed ARM job. See [release prerequisites](docs/releases.md#trust-boundar
 
 Vega's system and home both use the same source-built Zed Nightly. To fit
 [GitHub's six-hour job limit](https://docs.github.com/en/actions/reference/limits),
-`zed-deps` builds the pinned Cargo dependencies once. Both jobs download
-that run's artifact by ID, verify its digest and Nix store path, then build
-their full targets. The artifact expires after three days. If it expires,
-start a fresh run. The job uses public inputs only and runs independently of
-Linux and the Darwin checks. Local builds use the same derivations directly.
+`zed-deps` builds the pinned Cargo dependencies on a separate runner.
+It caches only the public Nix export and its SHA-256 checksum, keyed by the
+exact dependency output path. A miss, failed restore or checksum mismatch
+falls back to the normal build. A corrupt entry is immutable, so delete that
+key under **Actions → Caches** if the fallback repeats.
+
+Pushes to `main` populate the cache used by release validation. Same-repository
+PRs can also save entries in [GitHub's isolated PR scope](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache).
+Scheduled lock updates and promotion only read the cache. The checksum detects
+corruption. Cache isolation controls which writers are trusted.
+
+Even on a hit, both Vega jobs download the current run's artifact by ID,
+verify its digest and Nix store path, then build their full targets. The
+artifact expires after three days. If it expires, start a fresh run. Local
+builds use the same derivations directly.
 
 ## Further documentation
 

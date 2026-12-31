@@ -135,6 +135,63 @@ echo "$REVIEWS"
         self.assertEqual(download["with"]["digest-mismatch"], "error")
         self.assertNotIn("run-id", download["with"])
 
+    def test_only_the_public_zed_export_is_cached(self):
+        jobs = yaml.safe_load((REPO / ".github/workflows/build-configurations.yml").read_text())["jobs"]
+        caches = [(job, step) for job, spec in jobs.items() for step in spec["steps"]
+                  if step.get("uses", "").startswith("actions/cache")]
+        self.assertEqual([job for job, _ in caches], ["zed-deps", "zed-deps"])
+        restore, save = [step for _, step in caches]
+        self.assertEqual(restore["with"], save["with"])
+        self.assertEqual(set(restore["with"]), {"key", "path"})
+        self.assertIn("${{ steps.zed.outputs.expected }}", restore["with"]["key"])
+        self.assertEqual(restore["with"]["path"].splitlines(),
+                         ["${{ runner.temp }}/zed.export", "${{ runner.temp }}/zed.export.sha256"])
+        self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/main' && inputs.revision == ''",
+                      save["if"])
+        self.assertIn("github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository",
+                      save["if"])
+
+    def test_zed_cache_reuses_only_an_intact_exact_hit_and_propagates_failures(self):
+        job = yaml.safe_load((REPO / ".github/workflows/build-configurations.yml").read_text())["jobs"]["zed-deps"]
+        steps = {step.get("id"): step for step in job["steps"]}
+        shell = "/bin/bash" if Path("/bin/bash").exists() else "bash"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / "zed.export"
+            for name, body in (("nix", """
+case "$1" in
+  eval) echo /nix/store/expected ;;
+  hash) cat "$3" ;;
+  build) ln -s "$BUILD_OUTPUT" "$4" ;;
+  *) exit 1 ;;
+esac
+"""), ("nix-store", 'echo fresh; exit "$EXPORT_STATUS"')):
+                cmd = root / name
+                cmd.write_text(f"#!/usr/bin/env bash\n{body}\n")
+                cmd.chmod(0o755)
+            output = root / "outputs"
+            env = dict(os.environ, **job["env"], PATH=f"{root}:{os.environ['PATH']}", RUNNER_TEMP=tmp,
+                       GITHUB_OUTPUT=str(output), BUILD_OUTPUT="/nix/store/expected", EXPORT_STATUS="0")
+            subprocess.run([shell, "-c", steps["zed"]["run"]], env=env, check=True)
+            self.assertEqual(output.read_text(), "expected=/nix/store/expected\n")
+            env["EXPECTED"] = "/nix/store/expected"
+
+            def prepare(hit, **changes):
+                (root / "zed-deps").unlink(missing_ok=True)
+                return subprocess.run([shell, "-c", steps["prepare-zed"]["run"]],
+                                      env=env | {"CACHE_HIT": hit} | changes, capture_output=True)
+
+            self.assertEqual(prepare("false").returncode, 0)
+            self.assertEqual(archive.read_text(), "fresh\n")
+            self.assertEqual(prepare("true", EXPORT_STATUS="77").returncode, 0)
+            archive.write_text("corrupt")
+            self.assertEqual(prepare("true").returncode, 0)
+            self.assertEqual(archive.read_text(), "fresh\n")
+            self.assertNotEqual(prepare("true", EXPECTED="/nix/store/changed").returncode, 0)
+            self.assertFalse(archive.exists())
+            self.assertEqual(prepare("true").returncode, 0)
+            self.assertEqual(prepare("false", EXPORT_STATUS="77").returncode, 77)
+
     def test_vega_rejects_unexpected_store_outputs(self):
         jobs = yaml.safe_load((REPO / ".github/workflows/build-configurations.yml").read_text())["jobs"]
         verify = jobs["vega"]["steps"][-2]["run"]
