@@ -89,7 +89,7 @@ echo "$REVIEWS"
         self.assertIn("${ARCHIVE:?private calibration is required}", step["run"])
 
     def test_public_and_private_matrix(self):
-        script = REPO / ".github/scripts/route-asterion.sh"
+        script = REPO / ".github/scripts/route-matrix.sh"
         device = 'nixosConfigurations."asterion".config.system.build.toplevel'
         targets = [device, 'homeConfigurations."lisa@asterion".activationPackage',
                    'nixosConfigurations."atlas".config.system.build.toplevel', "ciVmTests.x86_64-linux"]
@@ -101,13 +101,55 @@ echo "$REVIEWS"
             if result.returncode:
                 self.assertFalse(result.stdout)
                 return None
-            return json.loads(result.stdout.removeprefix("configurations="))["include"]
+            return {key: json.loads(value)["include"] for key, value in
+                    (line.split("=", 1) for line in result.stdout.splitlines())}
 
-        ordinary = route("false", event="pull_request")
-        self.assertEqual([j["target"] for j in ordinary], targets)
-        self.assertEqual([j["mode"] for j in ordinary], ["evaluate", "build", "build", "build"])
-        self.assertEqual(route("true"), [{"target": device, "mode": "private"}])
+        vega = ['darwinConfigurations."vega".system', 'homeConfigurations."lisa@vega".activationPackage']
+        fleet = targets + vega + ["ciChecks.aarch64-darwin"]
+        public = route("false", event="pull_request", entries=fleet)
+        self.assertEqual(public["vega"], [{"target": t, "mode": "build"} for t in vega])
+        ordinary = public["configurations"]
+        self.assertEqual([j["target"] for j in ordinary], targets + ["ciChecks.aarch64-darwin"])
+        self.assertEqual([j["mode"] for j in ordinary], ["evaluate", "build", "build", "build", "build"])
+        self.assertEqual(route("true", entries=fleet), {"configurations": [{"target": device, "mode": "private"}]})
         self.assertIsNone(route("true", ref="refs/heads/testing-nook"))
         self.assertIsNone(route("true", event="push"))
         self.assertIsNone(route("true", entries=[]))
         self.assertIsNone(route("false", entries=targets + [device]))
+
+    def test_vega_requires_the_current_runs_zed_artifact_and_full_validation(self):
+        jobs = yaml.safe_load((REPO / ".github/workflows/build-configurations.yml").read_text())["jobs"]
+        producer = jobs["zed-deps"]
+        vega = jobs["vega"]
+        self.assertNotIn("secrets.", json.dumps(producer))
+        self.assertEqual(vega["environment"], "public-build")
+        self.assertEqual(vega["steps"][-1], jobs["build"]["steps"][-1])
+        guard = vega["steps"][0]
+        for result, artifact in [("success", "123"), ("success", ""), ("success", "1,2"),
+                                 ("failure", "123"), ("cancelled", "123"), ("skipped", "123")]:
+            env = dict(os.environ, RESULT=result, ARTIFACT=artifact)
+            run = subprocess.run(["bash", "-c", guard["run"]], env=env)
+            self.assertEqual(run.returncode == 0, (result, artifact) == ("success", "123"))
+        download = next(step for step in vega["steps"] if step.get("uses", "").startswith("actions/download-artifact@"))
+        self.assertEqual(download["with"]["artifact-ids"], guard["env"]["ARTIFACT"])
+        self.assertEqual(download["with"]["digest-mismatch"], "error")
+        self.assertNotIn("run-id", download["with"])
+
+    def test_vega_rejects_unexpected_store_outputs(self):
+        jobs = yaml.safe_load((REPO / ".github/workflows/build-configurations.yml").read_text())["jobs"]
+        verify = jobs["vega"]["steps"][-2]["run"]
+        # macOS Bash 3.2 can continue after a false [[ ... ]] under set -e.
+        shell = "/bin/bash" if Path("/bin/bash").exists() else "bash"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / "zed-deps/zed.export"
+            archive.parent.mkdir()
+            for name, body in (("nix", 'echo /nix/store/expected'), ("nix-store", "cat")):
+                cmd = root / name
+                cmd.write_text(f"#!/usr/bin/env bash\n{body}\n")
+                cmd.chmod(0o755)
+            env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}", RUNNER_TEMP=tmp)
+            for output in ("", "/nix/store/other", "/nix/store/expected\n/nix/store/other", "/nix/store/expected"):
+                archive.write_text(output)
+                run = subprocess.run([shell, "-c", verify], env=env, capture_output=True)
+                self.assertEqual(run.returncode == 0, output == "/nix/store/expected", output)

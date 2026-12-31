@@ -38,13 +38,16 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       configurations: ${{ steps.matrix.outputs.configurations }}
+      vega: ${{ steps.matrix.outputs.vega }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - &checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ inputs.revision || github.sha }}
           persist-credentials: false
       # Lix preserves the tarball revision URLs written by local lock updates.
-      - uses: samueldr/lix-gha-installer-action@38852f089fdd2f5aabeec42c59c8d180bb8a15e9 # latest branch; no release tags
+      - &lix
+        uses: samueldr/lix-gha-installer-action@38852f089fdd2f5aabeec42c59c8d180bb8a15e9 # latest branch; no release tags
         with:
           extra_nix_config: |
             accept-flake-config = true
@@ -54,7 +57,7 @@ jobs:
           PRIVATE_ASTERION: ${{ github.event_name == 'workflow_dispatch' && inputs.private_asterion == true && inputs.revision == '' }}
         run: |
           matrix=$(nix eval --json --no-write-lock-file --option allow-import-from-derivation false .#ciMatrix)
-          bash .github/scripts/route-asterion.sh <<< "$matrix" >> "$GITHUB_OUTPUT"
+          bash .github/scripts/route-matrix.sh <<< "$matrix" >> "$GITHUB_OUTPUT"
 
   build:
     needs: matrix
@@ -65,11 +68,9 @@ jobs:
     runs-on: ${{ matrix.runner }}
     environment: ${{ matrix.mode == 'private' && github.event_name == 'workflow_dispatch' && inputs.private_asterion == true && inputs.revision == '' && github.ref == 'refs/heads/main' && 'asterion-build' || 'public-build' }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ inputs.revision || github.sha }}
-          persist-credentials: false
-      - uses: samueldr/lix-gha-installer-action@38852f089fdd2f5aabeec42c59c8d180bb8a15e9 # latest branch; no release tags
+      - *checkout
+      - &lix-with-inputs
+        uses: samueldr/lix-gha-installer-action@38852f089fdd2f5aabeec42c59c8d180bb8a15e9 # latest branch; no release tags
         with:
           github_access_token: ${{ secrets.FLAKE_INPUTS_TOKEN || github.token }}
           extra_nix_config: |
@@ -92,7 +93,8 @@ jobs:
             echo 'extra-system-features = kvm nixos-test' | sudo tee -a /etc/nix/nix.conf
             sudo systemctl restart nix-daemon
           fi
-      - name: Free macOS build space
+      - &free-space
+        name: Free macOS build space
         if: runner.os == 'macOS'
         run: |
           # Zed's source build needs space occupied by unused runner toolchains.
@@ -105,14 +107,16 @@ jobs:
           done
           sudo rm -rf /Library/Developer/CoreSimulator
           df -h / /nix
-      - name: Test the CI and deploy scripts with the runner's shells
+      - &test-shells
+        name: Test the CI and deploy scripts with the runner's shells
         if: runner.os == 'macOS'
         # The Nix sandbox has no /bin/bash, so the Bash 3.2 cases of the CI and
         # deploy scripts run only here.
         run: python3 -B -m unittest tests.test_ci_build tests.test_deploy
       # tack locks each patched pin as a store path that only the machine which
       # ran `tack update` has; rebuild them so evaluation finds them.
-      - name: Rebuild patched tack pins
+      - &prepare
+        name: Rebuild patched tack pins
         run: nix-build packages/tack-patched.nix -o .tack/patched
       - name: Import the fixed-output Asterion calibration on the disposable ARM runner
         if: matrix.mode == 'private'
@@ -128,7 +132,8 @@ jobs:
           trap 'rm -f "$file"' EXIT
           printf '%s' "${ARCHIVE:?private calibration is required}" | base64 --decode > "$file"
           nix-store --add-fixed sha256 "$file"
-      - name: Validate target without activation
+      - &validate
+        name: Validate target without activation
         env:
           TARGET: ${{ matrix.target }}
           MODE: ${{ matrix.mode }}
@@ -136,3 +141,78 @@ jobs:
           # Cargo sources contain LFS pointers; fetching example media changes them.
           GIT_LFS_SKIP_SMUDGE: "1"
         run: bash .github/scripts/build-configuration.sh
+
+  # Upstream Crane already builds Zed in two phases. Give each phase its own
+  # hosted runner budget, sharing only the public dependency output in this run.
+  zed-deps:
+    needs: matrix
+    if: needs.matrix.outputs.vega != ''
+    runs-on: ${{ fromJSON(needs.matrix.outputs.vega).include[0].runner }}
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - *checkout
+      - *lix
+      - *free-space
+      - *prepare
+      - name: Build Zed's pinned Darwin dependencies
+        env:
+          GIT_LFS_SKIP_SMUDGE: "1"
+        run: |
+          set -euo pipefail
+          nix build --no-write-lock-file --out-link "$RUNNER_TEMP/zed-deps" .#packages.aarch64-darwin.zed-editor.cargoArtifacts
+          nix-store --export "$(readlink "$RUNNER_TEMP/zed-deps")" > "$RUNNER_TEMP/zed.export"
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zed-deps-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/zed.export
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  vega:
+    needs: [matrix, zed-deps]
+    # A missing dependency artifact must fail the required targets, even if
+    # GitHub cancelled the producer before it acquired a runner.
+    if: always() && needs.matrix.result == 'success' && needs.matrix.outputs.vega != ''
+    name: Build ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.matrix.outputs.vega) }}
+    runs-on: ${{ matrix.runner }}
+    environment: public-build
+    steps:
+      - name: Require this run's completed dependency build
+        env:
+          RESULT: ${{ needs.zed-deps.result }}
+          ARTIFACT: ${{ needs.zed-deps.outputs.artifact }}
+        run: '[[ "$RESULT" == success && "$ARTIFACT" =~ ^[0-9]+$ ]]'
+      - *checkout
+      - *lix-with-inputs
+      - *free-space
+      - *test-shells
+      - *prepare
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.zed-deps.outputs.artifact }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: ${{ runner.temp }}/zed-deps
+      - name: Verify the imported path against the pinned derivation
+        env:
+          GIT_LFS_SKIP_SMUDGE: "1"
+        run: |
+          set -euo pipefail
+          deps=.#packages.aarch64-darwin.zed-editor.cargoArtifacts
+          # The export references its build inputs. Realise those locally
+          # without uploading the SDK or rebuilding the Rust dependencies.
+          nix print-dev-env --no-write-lock-file "$deps" > /dev/null
+          expected=$(nix eval --raw --no-write-lock-file "$deps.outPath")
+          imported=$(nix-store --import < "$RUNNER_TEMP/zed-deps/zed.export")
+          if [[ -z "$expected" || "$imported" != "$expected" ]]; then
+            echo "Zed dependency artifact does not match the pinned derivation" >&2
+            exit 1
+          fi
+          rm "$RUNNER_TEMP/zed-deps/zed.export"
+      - *validate

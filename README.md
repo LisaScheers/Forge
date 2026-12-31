@@ -413,6 +413,14 @@ validation for an exact main SHA and requires a separate owner approval after CI
 advance the protected ref. Asterion requires a private calibration archive on
 its reviewed ARM job. See [release prerequisites](docs/releases.md#trust-boundary-and-initial-setup).
 
+Vega's system and home both use the same source-built Zed Nightly. To fit
+[GitHub's six-hour job limit](https://docs.github.com/en/actions/reference/limits),
+`zed-deps` builds the pinned Cargo dependencies once. Both jobs download
+that run's artifact by ID, verify its digest and Nix store path, then build
+their full targets. The artifact expires after three days. If it expires,
+start a fresh run. The job uses public inputs only and runs independently of
+Linux and the Darwin checks. Local builds use the same derivations directly.
+
 ## Further documentation
 
 | Guide | Covers |
