@@ -54,9 +54,9 @@
     "type": "github",
     "owner": "selfhost-it",
     "repo": "antigravity-cli-nix",
-    "rev": "7c45fb8407305e6495243fb75f9adad28075139b",
-    "narHash": "sha256-IGe/5hO+ny+28Uw449O545/V2GJQ95OE9jkx92FtnNk=",
-    "lastModified": 1798088431,
+    "rev": "85b2fd604492114dc77f29c68a93ef468de04735",
+    "narHash": "sha256-AUehl3sooLxi0CugOJAJ/fvEC7/f7CsbQBqTcBFG0aA=",
+    "lastModified": 1798693227,
     "public": true
   },
   "asahi-installer": {
@@ -176,9 +176,9 @@
     "type": "github",
     "owner": "sadjow",
     "repo": "codex-cli-nix",
-    "rev": "9f61f738b8bcfff31adc98688ed7a5bc61288afe",
-    "narHash": "sha256-7BLCrtGm2Pl2CkjhadJaiKNC1uut7+gR3EhM4NMafcQ=",
-    "lastModified": 1798285331,
+    "rev": "bf7b307025041cc9c29ca4924f60a74ff16ec955",
+    "narHash": "sha256-V3gVIgMUskAzeev0vTKsRcaoI/DS4++sQZwoG7RHjdQ=",
+    "lastModified": 1798679590,
     "public": true
   },
   "comic-code-fonts": {
@@ -203,9 +203,9 @@
     "type": "github",
     "owner": "cachix",
     "repo": "devenv",
-    "rev": "3e7e6941e0ce0fb4754a0c25e6523a25665cc142",
-    "narHash": "sha256-/Hrqw0rXPnVhd+jzMfaOGTacF7LYdmaIdjuhVIei3CU=",
-    "lastModified": 1798398955,
+    "rev": "f1c52ba49db3ad0eb9d8005912b506da4ce61fd6",
+    "narHash": "sha256-Xc/Fg8czK3n5pi8j2/1BFevcq7QFnzh6EIM45sRp2Es=",
+    "lastModified": 1798640119,
     "public": true
   },
   "disko": {
@@ -252,9 +252,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "3162f22b2dec3fb49ae04d8b03f50a3cc251f086",
-    "narHash": "sha256-Fq6dx5k1qIfEomYQ8AI6b6bGb654LTu9h2vHEw7RZeE=",
-    "lastModified": 1798411770,
+    "rev": "92be9b8251824b857fdc27ace1b413b00a3a53d3",
+    "narHash": "sha256-UJsOFe6Ii5MK8bjpIAvvWugGlc5MQIulBgBoJhVvVmI=",
+    "lastModified": 1798625128,
     "public": true
   },
   "import-tree": {
@@ -270,16 +270,16 @@
     "type": "github",
     "owner": "mbillow",
     "repo": "localthings",
-    "rev": "e36e1ab786f4f3a7889abab818c8d989ea317128",
-    "narHash": "sha256-RLFKaT4hbmrv0kEwSc0NxMu8LvBDfHpJkPGP55qHuDI=",
-    "lastModified": 1798430385,
+    "rev": "8ca98a3518336f1c8dab885ad0d2b7a755ef499b",
+    "narHash": "sha256-7aB0xb5j39L2Vw7bHdIopb/YNDZQGxGxhbMMIN3y434=",
+    "lastModified": 1798599875,
     "archive": {
-      "hash": "sha256-nXKDFEVHDuSJoshwK5eRwAWOz4oVuVcv73b6xQbd2g8=",
-      "outHash": "sha256-GtVBz4d6ymS9E9LDtNdaiMPozQfBVxPb3aWqyhfpJ7I="
+      "hash": "sha256-f3iaVWc9Y/Ra+blj20SWly9EdWliRctLe5SG1Q7IkJU=",
+      "outHash": "sha256-XDJwHhTITy0ei6+pX7X0U+R6k1Reyv0vgzx/mvh8qmA="
     },
     "public": true,
-    "tag": "v0.44.0",
-    "version": "0.44.0"
+    "tag": "v0.45.0",
+    "version": "0.45.0"
   },
   "modern-web-guidance": {
     "type": "fixed",
@@ -356,9 +356,9 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
-    "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
-    "lastModified": 1798465808,
+    "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+    "narHash": "sha256-cFFBlN1oB3vUYCTO5xXnLITRXejvLt/Nu7qx63hJFRs=",
+    "lastModified": 1798585937,
     "public": true
   },
   "nixvim": {
@@ -374,9 +374,9 @@
     "type": "github",
     "owner": "1Password",
     "repo": "shell-plugins",
-    "rev": "0fb3031f4375a28d40271273117ef991a9f0bc3a",
-    "narHash": "sha256-Hk8wOjV5o7Xbgecok2nMptJFU9w76ypxllo38YF6LiU=",
-    "lastModified": 1798405375,
+    "rev": "7a3f33a9c386669813d51ca1d5c97e271db06b92",
+    "narHash": "sha256-qYtnmRWYIX89d7zow0z/Apl+t2/b91BNcKMZ1cwS/u0=",
+    "lastModified": 1798687614,
     "public": true
   },
   "orca-slicer-dmg": {
@@ -411,16 +411,16 @@
     "type": "github",
     "owner": "QuiteYellow",
     "repo": "SmartThings-Local",
-    "rev": "0932123d8de223773a5509067a98d97ef3619f6c",
-    "narHash": "sha256-jhyZgjrje0mJHt0dAH7Rw+a1tT9XFHI9Dmi/kUAExMw=",
-    "lastModified": 1798311990,
+    "rev": "73215a4d093e6351645f7271fb72268f9e78e3e6",
+    "narHash": "sha256-N38t6hMxItEz1UKatjhpZWbA3UIA3SI+BONiGqF/Mwo=",
+    "lastModified": 1798562199,
     "archive": {
-      "hash": "sha256-2adsHY+Z888x0VFsJTpCSMoAahQ3XQ9ElZUKf5642mc=",
-      "outHash": "sha256-17KJQ/WVTmTU2dy/fNaCSfvafpo875A2zqeGojYwFk4="
+      "hash": "sha256-L17/0RnUlbGgHUKVwP3Nw09aRciHypz8y8LlZCRfG4w=",
+      "outHash": "sha256-+j+w5jFZMfrZEWng0WMjeveiEeLgfC29uN/tVEX5U1A="
     },
     "public": true,
-    "tag": "v0.1.30",
-    "version": "0.1.30"
+    "tag": "v0.1.31",
+    "version": "0.1.31"
   },
   "steam-asahi": {
     "type": "github",
@@ -444,30 +444,30 @@
     "type": "github",
     "owner": "LisaScheers",
     "repo": "t3-code-nix",
-    "rev": "91a3d940054bcfc7ae72de12a483cc2e3b2d4a50",
-    "narHash": "sha256-UwS8fXMGhO6sQ5i+PRgYRN5p5vQisnCxfQ7IINd8F8Y=",
-    "lastModified": 1798448673,
+    "rev": "77b2e857b9c8a45d9cd753882df3d5e78f8c3fa6",
+    "narHash": "sha256-tUto5PSShgHz1KAeq5/pkYXq2RtZuMgHe4Di2YA+HIE=",
+    "lastModified": 1798670730,
     "public": true
   },
   "tack": {
     "type": "github",
     "owner": "manic-systems",
     "repo": "tack",
-    "rev": "1e4e4decf0a7ce63eaa5987d8d742f1f25155f05",
-    "narHash": "sha256-+gQDWkl4fR7eLwWRKIixNNaC0oUysghLT9Qp5DIqyHk=",
-    "lastModified": 1798094908,
+    "rev": "2741f7199d35ac2faddd8fc74308a0e38a141655",
+    "narHash": "sha256-mUYfI5lbwkV+JiMpxanKvu4cvsJfK4gISxoOIbumCg8=",
+    "lastModified": 1798678734,
     "public": true
   },
   "ui-sdk": {
     "type": "github",
     "owner": "vercel-labs",
     "repo": "ui",
-    "rev": "05a8b4d17f59135be29237730b4953e19a54133d",
-    "narHash": "sha256-AUiqsu0wss2dT4EZVNGUhIsQZiAA4dTdUxPoGEgTjxI=",
-    "lastModified": 1798479887,
+    "rev": "15e4f4b19f7c0f1efaa51ce092f0d967758267c9",
+    "narHash": "sha256-ryTMx6JipFf5l+JIzspkQFXASEtKdr/qmxpMEChIDhE=",
+    "lastModified": 1798499516,
     "archive": {
-      "hash": "sha256-VwldLlMjb7HWdYuILZ9Xnw2+x8M6pkSWu1UtnxeK8g8=",
-      "outHash": "sha256-L3pRetaf7LFn80TIys2F9lpNBooi9FbwvXreeuYvEjg="
+      "hash": "sha256-NS2CCFIf5DCQuNnOZ06opNKw+haBoK6i4mLQSkEUnO0=",
+      "outHash": "sha256-qqNWVnb6Zt3MvhKNic+sLsTsHPXMuK173RaTXMoqO0w="
     },
     "public": true
   },
