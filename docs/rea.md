@@ -35,6 +35,11 @@ it reports the newer release as unverified upstream.
 Home Manager installs the matching Cutter bridge in its user plugin directory;
 open a target in Cutter to make that GUI session available to REA.
 
+On macOS the bundled Cutter omits Qt WebEngine, which would otherwise
+compile Chromium on each fresh CI runner. Cutter's Python bindings and the
+REA bridge use Qt Core and remain enabled. Third-party plugins that require
+WebEngine must supply it separately. The Linux package is unchanged.
+
 The Frida binding comes from the exact upstream release archive for the host,
 with a fixed hash. npm's networked installation hooks remain disabled.
 Firmware, packet and signal tools use Nix's absolute `prlimit` path rather than

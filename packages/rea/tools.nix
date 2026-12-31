@@ -10,6 +10,15 @@
   kuna = pkgs.callPackage ./kuna.nix {};
   wakaru = pkgs.callPackage ./wakaru.nix {};
   nativeaot = pkgs.callPackage ./nativeaot.nix {};
+  # Cutter and the REA Python bridge do not link Qt WebEngine. On Darwin
+  # this optional plugin dependency builds Chromium from source on every runner.
+  cutter =
+    if pkgs.stdenv.hostPlatform.isDarwin
+    then
+      pkgs.cutter.overrideAttrs (old: {
+        buildInputs = lib.remove pkgs.qt6.qtwebengine old.buildInputs;
+      })
+    else pkgs.cutter;
   # The separate Quark analysis integration is not used by REA's JADX bridge.
   jadx = pkgs.jadx.override {quark-engine = pkgs.emptyDirectory;};
   # REA decodes resources; it does not rebuild APKs with the x86-only aapt.
@@ -113,7 +122,7 @@
       pkgs.android-tools
       kuna
       pkgs.rizin
-      pkgs.cutter
+      cutter
       pkgs.lldb
       pkgs.binutils-unwrapped
       pkgs.ilspycmd
