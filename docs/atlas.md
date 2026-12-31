@@ -5,6 +5,9 @@ The installed pre-migration generation still follows main. Follow the
 [cutover procedure](releases.md#first-rollout) before merging or enabling
 updates. The new timer follows the protected `forge-release` branch.
 
+Before the first rollout, check [Attic's DNS, bucket and recovery prerequisites](attic.md).
+The cache uses a dedicated PostgreSQL database included in the nightly dump.
+
 ## Deploying
 
 The Atlas recipe requires a clean HEAD equal to both `origin/main` and

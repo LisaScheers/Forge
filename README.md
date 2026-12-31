@@ -431,6 +431,9 @@ verify its digest and Nix store path, then build their full targets. The
 artifact expires after three days. If it expires, start a fresh run. Local
 builds use the same derivations directly.
 
+After [Attic setup](docs/attic.md), both Vega jobs can also fetch the signed
+Zed application from Atlas. Only a protected main push can publish it.
+
 ## Further documentation
 
 | Guide | Covers |

@@ -122,8 +122,23 @@ echo "$REVIEWS"
         producer = jobs["zed-deps"]
         vega = jobs["vega"]
         self.assertNotIn("secrets.", json.dumps(producer))
-        self.assertEqual(vega["environment"], "public-build")
-        self.assertEqual(vega["steps"][-1], jobs["build"]["steps"][-1])
+        pull, validate, publish = vega["steps"][-3:]
+        self.assertEqual(validate, jobs["build"]["steps"][-1])
+        self.assertNotIn("if", validate)
+        self.assertNotIn("continue-on-error", validate)
+        self.assertIn("&& 'attic-publish' || 'public-build'", vega["environment"])
+        for condition in (vega["environment"], publish["if"]):
+            for guard in ("vars.ATTIC_PUBLIC_KEY != ''", "github.event_name == 'push'",
+                          "github.ref == 'refs/heads/main'", "github.ref_protected", "inputs.revision == ''",
+                          """matrix.target == 'darwinConfigurations."vega".system'"""):
+                self.assertIn(guard, condition)
+        self.assertIn("success()", publish["if"])
+        self.assertEqual(publish["env"]["ATTIC_TOKEN"], "${{ secrets.ATTIC_PUSH_TOKEN }}")
+        self.assertEqual(pull["env"]["ATTIC_TOKEN"], "${{ secrets.ATTIC_READ_TOKEN }}")
+        self.assertEqual(json.dumps(jobs).count("secrets.ATTIC_PUSH_TOKEN"), 1)
+        for step, mode in ((pull, "pull"), (publish, "push")):
+            self.assertIn(".#packages.aarch64-darwin.zed-editor.outPath", step["run"])
+            self.assertIn(f'attic.sh {mode} "$zed"', step["run"])
         guard = vega["steps"][0]
         for result, artifact in [("success", "123"), ("success", ""), ("success", "1,2"),
                                  ("failure", "123"), ("cancelled", "123"), ("skipped", "123")]:
@@ -194,7 +209,7 @@ esac
 
     def test_vega_rejects_unexpected_store_outputs(self):
         jobs = yaml.safe_load((REPO / ".github/workflows/build-configurations.yml").read_text())["jobs"]
-        verify = jobs["vega"]["steps"][-2]["run"]
+        verify = jobs["vega"]["steps"][-4]["run"]
         # macOS Bash 3.2 can continue after a false [[ ... ]] under set -e.
         shell = "/bin/bash" if Path("/bin/bash").exists() else "bash"
         with tempfile.TemporaryDirectory() as tmp:

@@ -19,6 +19,12 @@ on:
       FLAKE_INPUTS_TOKEN:
         description: GitHub credential with read access to private flake inputs
         required: false
+      ATTIC_READ_TOKEN:
+        description: Optional forge pull token from the build environment
+        required: false
+      ATTIC_PUSH_TOKEN:
+        description: Only the protected attic-publish environment supplies this token
+        required: false
     inputs:
       revision:
         description: Exact commit to build
@@ -220,7 +226,10 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.matrix.outputs.vega) }}
     runs-on: ${{ matrix.runner }}
-    environment: public-build
+    environment: >-
+      ${{ vars.ATTIC_PUBLIC_KEY != '' && github.event_name == 'push' &&
+          github.ref == 'refs/heads/main' && github.ref_protected && inputs.revision == '' &&
+          matrix.target == 'darwinConfigurations."vega".system' && 'attic-publish' || 'public-build' }}
     steps:
       - name: Require this run's completed dependency build
         env:
@@ -254,4 +263,32 @@ jobs:
             exit 1
           fi
           rm "$RUNNER_TEMP/zed-deps/zed.export"
+      - name: Try the signed Zed application from Atlas
+        if: vars.ATTIC_PUBLIC_KEY != ''
+        timeout-minutes: 10
+        continue-on-error: true
+        env:
+          ATTIC_PUBLIC_KEY: ${{ vars.ATTIC_PUBLIC_KEY }}
+          ATTIC_TOKEN: ${{ secrets.ATTIC_READ_TOKEN }}
+          GIT_LFS_SKIP_SMUDGE: "1"
+        run: |
+          set -euo pipefail
+          [[ -n "$ATTIC_TOKEN" ]] || exit 0
+          zed=$(nix eval --raw --no-write-lock-file .#packages.aarch64-darwin.zed-editor.outPath)
+          bash .github/scripts/attic.sh pull "$zed" || echo 'Attic miss, continuing with the full build'
       - *validate
+      - name: Publish only the validated Zed application to Atlas
+        if: >-
+          success() && vars.ATTIC_PUBLIC_KEY != '' && github.event_name == 'push' &&
+          github.ref == 'refs/heads/main' && github.ref_protected && inputs.revision == '' &&
+          matrix.target == 'darwinConfigurations."vega".system'
+        timeout-minutes: 10
+        continue-on-error: true
+        env:
+          ATTIC_TOKEN: ${{ secrets.ATTIC_PUSH_TOKEN }}
+          GIT_LFS_SKIP_SMUDGE: "1"
+        run: |
+          set -euo pipefail
+          zed=$(nix eval --raw --no-write-lock-file .#packages.aarch64-darwin.zed-editor.outPath)
+          client=$(nix build --no-link --print-out-paths --no-write-lock-file .#attic-client)
+          PATH="$client/bin:$PATH" bash .github/scripts/attic.sh push "$zed"
