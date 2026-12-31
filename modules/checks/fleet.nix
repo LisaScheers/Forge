@@ -93,6 +93,23 @@
     && lib.all (marker: builtins.elem marker atlas.config.systemd.services.nix-auto-sync-update.unitConfig.ConditionPathExists)
     ["!/var/lib/postgresql/.forge-maintenance" "!/var/lib/forge/hold" "!/run/forge-manual"];
   isServer = host: host.hasAspect.forAnyClass den.aspects.server;
+  attic = let
+    c = atlas.config;
+    cache = c.services.atticd;
+    vhost = c.services.nginx.virtualHosts."cache.bylisa.dev";
+  in
+    cache.enable
+    && !nook.config.services.atticd.enable
+    && !asterion.config.services.atticd.enable
+    && cache.environmentFile == c.age.secrets.atticd-env.path
+    && c.age.secrets.atticd-env.mode == "0400"
+    && builtins.elem "atticd" c.forge.postgresqlRestore.expectedDatabases
+    && cache.settings.storage.type == "s3"
+    && !(cache.settings.storage ? credentials)
+    && cache.settings.storage.endpoint == "https://nbg1.your-objectstorage.com"
+    && vhost.enableACME
+    && vhost.forceSSL
+    && vhost.locations."/".proxyPass == "http://${cache.settings.listen}";
   servers =
     lib.all isServer [den.hosts.x86_64-linux.atlas den.hosts.x86_64-linux.nook]
     && !(isServer den.hosts.aarch64-linux.asterion)
@@ -131,6 +148,7 @@ in {
       assert !pkgs.stdenv.hostPlatform.isDarwin || lib.assertMsg darwinTools "Lyra and Vega must share the selected tools without installing them system-wide on Vega";
       assert lib.assertMsg isolated "Lyra must stay local and independent of personal fleet access";
       assert lib.assertMsg servers "Server membership or SSH and sudo policy changed";
+      assert lib.assertMsg attic "Attic must use the private Atlas credentials, HTTPS, S3 and backed-up metadata";
       assert lib.assertMsg releases "A host accepts unintended deployments";
       assert lib.assertMsg reporting "Dashboard inventory, collection or Tailscale peer identity changed";
       assert lib.assertMsg homes "Home ownership or workstation routing changed";
