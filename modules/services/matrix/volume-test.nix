@@ -37,7 +37,8 @@
         virtualisation.fileSystems."/srv/matrix" = {
           device = "/dev/disk/by-label/matrix-test";
           fsType = "ext4";
-          options = ["nofail" "x-systemd.device-timeout=5s"];
+          # Match Atlas. On busy CI runners even udev coldplug can exceed 5s.
+          options = ["nofail" "x-systemd.device-timeout=30s"];
         };
         virtualisation.memorySize = 2048;
         system.stateVersion = "26.05";
