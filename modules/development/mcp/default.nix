@@ -32,9 +32,7 @@ in {
     webmcp = final.callPackage ../../../packages/webmcp/package.nix {};
   };
 
-  # Temporary workaround for fastmcp 3.4.7 OAuth client snapshot test failure
-  # with newer mcp_1's `issuer` field (NixOS/nixpkgs#607352). Self-retires once
-  # nixpkgs updates fastmcp past 3.4.7 or disables the test upstream.
+  # Retire both workarounds when nixpkgs moves past FastMCP 3.4.7.
   overlays.mcp-nixos-python-tests = _final: prev: {
     pythonPackagesExtensions =
       prev.pythonPackagesExtensions
@@ -43,8 +41,15 @@ in {
           fastmcp = pyPrev.fastmcp.overridePythonAttrs (old: let
             test = "test_storage_data_structure";
           in
-            prev.lib.optionalAttrs (pyPrev.fastmcp.version == "3.4.7" && !(builtins.elem test (old.disabledTests or []))) {
-              disabledTests = (old.disabledTests or []) ++ [test];
+            lib.optionalAttrs (pyPrev.fastmcp.version == "3.4.7") {
+              # Backport the peer disconnect handling from PrefectHQ/fastmcp#4437.
+              # fastmcp-slim inherits this source and pytest imports it in-tree.
+              src = prev.applyPatches {
+                inherit (old) src;
+                patches = [./fastmcp-ping.patch];
+              };
+              # The OAuth snapshot predates mcp_1's issuer field (nixpkgs#607352).
+              disabledTests = lib.unique ((old.disabledTests or []) ++ [test]);
             });
         })
       ];

@@ -1,0 +1,28 @@
+--- a/fastmcp_slim/fastmcp/server/middleware/ping.py
++++ b/fastmcp_slim/fastmcp/server/middleware/ping.py
+@@ -68,5 +68,5 @@
+                 try:
+                     await session.send_ping()
+-                except anyio.ClosedResourceError:
++                except (anyio.ClosedResourceError, anyio.BrokenResourceError):
+                     return
+         finally:
+--- a/tests/server/middleware/test_ping.py
++++ b/tests/server/middleware/test_ping.py
+@@ -159,4 +159,16 @@
+     """Test the ping loop behavior."""
+
++    async def test_ping_stops_when_peer_closes_receive_stream(self):
++        middleware = PingMiddleware(interval_ms=1)
++        session = MagicMock()
++        session.send_ping = AsyncMock(side_effect=anyio.BrokenResourceError)
++        middleware._active_sessions.add(id(session))
++
++        with anyio.fail_after(5):
++            await middleware._ping_loop(session, id(session))
++
++        session.send_ping.assert_awaited_once()
++        assert not middleware._active_sessions
++
+     async def test_ping_loop_sends_pings_at_interval(self):
+         """Test that ping loop sends pings at configured interval."""
