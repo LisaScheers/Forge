@@ -42,7 +42,8 @@ in {
             test = "test_storage_data_structure";
           in
             lib.optionalAttrs (pyPrev.fastmcp.version == "3.4.7") {
-              # Backport the peer disconnect handling from PrefectHQ/fastmcp#4437.
+              # Backport PrefectHQ/fastmcp#4437 and handle mcp_1's
+              # CONNECTION_CLOSED reply for pings already in flight.
               # fastmcp-slim inherits this source and pytest imports it in-tree.
               src = prev.applyPatches {
                 inherit (old) src;
