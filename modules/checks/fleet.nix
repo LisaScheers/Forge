@@ -78,7 +78,6 @@
     && lib.all (name: flake.checks.aarch64-linux ? ${name}) ["asterion" "deploy-schema-asterion" "deploy-activate-asterion" "home-lisa@asterion"]
     && lib.all (target: builtins.elem target jobs) [
       ''nixosConfigurations."asterion".config.system.build.toplevel''
-      ''homeConfigurations."lisa@asterion".activationPackage''
       "packages.aarch64-linux.asterion-installer"
       "packages.aarch64-linux.asterion-tethered-installer"
       "ciChecks.aarch64-linux"
@@ -140,7 +139,11 @@
     && workstation den.hosts.x86_64-linux.nook false
     && builtins.attrNames nook.config.home-manager.users == ["codex" "lisa"]
     && !(atlas.config ? home-manager)
-    && builtins.attrNames flake.homeConfigurations == ["lisa@asterion" "lisa@nook" "lisa@vega"];
+    && builtins.attrNames flake.homeConfigurations == ["lisa@asterion" "lisa@nook" "lisa@vega"]
+    && !(lib.any (job: lib.hasPrefix "homeConfigurations." job.target) flake.ciMatrix.include)
+    && config.ci.evaluateOnly.aarch64-darwin == ["home-lisa@vega"]
+    && config.ci.evaluateOnly.x86_64-linux == ["home-lisa@nook"]
+    && config.ci.evaluateOnly.aarch64-linux == [];
 in {
   perSystem = {pkgs, ...}: {
     checks.fleet =

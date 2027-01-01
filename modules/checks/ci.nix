@@ -15,9 +15,7 @@
     then "0"
     else if lib.hasPrefix "darwinConfigurations." target
     then "1"
-    else if lib.hasPrefix "homeConfigurations." target
-    then "2"
-    else "3";
+    else "2";
   ordered = builtins.sort (a: b: rank a.target + a.target < rank b.target + b.target) config.ci.targets;
   systemsByRunner = lib.partition (system: runners ? ${system}) (builtins.attrNames config.flake.checks);
   checkSystems = systemsByRunner.right;
@@ -37,7 +35,12 @@
     shells = config.flake.devShells.${system} or {};
   in
     lib.optionalAttrs (shells ? default) {dev-shell = shells.default;};
-  remainingChecks = system: removeAttrs config.flake.checks.${system} (dedicatedChecks system) // devShell system;
+  remainingChecks = system: let
+    checks = config.flake.checks.${system};
+    evaluate = config.ci.evaluateOnly.${system} or [];
+    builds = removeAttrs checks (dedicatedChecks system ++ evaluate);
+  in
+    builtins.deepSeq (map (name: checks.${name}.drvPath) evaluate) (builds // devShell system);
   # Nixpkgs' runNixOSTest names a test with QEMU nodes vm-test-run-<name>, or
   # container-and-vm-test-run-<name> when it also has containers; container-only
   # tests need no KVM. ci-routing pins this on a real test and on fixtures.
@@ -51,6 +54,11 @@
     assert lib.assertMsg (vmTests == []) "NixOS VM tests on ${system}, whose CI runner has no KVM: ${toString vmTests}"; value;
   linkChecks = name: system: checks: withSystem system ({pkgs, ...}: pkgs.linkFarm "${name}-${system}" checks);
 in {
+  options.ci.evaluateOnly = lib.mkOption {
+    type = lib.types.attrsOf (lib.types.listOf lib.types.str);
+    default = {};
+    description = "Checks whose derivations CI evaluates because another target builds the integrated configuration.";
+  };
   options.ci.targets = lib.mkOption {
     type = lib.types.listOf (lib.types.submodule {
       options = {
@@ -64,7 +72,7 @@ in {
       };
     });
     default = [];
-    description = "Build targets declared beside their home or package output; deploy.nix adds one per deployed host.";
+    description = "Build targets for host configurations and packages.";
   };
   # One job per system builds every remaining flake check, with VM tests split
   # out where KVM is available so slow tests fail separately from fast ones.

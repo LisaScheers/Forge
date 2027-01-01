@@ -9,11 +9,10 @@ case "$PRIVATE_ASTERION" in
   false) ;;
   *) exit 1 ;;
 esac
-# Only the two Vega closures consume Zed. Keep independent checks running in
+# Only Vega's system consumes Zed. Keep independent checks running in
 # parallel, and emit no Vega matrix on a private Asterion dispatch.
 jq -er --arg host "$target" --argjson private "$PRIVATE_ASTERION" '
-  def vega: .target == "darwinConfigurations.\"vega\".system"
-         or .target == "homeConfigurations.\"lisa@vega\".activationPackage";
+  def vega: .target == "darwinConfigurations.\"vega\".system";
   [.include[] | select(.target == $host)] as $device |
   if ($device | length) != 1 then error("Expected one Asterion system")
   elif $private then {include: [$device[0] + {mode:"private"}]}

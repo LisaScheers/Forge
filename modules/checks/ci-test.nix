@@ -39,6 +39,14 @@
     .config
     .flake;
   routed = fixture ["host" "deploy" "dotted.name"] {};
+  withHome = drvPath:
+    fixture ["host" "deploy" "dotted.name"] {
+      flake.checks.x86_64-linux = {
+        integrated = (stub "home-manager-generation") // {inherit drvPath;};
+        offline = stub "home-manager-generation";
+      };
+      ci.evaluateOnly.x86_64-linux = ["integrated"];
+    };
   # Checks for a platform with no runner.
   unmapped = fixture [] {flake.checks.riscv64-linux.unit = stub "unit-tests";};
   # A VM test on a runner without KVM, in the checks job or a target's job.
@@ -83,6 +91,12 @@
     {
       holds = entries routed.ciChecks == ["container" "tricky" "unit"] && entries routed.ciVmTests == ["mixed" "vm"];
       message = "VM tests, mixed container-and-VM tests included, must leave the regular checks job, and only they";
+    }
+    {
+      holds =
+        entries (withHome "home.drv").ciChecks == ["container" "offline" "tricky" "unit"]
+        && !(builtins.tryEval (entries (withHome (throw "broken home")).ciChecks)).success;
+      message = "CI must evaluate standalone derivations and build homes without a routine host build";
     }
     {
       holds = !(builtins.tryEval (builtins.deepSeq (fixture ["missing"] {}).ciMatrix true)).success;

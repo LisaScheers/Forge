@@ -5,7 +5,7 @@ viewer from source and provides `Aurora Viewer.app` and the `aurora-viewer`
 command. Applying Vega's configuration makes the app available in
 `~/Applications/Home Manager Apps/`.
 
-The Vega jobs reuse the final viewer from GitHub Actions until
+The Vega system job reuses the final viewer from GitHub Actions until
 [Attic is enabled](attic.md#github-actions). Any change to the Nix output
 path, including a change to the patched source, starts a new cache entry.
 Once Atlas is ready, [seed the cache from Vega](attic.md#seed-aurora-from-vega)

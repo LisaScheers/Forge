@@ -91,7 +91,7 @@ echo "$REVIEWS"
     def test_public_and_private_matrix(self):
         script = REPO / ".github/scripts/route-matrix.sh"
         device = 'nixosConfigurations."asterion".config.system.build.toplevel'
-        targets = [device, 'homeConfigurations."lisa@asterion".activationPackage',
+        targets = [device, "ciChecks.aarch64-linux",
                    'nixosConfigurations."atlas".config.system.build.toplevel', "ciVmTests.x86_64-linux"]
 
         def route(private, ref="refs/heads/main", event="workflow_dispatch", entries=targets):
@@ -104,7 +104,7 @@ echo "$REVIEWS"
             return {key: json.loads(value)["include"] for key, value in
                     (line.split("=", 1) for line in result.stdout.splitlines())}
 
-        vega = ['darwinConfigurations."vega".system', 'homeConfigurations."lisa@vega".activationPackage']
+        vega = ['darwinConfigurations."vega".system']
         fleet = targets + vega + ["ciChecks.aarch64-darwin"]
         public = route("false", event="pull_request", entries=fleet)
         self.assertEqual(public["vega"], [{"target": t, "mode": "build"} for t in vega])

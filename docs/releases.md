@@ -15,7 +15,8 @@ The servers pull independently of Vega, the AI SSH agent and 1Password. A sleepi
 
 Leave the test device offline. Its system and deploy-rs outputs remain available.
 Every ordinary validation evaluates the system and all three check derivations.
-Its standalone home, installers and Linux ARM checks still build. The private
+The required `ciChecks.aarch64-linux` job builds its standalone home alongside
+the other ARM checks. Both installers keep their own jobs. The private
 system closure is outside the release gate and receives no automatic releases.
 No calibration archive or Asterion credential is needed for routine promotion.
 

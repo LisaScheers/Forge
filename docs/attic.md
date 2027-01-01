@@ -104,14 +104,14 @@ token can download everything in it.
    | attic-publish only | ATTIC_PUSH_TOKEN | `--sub github-writer --validity 30d --pull forge --push forge` |
 
 3. Set the repository variable `ATTIC_PUBLIC_KEY` to the verified public
-   key last. This opts in both Vega jobs. A missing read token, a miss or an
+   key last. This opts in the Vega system job. A missing read token, a miss or an
    unavailable cache leaves the ordinary build in place. Lix checks signatures
    with a per-command key and temporary netrc. No runner-wide trust is installed.
    This also disables the temporary GitHub Actions cache for Aurora.
 4. Only a protected main push after the Vega system target succeeds may run
    the optional upload. The writer uses `--no-closure`. PRs, lock updates,
    manual runs and release validation cannot publish. Verify a later run
-   copies both applications from Atlas and both full Vega builds still pass. Cache uploads
+   copies both applications from Atlas and the full Vega build passes. Cache uploads
    confer no release authority.
 
 ## Recovery

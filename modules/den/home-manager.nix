@@ -13,7 +13,7 @@
   homes =
     lib.concatMap (host:
       map (user: {
-        inherit (host) system;
+        inherit (host) system active;
         inherit (user) aspect;
         name = "${user.userName}@${host.name}";
       }) (lib.filter (user: builtins.elem "homeManager" user.classes) (lib.attrValues host.users)))
@@ -45,15 +45,10 @@ in {
       ${system}."home-${name}" = config.flake.homeConfigurations.${name}.activationPackage;
     })
     homes);
-  ci.targets =
-    map ({
-      system,
-      name,
-      ...
-    }: {
-      target = ''homeConfigurations."${name}".activationPackage'';
-      inherit system;
-      checks = ["home-${name}"];
+  # Active hosts build the integrated home. Keep the standalone derivation
+  # evaluable, and still build homes whose host is outside routine builds.
+  ci.evaluateOnly = lib.mkMerge (map (home: {
+      ${home.system} = lib.optional home.active "home-${home.name}";
     })
-    homes;
+    homes);
 }

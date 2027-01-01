@@ -108,17 +108,21 @@ since an X25519 stanza does not name its key. Change recipients with `just
 secret-rekey`. Narrowing recipients does not revoke access to older revisions in
 Git; rotate the credential itself when a former recipient must lose access.
 
-CI targets are declared beside their home or installer output, and
-`modules/deployment/deploy-rs.nix` adds one per active Den host. The CI module maps those
-targets to native runners without evaluating host builds. A target lists the
-flake checks that share its closure, such as a host's toplevel and deploy-rs
-checks, and its job builds them together; evaluation fails if a listed check
-does not exist. Every other check, plus the dev shell, builds in one
-`ciChecks.<system>` job per system, and the NixOS VM tests run in
-`ciVmTests.x86_64-linux` on the KVM-capable runner; a VM test on any other
-platform makes that platform's checks job fail to evaluate. Computing the matrix
-disables import from derivation, so it never builds; the build jobs allow it,
-because host closures need it. Reproduce them locally with:
+CI targets come from the installer and `modules/deployment/deploy-rs.nix`.
+The CI module maps them to native runners without evaluating host builds.
+Each host job handles its toplevel and deploy-rs checks together. Evaluation
+fails if a listed check does not exist.
+
+Vega and Nook build Home Manager with the host. Their `ciChecks.<system>`
+jobs evaluate the standalone activation derivations without building them.
+Asterion's system build is private, so `ciChecks.aarch64-linux` still builds
+its standalone home. All three `homeConfigurations` and `checks.<system>."home-…"`
+outputs remain available for explicit builds and local flake checks.
+
+The per-system jobs also build the remaining checks and dev shell. NixOS VM
+tests run in `ciVmTests.x86_64-linux` on the KVM-capable runner. A VM test on
+any other platform fails evaluation. Only the build jobs allow import from
+derivation. To reproduce the checks locally, run
 
 ```sh
 nix build .#ciChecks.aarch64-darwin   # or x86_64-linux / aarch64-linux
@@ -404,16 +408,16 @@ Both workflows use Lix, matching the hosts and preserving the tarball revision
 URLs in Lix-generated lock files. Upstream Nix 2.35 rejects those URLs during
 configuration evaluation.
 
-The build matrix comes from the `ciMatrix` output (see Architecture): each
-NixOS, nix-darwin and standalone Home Manager configuration, both Asterion
-installers, the per-system check jobs and the VM tests, each on a native Linux or
-macOS runner. Lock-file changes are disabled. The offline Asterion system and deploy-rs checks are evaluated on every run and built only by an explicit private dispatch. CI does not
+The `ciMatrix` output covers host configurations, both Asterion installers,
+per-system checks and VM tests on native Linux or macOS runners. Lock-file
+changes are disabled. The offline Asterion system and deploy-rs checks are
+evaluated on every run and built only by an explicit private dispatch. CI does not
 activate systems directly. The separate **Promote Forge** workflow repeats
 validation for an exact main SHA and requires a separate owner approval after CI to
 advance the protected ref. Asterion requires a private calibration archive on
 its reviewed ARM job. See [release prerequisites](docs/releases.md#trust-boundary-and-initial-setup).
 
-Vega's system and home both use the same source-built Zed Nightly. To fit
+Vega builds Zed Nightly from source. To fit
 [GitHub's six-hour job limit](https://docs.github.com/en/actions/reference/limits),
 `zed-deps` builds the pinned Cargo dependencies on a separate runner.
 It caches only the public Nix export and its SHA-256 checksum, keyed by the
@@ -426,12 +430,12 @@ PRs can also save entries in [GitHub's isolated PR scope](https://docs.github.co
 Scheduled lock updates and promotion only read the cache. The checksum detects
 corruption. Cache isolation controls which writers are trusted.
 
-Even on a hit, both Vega jobs download the current run's artifact by ID,
-verify its digest and Nix store path, then build their full targets. The
+Even on a hit, the Vega job downloads the current run's artifact by ID,
+verifies its digest and Nix store path, then builds the full system. The
 artifact expires after three days. If it expires, start a fresh run. Local
 builds use the same derivations directly.
 
-Both Vega jobs also restore Aurora Viewer by its exact Nix output path.
+The Vega job also restores Aurora Viewer by its exact Nix output path.
 The system job saves the application after a successful build, under the
 same GitHub cache rules as Zed's dependencies. A cold run still compiles it.
 After [Attic setup](docs/attic.md), signed downloads from Atlas replace

@@ -218,7 +218,7 @@ jobs:
 
   vega:
     needs: [matrix, zed-deps]
-    # A missing dependency artifact must fail the required targets, even if
+    # A missing dependency artifact must fail the required system build, even if
     # GitHub cancelled the producer before it acquired a runner.
     if: always() && needs.matrix.result == 'success' && needs.matrix.outputs.vega != ''
     name: Build ${{ matrix.target }}
