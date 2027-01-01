@@ -32,7 +32,7 @@ in {
     webmcp = final.callPackage ../../../packages/webmcp/package.nix {};
   };
 
-  # Retire both workarounds when nixpkgs moves past FastMCP 3.4.7.
+  # Retire these workarounds when nixpkgs moves past FastMCP 3.4.7.
   overlays.mcp-nixos-python-tests = _final: prev: {
     pythonPackagesExtensions =
       prev.pythonPackagesExtensions
@@ -49,6 +49,15 @@ in {
                 inherit (old) src;
                 patches = [./fastmcp-ping.patch];
               };
+              # Match upstream's proxy fixture. Python can reuse id(session)
+              # between stateless requests while the fixture still holds its key.
+              postPatch =
+                (old.postPatch or "")
+                + ''
+                  substituteInPlace tests/server/providers/proxy/test_stateful_proxy_client.py \
+                    --replace-fail 'states: dict[int, int]' 'states: dict[str, int]' \
+                    --replace-fail 'key = id(context.session)' 'key = context.session_id'
+                '';
               # The OAuth snapshot predates mcp_1's issuer field (nixpkgs#607352).
               disabledTests = lib.unique ((old.disabledTests or []) ++ [test]);
             });
