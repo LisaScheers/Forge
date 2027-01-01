@@ -60,9 +60,32 @@ builds and tests without a live cache.
    compare it with the key obtained via a trusted Atlas connection before
    configuring client trust.
 
+## Seed Aurora from Vega
+
+After confirming the private cache and its key, an operator can seed the
+exact reviewed Aurora Viewer build from Vega. Run from that checkout with
+approval to publish. The command stops if the output is absent or damaged.
+It sends only the application. Its runtime libraries come from the usual
+Nix substituters.
+
+```bash
+(
+  set -euo pipefail
+  just prepare
+  viewer=$(nix eval --raw --no-write-lock-file .#packages.aarch64-darwin.aurora-viewer.outPath)
+  nix-store --verify-path "$viewer"
+  client=$(nix build --no-link --no-write-lock-file --print-out-paths .#attic-client)
+  token=$(ssh atlas sudo atticd-atticadm make-token --sub vega-seed --validity 10m --pull forge --push forge)
+  ATTIC_TOKEN="$token" PATH="$client/bin:$PATH" bash .github/scripts/attic.sh push "$viewer"
+)
+```
+
+Verify a signed download on a fresh runner. Do not copy objects into the
+bucket directly. Attic maintains the metadata and signs the cache entries.
+
 ## GitHub Actions
 
-Only the final public Zed application is eligible. The separate Cargo
+Only the final public Zed and Aurora Viewer applications are eligible. The separate Cargo
 dependency export still uses the scoped GitHub Actions cache. No machine,
 home, SDK, private font, calibration input or recursive closure is uploaded.
 Keep this cache limited to redistributable outputs. Workflows with a reader
@@ -84,10 +107,11 @@ token can download everything in it.
    key last. This opts in both Vega jobs. A missing read token, a miss or an
    unavailable cache leaves the ordinary build in place. Lix checks signatures
    with a per-command key and temporary netrc. No runner-wide trust is installed.
+   This also disables the temporary GitHub Actions cache for Aurora.
 4. Only a protected main push after the Vega system target succeeds may run
    the optional upload. The writer uses `--no-closure`. PRs, lock updates,
    manual runs and release validation cannot publish. Verify a later run
-   copies Zed from Atlas and both full Vega builds still pass. Cache uploads
+   copies both applications from Atlas and both full Vega builds still pass. Cache uploads
    confer no release authority.
 
 ## Recovery

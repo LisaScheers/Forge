@@ -11,8 +11,6 @@
       packages.aurora-viewer = pkgs.aurora-viewer;
     };
 
-  # No binary cache has it: Vega compiles it (with its tests) whenever the
-  # source or its Nixpkgs inputs change.
   den.aspects.aurora-viewer.homeManager = {pkgs, ...}: {
     home.packages = [pkgs.aurora-viewer];
   };

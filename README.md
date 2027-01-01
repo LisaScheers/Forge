@@ -431,8 +431,12 @@ verify its digest and Nix store path, then build their full targets. The
 artifact expires after three days. If it expires, start a fresh run. Local
 builds use the same derivations directly.
 
-After [Attic setup](docs/attic.md), both Vega jobs can also fetch the signed
-Zed application from Atlas. Only a protected main push can publish it.
+Both Vega jobs also restore Aurora Viewer by its exact Nix output path.
+The system job saves the application after a successful build, under the
+same GitHub cache rules as Zed's dependencies. A cold run still compiles it.
+After [Attic setup](docs/attic.md), signed downloads from Atlas replace
+Aurora's GitHub cache and also cover the Zed application. Only a protected
+main push can publish applications from CI to Attic.
 
 ## Further documentation
 

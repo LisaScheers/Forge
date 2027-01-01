@@ -263,7 +263,30 @@ jobs:
             exit 1
           fi
           rm "$RUNNER_TEMP/zed-deps/zed.export"
-      - name: Try the signed Zed application from Atlas
+      # Use GitHub's branch-scoped cache until signed Attic reads are enabled.
+      - name: Identify Vega's Aurora Viewer
+        id: aurora
+        if: vars.ATTIC_PUBLIC_KEY == ''
+        run: |
+          set -euo pipefail
+          expected=$(nix eval --raw --no-write-lock-file .#packages.aarch64-darwin.aurora-viewer.outPath)
+          [[ "$expected" == /nix/store/?*-aurora-viewer-* ]] || exit 1
+          echo "expected=$expected" >> "$GITHUB_OUTPUT"
+      - id: restore-aurora
+        if: steps.aurora.outputs.expected != ''
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        continue-on-error: true
+        with: &aurora-cache
+          key: aurora-v1-${{ steps.aurora.outputs.expected }}
+          path: |
+            ${{ runner.temp }}/aurora
+            ${{ runner.temp }}/aurora.sha256
+      - name: Import the exact Aurora output or fall back to source
+        if: steps.restore-aurora.outcome == 'success' && steps.restore-aurora.outputs.cache-hit == 'true'
+        env:
+          EXPECTED: ${{ steps.aurora.outputs.expected }}
+        run: bash .github/scripts/aurora-cache.sh restore
+      - name: Try signed Zed and Aurora applications from Atlas
         if: vars.ATTIC_PUBLIC_KEY != ''
         timeout-minutes: 10
         continue-on-error: true
@@ -274,10 +297,27 @@ jobs:
         run: |
           set -euo pipefail
           [[ -n "$ATTIC_TOKEN" ]] || exit 0
-          zed=$(nix eval --raw --no-write-lock-file .#packages.aarch64-darwin.zed-editor.outPath)
-          bash .github/scripts/attic.sh pull "$zed" || echo 'Attic miss, continuing with the full build'
+          for package in zed-editor aurora-viewer; do
+            path=$(nix eval --raw --no-write-lock-file ".#packages.aarch64-darwin.$package.outPath")
+            bash .github/scripts/attic.sh pull "$path" || echo "Attic miss for $package, continuing with the full build"
+          done
       - *validate
-      - name: Publish only the validated Zed application to Atlas
+      - name: Export only Aurora after a successful Vega build
+        id: export-aurora
+        if: >-
+          success() && steps.aurora.outputs.expected != '' && steps.restore-aurora.outputs.cache-hit != 'true' &&
+          matrix.target == 'darwinConfigurations."vega".system' &&
+          ((github.event_name == 'push' && github.ref == 'refs/heads/main' && inputs.revision == '') ||
+           (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+        continue-on-error: true
+        env:
+          EXPECTED: ${{ steps.aurora.outputs.expected }}
+        run: bash .github/scripts/aurora-cache.sh export
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        if: steps.export-aurora.outcome == 'success'
+        continue-on-error: true
+        with: *aurora-cache
+      - name: Publish only validated Zed and Aurora applications to Atlas
         if: >-
           success() && vars.ATTIC_PUBLIC_KEY != '' && github.event_name == 'push' &&
           github.ref == 'refs/heads/main' && github.ref_protected && inputs.revision == '' &&
@@ -289,6 +329,10 @@ jobs:
           GIT_LFS_SKIP_SMUDGE: "1"
         run: |
           set -euo pipefail
-          zed=$(nix eval --raw --no-write-lock-file .#packages.aarch64-darwin.zed-editor.outPath)
           client=$(nix build --no-link --print-out-paths --no-write-lock-file .#attic-client)
-          PATH="$client/bin:$PATH" bash .github/scripts/attic.sh push "$zed"
+          result=0
+          for package in zed-editor aurora-viewer; do
+            path=$(nix eval --raw --no-write-lock-file ".#packages.aarch64-darwin.$package.outPath")
+            PATH="$client/bin:$PATH" bash .github/scripts/attic.sh push "$path" || result=1
+          done
+          exit "$result"

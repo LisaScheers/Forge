@@ -122,7 +122,9 @@ echo "$REVIEWS"
         producer = jobs["zed-deps"]
         vega = jobs["vega"]
         self.assertNotIn("secrets.", json.dumps(producer))
-        pull, validate, publish = vega["steps"][-3:]
+        pull, validate, export, save, publish = vega["steps"][-5:]
+        self.assertEqual(export["id"], "export-aurora")
+        self.assertEqual(save["if"], "steps.export-aurora.outcome == 'success'")
         self.assertEqual(validate, jobs["build"]["steps"][-1])
         self.assertNotIn("if", validate)
         self.assertNotIn("continue-on-error", validate)
@@ -137,8 +139,9 @@ echo "$REVIEWS"
         self.assertEqual(pull["env"]["ATTIC_TOKEN"], "${{ secrets.ATTIC_READ_TOKEN }}")
         self.assertEqual(json.dumps(jobs).count("secrets.ATTIC_PUSH_TOKEN"), 1)
         for step, mode in ((pull, "pull"), (publish, "push")):
-            self.assertIn(".#packages.aarch64-darwin.zed-editor.outPath", step["run"])
-            self.assertIn(f'attic.sh {mode} "$zed"', step["run"])
+            self.assertIn("for package in zed-editor aurora-viewer; do", step["run"])
+            self.assertIn(".#packages.aarch64-darwin.$package.outPath", step["run"])
+            self.assertIn(f'attic.sh {mode} "$path"', step["run"])
         guard = vega["steps"][0]
         for result, artifact in [("success", "123"), ("success", ""), ("success", "1,2"),
                                  ("failure", "123"), ("cancelled", "123"), ("skipped", "123")]:
@@ -150,21 +153,63 @@ echo "$REVIEWS"
         self.assertEqual(download["with"]["digest-mismatch"], "error")
         self.assertNotIn("run-id", download["with"])
 
-    def test_only_the_public_zed_export_is_cached(self):
+    def test_only_public_zed_dependencies_and_aurora_are_cached(self):
         jobs = yaml.safe_load((REPO / ".github/workflows/build-configurations.yml").read_text())["jobs"]
         caches = [(job, step) for job, spec in jobs.items() for step in spec["steps"]
                   if step.get("uses", "").startswith("actions/cache")]
-        self.assertEqual([job for job, _ in caches], ["zed-deps", "zed-deps"])
-        restore, save = [step for _, step in caches]
-        self.assertEqual(restore["with"], save["with"])
-        self.assertEqual(set(restore["with"]), {"key", "path"})
-        self.assertIn("${{ steps.zed.outputs.expected }}", restore["with"]["key"])
-        self.assertEqual(restore["with"]["path"].splitlines(),
-                         ["${{ runner.temp }}/zed.export", "${{ runner.temp }}/zed.export.sha256"])
-        self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/main' && inputs.revision == ''",
-                      save["if"])
-        self.assertIn("github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository",
-                      save["if"])
+        self.assertEqual([job for job, _ in caches], ["zed-deps", "zed-deps", "vega", "vega"])
+        zed, save_zed, aurora, save_aurora = [step for _, step in caches]
+        for restore, save, name, path in ((zed, save_zed, "zed", "zed.export"),
+                                          (aurora, save_aurora, "aurora", "aurora")):
+            self.assertEqual(restore["with"], save["with"])
+            self.assertEqual(set(restore["with"]), {"key", "path"})
+            self.assertIn("${{ steps." + name + ".outputs.expected }}", restore["with"]["key"])
+            self.assertEqual(restore["with"]["path"].splitlines(),
+                             ["${{ runner.temp }}/" + path + suffix for suffix in ("", ".sha256")])
+        steps = {step.get("id"): step for step in jobs["vega"]["steps"]}
+        self.assertEqual(steps["aurora"]["if"], "vars.ATTIC_PUBLIC_KEY == ''")
+        self.assertIn(".#packages.aarch64-darwin.aurora-viewer.outPath", steps["aurora"]["run"])
+        self.assertIn("""matrix.target == 'darwinConfigurations."vega".system'""", steps["export-aurora"]["if"])
+        for writer in (save_zed, steps["export-aurora"]):
+            self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/main' && inputs.revision == ''",
+                          writer["if"])
+            self.assertIn("github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository",
+                          writer["if"])
+
+    def test_aurora_import_requires_intact_export_and_exact_store_path(self):
+        script = REPO / ".github/scripts/aurora-cache.sh"
+        shell = "/bin/bash" if Path("/bin/bash").exists() else "bash"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, body in (("nix", 'cat "$3/viewer.export" "$3/refs"'), ("nix-store", """
+case "$1" in
+  --query) echo /nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-libiconv ;;
+  --export) echo "$2" ;;
+  --realise) exit "$REF_STATUS" ;;
+  --import) touch imported; echo "$OUTPUT" ;;
+  *) exit 1 ;;
+esac
+""")):
+                cmd = root / name
+                cmd.write_text(f"#!/usr/bin/env bash\n{body}\n")
+                cmd.chmod(0o755)
+            viewer = "/nix/store/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-aurora-viewer-1"
+            env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}", RUNNER_TEMP=tmp,
+                       EXPECTED=viewer, OUTPUT=viewer, REF_STATUS="0")
+
+            def run(mode, **changes):
+                (root / "imported").unlink(missing_ok=True)
+                result = subprocess.run([shell, script, mode], cwd=tmp, env=env | changes, capture_output=True)
+                return result.returncode, (root / "imported").exists()
+
+            self.assertEqual(run("export", EXPECTED=viewer.replace("aurora-viewer", "home")), (1, False))
+            self.assertEqual(run("export"), (0, False))
+            self.assertEqual(run("restore"), (0, True))
+            self.assertEqual(run("restore", OUTPUT=viewer + "\n/other"), (1, True))
+            self.assertEqual(run("restore", REF_STATUS="1"), (0, False))
+            self.assertEqual(run("restore", EXPECTED=viewer + "2"), (0, False))
+            (root / "aurora/viewer.export").write_text("corrupt")
+            self.assertEqual(run("restore"), (0, False))
 
     def test_zed_cache_reuses_only_an_intact_exact_hit_and_propagates_failures(self):
         job = yaml.safe_load((REPO / ".github/workflows/build-configurations.yml").read_text())["jobs"]["zed-deps"]
@@ -209,7 +254,8 @@ esac
 
     def test_vega_rejects_unexpected_store_outputs(self):
         jobs = yaml.safe_load((REPO / ".github/workflows/build-configurations.yml").read_text())["jobs"]
-        verify = jobs["vega"]["steps"][-4]["run"]
+        verify = next(step["run"] for step in jobs["vega"]["steps"]
+                      if step.get("name") == "Verify the imported path against the pinned derivation")
         # macOS Bash 3.2 can continue after a false [[ ... ]] under set -e.
         shell = "/bin/bash" if Path("/bin/bash").exists() else "bash"
         with tempfile.TemporaryDirectory() as tmp:
