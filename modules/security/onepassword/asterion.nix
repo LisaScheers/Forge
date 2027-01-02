@@ -1,5 +1,5 @@
 {
-  nixos.asterion = {
+  flake.modules.nixos.asterion-local = {
     services.gnome.gcr-ssh-agent.enable = false;
     programs._1password.enable = true;
     programs._1password-gui = {
@@ -22,7 +22,7 @@
     };
   };
 
-  home.lisa-asterion = {
+  flake.modules.homeManager.lisa-asterion-local = {
     config,
     lib,
     pkgs,

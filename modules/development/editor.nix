@@ -1,6 +1,6 @@
 {
   # Zed is the editor wherever home.workstation enables it.
-  home.workstation = {
+  den.aspects.workstation.homeManager = {
     config,
     pkgs,
     lib,

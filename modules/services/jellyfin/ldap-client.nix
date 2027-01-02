@@ -9,7 +9,7 @@ in {
       touch "$out"
     '';
   };
-  nixos.nook = {
+  flake.modules.nixos.nook-local = {
     config,
     lib,
     pkgs,

@@ -1,15 +1,14 @@
-{config, ...}: let
-  features = config.nixos;
+let
   # Not in the nightly dump (docs/sec-hive-matrix.md).
   unbacked = ["matrix-synapse" "mautrix-discord" "pluralmatrix"];
 in {
-  nixos.atlas = {
+  flake.modules.nixos.atlas-local = {
     config,
     lib,
     pkgs,
     ...
   }: {
-    imports = [features.postgresql-restore-guard];
+    services.postgresqlBackupReader.authorizedKey = lib.removeSuffix "\n" (builtins.readFile ./atlas-backup-pull.pub);
 
     # Pin the running major independently of system.stateVersion.
     services.postgresql = {
@@ -28,7 +27,7 @@ in {
       startAt = "*-*-* 03:00:00 UTC";
     };
 
-    # A root-owned marker also blocks updates after a reboot during maintenance.
-    systemd.services.nix-auto-sync-update.unitConfig.ConditionPathExists = "!/var/lib/postgresql/.forge-maintenance";
+    # A root-owned marker also blocks updates after a reboot and during in-flight builds.
+    services.autoSyncUpdate.holdPaths = ["/var/lib/postgresql/.forge-maintenance"];
   };
 }

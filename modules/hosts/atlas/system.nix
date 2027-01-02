@@ -1,14 +1,10 @@
 {
-  nixos.atlas = {pkgs, ...}: {
+  flake.modules.nixos.atlas-local = {pkgs, ...}: {
     environment.systemPackages = with pkgs; [
       git
       htop
     ];
 
-    nix.settings.experimental-features = [
-      "nix-command"
-      "flakes"
-    ];
     nix.settings.trusted-users = ["lisa"];
 
     networking.domain = "bylisa.dev";
@@ -29,16 +25,12 @@
     };
 
     services.openssh = {
-      enable = true;
       openFirewall = false;
       settings = {
-        PermitRootLogin = "no";
-        PasswordAuthentication = false;
         KbdInteractiveAuthentication = false;
       };
     };
     users.users = {
-      root.hashedPassword = "!"; # Disable root login
       lisa = {
         hashedPassword = "!";
         isNormalUser = true;
@@ -51,11 +43,6 @@
           keyFiles = [../../security/ssh/public-keys/ai-agent.pub];
         };
       };
-    };
-
-    security.sudo = {
-      enable = true;
-      wheelNeedsPassword = false;
     };
 
     security.acme.acceptTerms = true;

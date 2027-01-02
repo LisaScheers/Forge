@@ -39,7 +39,7 @@ in {
     checks.ai-ssh-agent = pkgs.ai-ssh-agent;
   };
 
-  home.lisa-vega = {
+  flake.modules.homeManager.lisa-vega-local = {
     config,
     lib,
     pkgs,

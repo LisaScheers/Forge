@@ -1,7 +1,7 @@
 {config, ...}: let
   errorPage = config.nginxErrorPage;
 in {
-  nixos.nook = {
+  flake.modules.nixos.nook-local = {
     config,
     lib,
     pkgs,
@@ -262,9 +262,6 @@ in {
       };
 
       nginx = {
-        enable = true;
-        recommendedProxySettings = true;
-        recommendedTlsSettings = true;
         virtualHosts = {
           ${certificateDomain} = proxyHost 8096;
           ${jellyfinDomain} = proxyHost 8096;

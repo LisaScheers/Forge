@@ -17,6 +17,7 @@ in {
     description = "agenix recipients for each secret file, keyed by path relative to modules/security/agenix.";
   };
   config.flake.agenixRules = {
+    "secrets/atlas/atticd-env.age".publicKeys = readers ["atlas"];
     "secrets/atlas/authentik-env.age".publicKeys = readers ["atlas"];
     "secrets/atlas/gotify-webhook-env.age".publicKeys = readers ["atlas"];
     "secrets/atlas/authentik-ldap-outpost-env.age".publicKeys = readers ["atlas"];

@@ -1,0 +1,21 @@
+{inputs, ...}: {
+  flake.modules.homeManager.lisa-asterion-local = {
+    lib,
+    pkgs,
+    ...
+  }: let
+    helium = inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  in {
+    home.packages = [helium];
+    home.sessionVariables.BROWSER = lib.getExe helium;
+    xdg.mimeApps = {
+      enable = true;
+      defaultApplications = {
+        "text/html" = ["helium.desktop"];
+        "application/xhtml+xml" = ["helium.desktop"];
+        "x-scheme-handler/http" = ["helium.desktop"];
+        "x-scheme-handler/https" = ["helium.desktop"];
+      };
+    };
+  };
+}

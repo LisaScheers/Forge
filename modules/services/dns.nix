@@ -1,7 +1,7 @@
 {config, ...}: let
   nook = config.network.nook;
 in {
-  nixos.nook = {
+  flake.modules.nixos.nook-local = {
     config,
     lib,
     pkgs,

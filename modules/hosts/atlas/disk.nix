@@ -1,5 +1,5 @@
 {
-  nixos.atlas = {lib, ...}: {
+  flake.modules.nixos.atlas-local = {lib, ...}: {
     disko.devices = {
       disk = {
         disk1 = {

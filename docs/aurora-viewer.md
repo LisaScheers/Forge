@@ -5,6 +5,12 @@ viewer from source and provides `Aurora Viewer.app` and the `aurora-viewer`
 command. Applying Vega's configuration makes the app available in
 `~/Applications/Home Manager Apps/`.
 
+The Vega system job reuses the final viewer from GitHub Actions until
+[Attic is enabled](attic.md#github-actions). Any change to the Nix output
+path, including a change to the patched source, starts a new cache entry.
+Once Atlas is ready, [seed the cache from Vega](attic.md#seed-aurora-from-vega)
+to avoid a cold CI build.
+
 Build it without activating the configuration:
 
 ```sh
@@ -229,7 +235,7 @@ upscaling on macOS. The interface and HUDs stay at native resolution, and saved
 photos bypass scaling. `AURORA_RENDER_SCALE` and `AURORA_TEXTURE_BUDGET_MB`
 allow isolated comparisons.
 
-Vega's `mutablePreferences` ([`modules/desktop/aurora-viewer/default.nix`](../modules/desktop/aurora-viewer/default.nix))
+Vega's `mutablePreferences` ([`modules/desktop/aurora-viewer/vega.nix`](../modules/desktop/aurora-viewer/vega.nix))
 layers M5 Pro performance overrides onto the exported `settings.json` and
 `demo-settings.json` dumps: Apple MetalFX temporal upscaling (Balanced 1.7× for
 live, Quality 1.5× for demo) with `sharpen = 0.0` (avoiding the 0.65 ms/f Retina

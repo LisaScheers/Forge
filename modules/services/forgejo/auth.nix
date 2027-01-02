@@ -1,5 +1,5 @@
 {
-  nixos.atlas = {
+  flake.modules.nixos.atlas-local = {
     config,
     lib,
     pkgs,

@@ -264,7 +264,7 @@ placed in Nix settings or the repository.
 
 ## Client setup
 
-`modules/development/mcp.nix` declares the remote MCP entry once for Claude Code,
+`modules/development/mcp/default.nix` declares the remote MCP entry once for Claude Code,
 Codex, Antigravity and Nook's `codex` daemon ([coding agents](agents.md#mcp-servers)). Codex's
 activation updates only that entry in the mutable `~/.codex/config.toml`,
 preserving the model and other MCP settings, and Antigravity merges its entry into

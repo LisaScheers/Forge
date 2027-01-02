@@ -2,7 +2,7 @@
   # Guards a PostgreSQL cluster that may only start after a verified upgrade or
   # restore, and installs the restore command for it with the host's own
   # server package, data directory and expected databases.
-  nixos.postgresql-restore-guard = {
+  den.aspects.postgresql-restore-guard.nixos = {
     config,
     lib,
     pkgs,

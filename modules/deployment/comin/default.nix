@@ -1,0 +1,50 @@
+{inputs, ...}: {
+  den.aspects.forge-comin.nixos = {
+    config,
+    pkgs,
+    lib,
+    ...
+  }: let
+    inherit (pkgs.callPackage ../../../packages/forge-activation/package.nix {
+      nix = config.nix.package;
+      comin = true;
+    }) prepare activate;
+  in {
+    imports = ["${inputs.comin}/nix/module.nix"];
+    services.comin = {
+      enable = true;
+      package = pkgs.callPackage ../../../packages/forge-comin/package.nix {src = inputs.comin;};
+      exporter.listen_address = "127.0.0.1";
+      grpc.unix_socket_mode = "0600";
+      buildTimeout = 21600;
+      buildRetryTimer = 600;
+      remotes = [
+        {
+          name = "origin";
+          url = "https://github.com/LisaScheers/Forge.git";
+          branches.main.name = "forge-release";
+          branches.testing.name = "";
+          poller.period = 300;
+        }
+      ];
+    };
+    assertions = [
+      {
+        assertion = !(config.services.autoSyncUpdate.enable or false) && !config.system.autoUpgrade.enable;
+        message = "Comin must be the only automatic deployment service";
+      }
+    ];
+    systemd.tmpfiles.rules = [
+      "d /var/lib/forge 0700 root root -"
+      "L+ /nix/var/nix/gcroots/comin-last-built - - - - /var/lib/comin/gcroots/last-built-generation"
+    ];
+    systemd.services.comin = {
+      path = [prepare activate];
+      unitConfig.ConditionPathExists = ["/var/lib/forge/enable-comin" "!/var/lib/forge/hold"];
+      serviceConfig.RestartSec = "30s";
+      environment.NIX_USER_CONF_FILES = lib.mkDefault "/dev/null";
+      # Only the operator re-enables activation after manual recovery.
+      stopIfChanged = false;
+    };
+  };
+}

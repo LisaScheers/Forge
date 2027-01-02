@@ -1,5 +1,5 @@
 {
-  nixos.atlas = {config, ...}: {
+  flake.modules.nixos.atlas-local = {config, ...}: {
     services.uptime-kuma.enable = true;
 
     services.nginx.virtualHosts."uptime.bylisa.dev" = {

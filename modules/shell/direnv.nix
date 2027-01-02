@@ -1,5 +1,5 @@
 {
-  home.lisa = {
+  den.aspects.lisa.homeManager = {
     programs.direnv = {
       enable = true;
       enableZshIntegration = true;

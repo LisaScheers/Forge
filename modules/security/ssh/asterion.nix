@@ -2,7 +2,7 @@
   remotes = config.sshRemotes;
 in {
   # Every host goes through the 1Password agent that onepassword/asterion.nix starts.
-  home.lisa-asterion.programs.ssh = {
+  flake.modules.homeManager.lisa-asterion-local.programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
     settings =

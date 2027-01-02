@@ -29,10 +29,11 @@ in {
       assert lib.assertMsg (staleAddresses == []) "home-dashboard catalog.json has addresses not in network.nook: ${toString staleAddresses}";
         pkgs.runCommand "home-dashboard-tests" {} ''
           ${pkgs.python3}/bin/python3 -B -m unittest discover -s ${tree} -v
+          ${pkgs.nodejs}/bin/node --check ${tree}/public/dashboard.js
           touch "$out"
         '';
   };
-  nixos.atlas = {pkgs, ...}: let
+  flake.modules.nixos.atlas-local = {pkgs, ...}: let
     upstream = "http://unix:/run/home-dashboard/api.sock:";
     securityHeaders = ''
       add_header X-Content-Type-Options nosniff always;

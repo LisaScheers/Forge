@@ -1,7 +1,7 @@
 {config, ...}: let
   errorPage = config.nginxErrorPage;
 in {
-  nixos.nook = {
+  flake.modules.nixos.nook-local = {
     lib,
     pkgs,
     ...
@@ -113,9 +113,6 @@ in {
     };
 
     services.nginx = {
-      enable = true;
-      recommendedProxySettings = true;
-      recommendedTlsSettings = true;
       virtualHosts.${primaryDomain} = lib.mkMerge [
         proxyErrorPage
         {

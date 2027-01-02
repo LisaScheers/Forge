@@ -1,0 +1,29 @@
+{config, ...}: {
+  # What Lisa's workstation homes (Vega and Asterion) share beyond the shared Lisa home.
+  # Each still names its own 1Password signer, Java 8 build and GUI apps.
+  den.aspects.workstation.includes = with config.den.aspects; [
+    dev-tools
+    chrome-tab
+    onepassword
+  ];
+  den.aspects.workstation.homeManager = {pkgs, ...}: {
+    xdg.enable = true;
+    programs.home-manager.enable = true;
+    home.sessionVariables = {
+      FJ_FALLBACK_HOST = "https://git.bylisa.dev";
+      NIXPKGS_ALLOW_UNFREE = "1";
+    };
+    home.packages = with pkgs; [
+      sops
+      age
+      ssh-to-age
+      fh
+      forgejo-cli
+    ];
+    xdg.dataFile = {
+      "java/17".source = "${pkgs.jdk17}";
+      "java/21".source = "${pkgs.jdk21}";
+      "java/25".source = "${pkgs.jdk25}";
+    };
+  };
+}

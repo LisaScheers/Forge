@@ -6,7 +6,7 @@
       path = tree + /authentik.yaml;
       name = "authentik.yaml";
     };
-  nixos.atlas = {
+  flake.modules.nixos.atlas-local = {
     config,
     lib,
     pkgs,

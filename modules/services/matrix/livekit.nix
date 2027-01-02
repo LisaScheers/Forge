@@ -1,5 +1,5 @@
 {
-  nixos.matrix = {
+  den.aspects.matrix.nixos = {
     config,
     lib,
     pkgs,

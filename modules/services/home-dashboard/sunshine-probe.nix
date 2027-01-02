@@ -1,7 +1,7 @@
 {config, ...}: let
   nook = config.network.nook;
 in {
-  nixos.nook = {pkgs, ...}: let
+  flake.modules.nixos.nook-local = {pkgs, ...}: let
     sunshineCheck = pkgs.writeShellApplication {
       name = "home-dashboard-sunshine-check";
       runtimeInputs = [pkgs.coreutils pkgs.netcat-openbsd];

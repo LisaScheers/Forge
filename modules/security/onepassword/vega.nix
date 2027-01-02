@@ -1,5 +1,5 @@
 {
-  home.lisa-vega = {
+  flake.modules.homeManager.lisa-vega-local = {
     config,
     lib,
     ...

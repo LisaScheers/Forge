@@ -2,7 +2,7 @@ let
   domain = "cognee.local.bylisa.dev";
   oidcSecret = ../../security/agenix/secrets/shared/cognee-oidc-env.age;
 in {
-  nixos.atlas = {
+  flake.modules.nixos.atlas-local = {
     config,
     pkgs,
     ...

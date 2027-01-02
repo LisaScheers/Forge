@@ -12,8 +12,8 @@
     extra-trusted-public-keys = ["kixelated.cachix.org-1:CmFcV0lyM6KuVM2m9mih0q4SrAa0XyCsiM7GHrz3KKk="];
   };
 in {
-  darwin.vega = kixelatedCache;
-  nixos.atlas = {
+  flake.modules.darwin.vega-local = kixelatedCache;
+  flake.modules.nixos.atlas-local = {
     config,
     options,
     ...
@@ -49,7 +49,7 @@ in {
       restartTriggers = [config.age.secrets.authentik-env.file];
     };
   };
-  nixos.nook = {config, ...}: {
+  flake.modules.nixos.nook-local = {config, ...}: {
     imports = [inputs.movie-night.nixosModules.nook];
     age.secrets.movie-night-env.file = ../security/agenix/secrets/nook/movie-night-env.age;
     services.movie-night = {

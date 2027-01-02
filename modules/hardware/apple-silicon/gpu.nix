@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  nixos.asterion-gpu = {
+  flake.modules.nixos.asterion-gpu = {
     config,
     lib,
     pkgs,

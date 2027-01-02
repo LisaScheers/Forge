@@ -1,5 +1,5 @@
 {
-  nixos.atlas = {config, ...}: let
+  flake.modules.nixos.atlas-local = {config, ...}: let
     pdsHostname = "bylisa.dev";
   in {
     services.bluesky-pds = {

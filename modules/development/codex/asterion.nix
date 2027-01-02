@@ -1,5 +1,5 @@
 {
-  home.lisa-asterion = {
+  flake.modules.homeManager.lisa-asterion-local = {
     programs.codex.settings = {
       model = "gpt-6.1-sol";
       desktop = {

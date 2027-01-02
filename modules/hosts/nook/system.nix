@@ -1,5 +1,5 @@
 {
-  nixos.nook = {
+  flake.modules.nixos.nook-local = {
     lib,
     pkgs,
     ...
@@ -12,7 +12,6 @@
     };
 
     nix.settings = {
-      experimental-features = ["nix-command" "flakes"];
       auto-optimise-store = true;
       trusted-users = ["root" "lisa" "nix-remote-builder"];
     };
@@ -23,11 +22,6 @@
         nano
         ripgrep
       ];
-
-    security.sudo = {
-      enable = true;
-      wheelNeedsPassword = false;
-    };
 
     services.fwupd.enable = true;
     system.stateVersion = "26.11";

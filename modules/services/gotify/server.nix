@@ -5,7 +5,7 @@
 }: let
   errorPage = config.nginxErrorPage;
 in {
-  nixos.nook = {
+  flake.modules.nixos.nook-local = {
     config,
     lib,
     pkgs,
@@ -115,9 +115,6 @@ in {
     };
 
     services.nginx = {
-      enable = true;
-      recommendedProxySettings = true;
-      recommendedTlsSettings = true;
       upstreams.gotify.servers."${gotifyAddress}:${toString gotifyPort}" = {};
       virtualHosts.${domain} = lib.mkMerge [
         proxyErrorPage

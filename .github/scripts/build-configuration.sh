@@ -27,6 +27,20 @@ if [[ -n "${CHECKS:-}" ]]; then
   done
 fi
 
+case "${MODE:-build}" in
+  evaluate)
+    [[ $TARGET == 'nixosConfigurations."asterion".config.system.build.toplevel' ]] || exit 1
+    for installable in "${installables[@]}"; do
+      nix eval --no-write-lock-file --raw "$installable.drvPath"
+      echo
+    done
+    succeeded=1
+    exit 0
+    ;;
+  build|private) ;;
+  *) exit 1 ;;
+esac
+
 for attempt in 1 2 3; do
   if nix build --no-link --no-write-lock-file --print-build-logs "${installables[@]}" 2>&1 | tee "$build_log"; then
     succeeded=1

@@ -1,24 +1,5 @@
 {
-  nixos.atlas = {
-    config,
-    lib,
-    ...
-  }: {
-    forge.matrix.discord = {
-      enable = true;
-      initialBackfillLimit = 90000;
-    };
-    age.secrets.discord-bridge-env = lib.mkIf config.forge.matrix.discord.enable {
-      file = ../../security/agenix/secrets/atlas/discord-bridge-env.age;
-      owner = "root";
-      mode = "0400";
-    };
-    forge.matrix.discord.environmentFile = lib.mkIf config.forge.matrix.discord.enable (
-      lib.mkDefault config.age.secrets.discord-bridge-env.path
-    );
-  };
-
-  nixos.matrix = {
+  den.aspects.matrix.nixos = {
     config,
     lib,
     pkgs,
@@ -29,6 +10,10 @@
   in {
     options.forge.matrix.discord = {
       enable = lib.mkEnableOption "the Discord bridge";
+      administrator = lib.mkOption {
+        type = lib.types.strMatching "@[^:]+:.+";
+        description = "Matrix user ID authorized to administer this bridge.";
+      };
       environmentFile = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
         default = null;
@@ -80,7 +65,7 @@
           bridge = {
             permissions = {
               "*" = "relay";
-              "@lisa:${domain}" = "admin";
+              ${cfg.administrator} = "admin";
             };
             # No guilds are linked by enabling the service. Each portal needs an
             # explicit access/history review before it is created.

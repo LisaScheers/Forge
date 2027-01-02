@@ -49,8 +49,8 @@ in {
         '';
       };
     };
-  nixos.base = pki;
-  darwin.base = {
+  den.aspects.base.nixos = pki;
+  den.aspects.base.darwin = {
     lib,
     pkgs,
     ...

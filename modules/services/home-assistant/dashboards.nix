@@ -1,5 +1,5 @@
 {
-  nixos.nook = {
+  flake.modules.nixos.nook-local = {
     lib,
     pkgs,
     ...

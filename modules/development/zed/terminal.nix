@@ -1,5 +1,5 @@
 {
-  home.workstation = {
+  den.aspects.workstation.homeManager = {
     programs.zed-editor.userSettings.terminal = {
       alternate_scroll = "off";
       blinking = "off";

@@ -7,7 +7,7 @@
       touch "$out"
     '';
   };
-  home.lisa = {
+  den.aspects.lisa.homeManager = {
     lib,
     pkgs,
     ...
@@ -51,13 +51,5 @@
       forgejo-cli
       forgejo-api
     ];
-  };
-
-  home.lisa-vega = {
-    programs.git.settings = {
-      pull.rebase = true;
-    };
-    # Retire the old global overrides, including obsolete store-path helpers.
-    home.file.".gitconfig".text = "# Git settings are managed in .config/git/config by Home Manager.\n";
   };
 }

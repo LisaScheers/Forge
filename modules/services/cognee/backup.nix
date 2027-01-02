@@ -1,19 +1,11 @@
-# Cognee's state, archived on Nook every night and encrypted to Lisa's age key.
-# The archive stays on Nook; no other host receives a copy.
-{
-  config,
-  lib,
-  ...
-}: let
-  features = config.nixos;
-  pubkeys = config.secrets.pubkeys;
+{lib, ...}: let
   # Values below go into scripts unescaped, so only plain absolute paths and
   # names are accepted.
   safePath = lib.types.strMatching "/[A-Za-z0-9._/-]+";
   safeName = lib.types.strMatching "[A-Za-z0-9._-]+";
   archiveName = "cognee.tar.zst.age";
 in {
-  nixos.cognee-backup = {
+  den.aspects.cognee-backup.nixos = {
     config,
     lib,
     pkgs,
@@ -79,18 +71,6 @@ in {
           UMask = "0077";
         };
       };
-    };
-  };
-
-  nixos.nook = {
-    imports = [features.cognee-backup];
-    services.cogneeBackup = {
-      storageRoot = "/srv/disks/projects/cognee";
-      # The state docs/cognee.md lists; caches and images are re-created.
-      paths = ["system" "data" "credentials" "openai" "mcp"];
-      stopUnits = ["podman-cognee-mcp.service" "podman-cognee.service"];
-      recipient = pubkeys.users.lisa;
-      destination = "/srv/disks/projects/cognee-backup";
     };
   };
 }

@@ -4,7 +4,7 @@
   withSystem,
   ...
 }: let
-  features = config.nixos;
+  features = config.flake.modules.nixos;
   hosts = config.flake.nixosConfigurations;
   # Production order, in one time zone: the copy follows Atlas's dump.
   dumpAt = lib.toList hosts.atlas.config.services.postgresqlBackup.startAt;

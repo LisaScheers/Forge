@@ -31,7 +31,10 @@ in
         # Host fixtures use both clang and cc. Keep Nix's production hardening
         # flags out of their deliberately synthetic C programs.
         mkdir check-bin
-        ln -s ${buildPackages.llvmPackages.clang}/bin/clang check-bin/cc
+        # These fixtures compile excerpts that set globals without their
+        # readers. Clang 23 rejects them under -Werror,-Wunused-but-set-global.
+        # Use Clang 22 for the host cc fixtures only, retaining -Werror.
+        ln -s ${buildPackages.llvmPackages_22.clang}/bin/clang check-bin/cc
         export PATH="$PWD/check-bin:$PATH"
         export NIX_HARDENING_ENABLE=
         git init -q

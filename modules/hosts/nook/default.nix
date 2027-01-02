@@ -1,8 +1,5 @@
-{
-  config,
-  inputs,
-  ...
-}: let
+{config, ...}: let
+  inherit (config.den) aspects;
   host = "nook";
   system = "x86_64-linux";
 in {
@@ -14,14 +11,34 @@ in {
       identityFile = "~/.ssh/home-server.pub";
     };
   };
-  flake.nixosConfigurations.${host} = inputs.nixpkgs.lib.nixosSystem {
-    inherit system;
-    modules = [config.nixos.base config.nixos.${host}];
+  den.hosts.${system}.${host} = {
+    deploy.enable = true;
+    aspect = {
+      name = host;
+      includes = [
+        aspects.base
+        aspects.deployment-reporter
+        aspects.server
+        aspects.home-manager
+        aspects.cognee-backup
+        aspects.postgresql-backup-pull
+        aspects.session-backup-server
+        aspects.forge-comin
+      ];
+      nixos = {
+        networking.hostName = host;
+        imports = [
+          config.flake.modules.nixos.nook-local
+          config.flake.modules.nixos.nook-hardware
+        ];
+      };
+    };
+    users.lisa.aspect = {
+      name = "lisa@${host}";
+      includes = [
+        aspects.lisa
+      ];
+      homeManager.imports = [config.flake.modules.homeManager.lisa-nook-local];
+    };
   };
-  nixos.${host} = {
-    networking.hostName = host;
-    imports = [config.nixos.nook-hardware config.nixos.home-manager];
-    home-manager.users.lisa = config.home.lisa-nook;
-  };
-  deploy.hosts.${host} = {};
 }

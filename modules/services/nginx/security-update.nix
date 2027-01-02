@@ -1,5 +1,5 @@
-let
-  updateNginx = {
+{
+  den.aspects.nginx.nixos = {
     lib,
     pkgs,
     ...
@@ -18,7 +18,4 @@ let
       }
     );
   };
-in {
-  nixos.atlas = updateNginx;
-  nixos.nook = updateNginx;
 }

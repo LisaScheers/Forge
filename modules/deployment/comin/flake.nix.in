@@ -1,0 +1,34 @@
+{ outputs = _: let
+    version = builtins.readFile ./version;
+  in {
+    nixosConfigurations.machine.config = {
+      services.comin.machineId = null;
+      system.build.toplevel = builtins.derivation {
+        name = "fixture-" + version;
+        system = "x86_64-linux";
+        builder = "/bin/sh";
+        args = [ "-exc" ''
+          export PATH=/run/current-system/sw/bin
+          test -e /var/lib/forge/patched
+          test "$version" != broken
+          mkdir -p "$out/bin"
+          ln -s /run/original/sw "$out/sw"
+          cat > "$out/bin/switch-to-configuration" <<END
+          #!/bin/sh
+          echo "$version" >> /run/activations
+          ln -sfn "$out" /run/current-system
+          if test "$version" = unhealthy; then
+            /run/original/sw/bin/systemctl stop nginx.service
+          else
+            /run/original/sw/bin/systemctl start nginx.service
+          fi
+          test "$version" != fail
+          END
+          chmod +x "$out/bin/switch-to-configuration"
+          echo "created $out"
+        '' ];
+        inherit version;
+      };
+    };
+  };
+}

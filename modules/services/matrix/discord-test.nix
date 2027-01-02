@@ -7,13 +7,14 @@
     pkgs.testers.runNixOSTest {
       name = "discord-bridge-foundation";
       nodes.machine = {pkgs, ...}: {
-        imports = [config.nixos.matrix];
+        imports = [config.flake.modules.nixos.matrix];
         networking.domain = "bridge.test";
         forge.matrix = {
           enable = false;
           discord = {
             enable = true;
             initialBackfillLimit = 100;
+            administrator = "@operator:bridge.test";
             federateRooms = false;
             environmentFile = toString (pkgs.writeText "discord-test-env" ''
               DISCORD_PROVISIONING_SECRET=isolated-test-only
@@ -61,7 +62,7 @@
 
         with subtest("provisioning is authenticated and loopback-only"):
             machine.succeed("test $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:29334/_matrix/provision/v1/ping) = 401")
-            machine.succeed("curl -fsS -H 'Authorization: Bearer isolated-test-only' 'http://127.0.0.1:29334/_matrix/provision/v1/ping?user_id=%40lisa%3Abridge.test'")
+            machine.succeed("curl -fsS -H 'Authorization: Bearer isolated-test-only' 'http://127.0.0.1:29334/_matrix/provision/v1/ping?user_id=%40operator%3Abridge.test'")
             machine.succeed("ss -ltn | grep -F '127.0.0.1:29334'")
             machine.fail("ss -ltn | grep -E '(0.0.0.0|\\*|\\[::\\]):29334'")
 

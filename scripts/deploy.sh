@@ -80,20 +80,36 @@ if [[ "$host" == "atlas" ]]; then
     exit 1
   fi
 
-  git fetch --quiet origin main
+  git fetch --quiet origin main forge-release
   verified_rev="$(git rev-parse HEAD)"
   if [[ "$verified_rev" != "$(git rev-parse origin/main)" ]]; then
     echo "Atlas deploys require HEAD to match origin/main" >&2
+    exit 1
+  fi
+  if [[ "$verified_rev" != "$(git rev-parse origin/forge-release)" ]]; then
+    echo "Atlas deploys require promotion to origin/forge-release" >&2
     exit 1
   fi
   # Build and activate exactly the verified commit, not later worktree edits.
   flake="git+file://$(url_encode_path "$PWD")?rev=$verified_rev"
 fi
 
+nix-build packages/tack-patched.nix -o .tack/patched
 nix build --no-link \
   "$flake#checks.$target_system.\"deploy-schema-$host\"" \
   "$flake#checks.$target_system.\"deploy-activate-$host\"" \
   "$flake#checks.$target_system.\"$host\""
+
+if [[ $mode != dry && ( $host == nook || $host == asterion ) ]]; then
+  hold_ssh=(ssh)
+  if [[ -n ${FORGE_DEPLOY_SSH_CONTROL:-} ]]; then hold_ssh+=(-S "$FORGE_DEPLOY_SSH_CONTROL"); fi
+  if [[ $host == nook ]]; then
+    hold_ssh+=(lisa@nook sudo -n)
+  else
+    hold_ssh+=(root@asterion)
+  fi
+  "${hold_ssh[@]}" bash -s < "$(dirname -- "${BASH_SOURCE[0]}")/hold-comin.sh"
+fi
 
 atlas_timer_paused=0
 atlas_timer_was_held=0
@@ -116,6 +132,13 @@ settle_atlas_timer() {
     deploy_failed=0
     if [[ "$atlas_deploy_started" == "1" && "$exit_status" != "0" ]]; then
       deploy_failed=1
+    fi
+    if [[ "$atlas_deploy_started" == 1 ]]; then
+      if ! atlas_ssh sudo rmdir /run/forge-manual; then
+        echo "Check the Atlas manual deployment lock before resuming the timer" >&2
+        deploy_failed=1
+        exit_status=1
+      fi
     fi
     if [[ "$maintenance" == "--maintenance" || "$atlas_timer_was_held" == "1" || "$deploy_failed" == "1" ]]; then
       # Stop it again: activation and rollback can start wanted timers.
@@ -166,15 +189,21 @@ if [[ "$host" == "atlas" ]]; then
   fi
 
   # Close the race where main changes while the closures are building.
-  git fetch --quiet origin main
+  git fetch --quiet origin main forge-release
   if [[ "$(git rev-parse origin/main)" != "$verified_rev" ]]; then
     echo "origin/main changed while building; Atlas was not deployed" >&2
+    exit 1
+  fi
+  if [[ "$(git rev-parse origin/forge-release)" != "$verified_rev" ]]; then
+    echo "origin/forge-release changed while building; Atlas was not deployed" >&2
     exit 1
   fi
 fi
 
 # The three host checks built above are the deployment gate; CI builds the rest.
 if [[ "$host" == "atlas" ]]; then
+  # A wanted timer can restart mid-activation. Block it even in that window.
+  atlas_ssh sudo flock -n /var/run/nix-auto-sync-update.lock mkdir /run/forge-manual
   atlas_deploy_started=1
 fi
 nix run "$flake#deploy" -- "${deploy_args[@]}" "$flake#$host"

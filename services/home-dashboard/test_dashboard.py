@@ -110,8 +110,10 @@ class ApiTests(unittest.TestCase):
                         if route == "/api/public":
                             self.assertEqual({item["id"] for item in view["services"]}, {"site", "forgejo"})
                             self.assertNotIn("user", view)
+                            self.assertNotIn("fleet", view)
                         elif expected == 200:
                             self.assertEqual(view["user"], "lisa")
+                            self.assertIn("fleet", view)
                             self.assertTrue(any(item["id"] == "jellyfin" for item in view["services"]))
                     connection.close()
             finally:

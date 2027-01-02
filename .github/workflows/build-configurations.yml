@@ -5,10 +5,25 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      private_asterion:
+        description: Build only the offline Asterion system and deploy-rs checks with private calibration (main only)
+        type: boolean
+        default: false
   workflow_call:
     secrets:
+      # Declare the environment input for actionlint. No caller passes it.
+      ASTERION_CALIBRATION_BASE64:
+        description: Only the protected manual Asterion job reads this environment secret
+        required: false
       FLAKE_INPUTS_TOKEN:
         description: GitHub credential with read access to private flake inputs
+        required: false
+      ATTIC_READ_TOKEN:
+        description: Optional forge pull token from the build environment
+        required: false
+      ATTIC_PUSH_TOKEN:
+        description: Only the protected attic-publish environment supplies this token
         required: false
     inputs:
       revision:
@@ -29,35 +44,39 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       configurations: ${{ steps.matrix.outputs.configurations }}
+      vega: ${{ steps.matrix.outputs.vega }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - &checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ inputs.revision || github.sha }}
           persist-credentials: false
       # Lix preserves the tarball revision URLs written by local lock updates.
-      - uses: samueldr/lix-gha-installer-action@38852f089fdd2f5aabeec42c59c8d180bb8a15e9 # latest branch; no release tags
+      - &lix
+        uses: samueldr/lix-gha-installer-action@38852f089fdd2f5aabeec42c59c8d180bb8a15e9 # latest branch; no release tags
         with:
           extra_nix_config: |
             accept-flake-config = true
       - name: Discover configurations and their native runners
         id: matrix
+        env:
+          PRIVATE_ASTERION: ${{ github.event_name == 'workflow_dispatch' && inputs.private_asterion == true && inputs.revision == '' }}
         run: |
           matrix=$(nix eval --json --no-write-lock-file --option allow-import-from-derivation false .#ciMatrix)
-          echo "configurations=$matrix" >> "$GITHUB_OUTPUT"
+          bash .github/scripts/route-matrix.sh <<< "$matrix" >> "$GITHUB_OUTPUT"
 
   build:
     needs: matrix
-    name: Build ${{ matrix.target }}
+    name: ${{ matrix.mode == 'evaluate' && 'Evaluate' || 'Build' }} ${{ matrix.target }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.matrix.outputs.configurations) }}
     runs-on: ${{ matrix.runner }}
+    environment: ${{ matrix.mode == 'private' && github.event_name == 'workflow_dispatch' && inputs.private_asterion == true && inputs.revision == '' && github.ref == 'refs/heads/main' && 'asterion-build' || 'public-build' }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ inputs.revision || github.sha }}
-          persist-credentials: false
-      - uses: samueldr/lix-gha-installer-action@38852f089fdd2f5aabeec42c59c8d180bb8a15e9 # latest branch; no release tags
+      - *checkout
+      - &lix-with-inputs
+        uses: samueldr/lix-gha-installer-action@38852f089fdd2f5aabeec42c59c8d180bb8a15e9 # latest branch; no release tags
         with:
           github_access_token: ${{ secrets.FLAKE_INPUTS_TOKEN || github.token }}
           extra_nix_config: |
@@ -80,7 +99,8 @@ jobs:
             echo 'extra-system-features = kvm nixos-test' | sudo tee -a /etc/nix/nix.conf
             sudo systemctl restart nix-daemon
           fi
-      - name: Free macOS build space
+      - &free-space
+        name: Free macOS build space
         if: runner.os == 'macOS'
         run: |
           # Zed's source build needs space occupied by unused runner toolchains.
@@ -93,19 +113,324 @@ jobs:
           done
           sudo rm -rf /Library/Developer/CoreSimulator
           df -h / /nix
-      - name: Test the CI and deploy scripts with the runner's shells
+      - &test-shells
+        name: Test the CI and deploy scripts with the runner's shells
         if: runner.os == 'macOS'
         # The Nix sandbox has no /bin/bash, so the Bash 3.2 cases of the CI and
         # deploy scripts run only here.
         run: python3 -B -m unittest tests.test_ci_build tests.test_deploy
       # tack locks each patched pin as a store path that only the machine which
       # ran `tack update` has; rebuild them so evaluation finds them.
-      - name: Rebuild patched tack pins
-        run: nix-build .tack -A _patched --no-out-link
-      - name: Build target without activation
+      - &prepare
+        name: Rebuild patched tack pins
+        run: nix-build packages/tack-patched.nix -o .tack/patched
+      - name: Import the fixed-output Asterion calibration on the disposable ARM runner
+        if: matrix.mode == 'private'
+        env:
+          ARCHIVE: ${{ secrets.ASTERION_CALIBRATION_BASE64 }}
+          PRIVATE_ASTERION: ${{ github.event_name == 'workflow_dispatch' && inputs.private_asterion == true && inputs.revision == '' }}
+        run: |
+          set -euo pipefail
+          [[ "$PRIVATE_ASTERION" == true && "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          umask 077
+          file="$RUNNER_TEMP/asterion-factory-calibration.tar"
+          trap 'rm -f "$file"' EXIT
+          printf '%s' "${ARCHIVE:?private calibration is required}" | base64 --decode > "$file"
+          nix-store --add-fixed sha256 "$file"
+      - &validate
+        name: Validate target without activation
         env:
           TARGET: ${{ matrix.target }}
+          MODE: ${{ matrix.mode }}
           CHECKS: ${{ matrix.checks }}
           # Cargo sources contain LFS pointers; fetching example media changes them.
           GIT_LFS_SKIP_SMUDGE: "1"
         run: bash .github/scripts/build-configuration.sh
+
+  # Give Crane's two Zed phases and the rest of Vega separate runner budgets.
+  zed-deps:
+    needs: matrix
+    if: needs.matrix.outputs.vega != ''
+    runs-on: ${{ fromJSON(needs.matrix.outputs.vega).include[0].runner }}
+    env:
+      DEPS: .#packages.aarch64-darwin.zed-editor.cargoArtifacts
+      GIT_LFS_SKIP_SMUDGE: "1"
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - *checkout
+      - *lix
+      - *free-space
+      - *prepare
+      - name: Identify Zed's pinned Darwin dependencies
+        id: zed
+        run: |
+          set -euo pipefail
+          expected=$(nix eval --raw --no-write-lock-file "$DEPS.outPath")
+          [[ "$expected" == /nix/store/?* ]] || exit 1
+          echo "expected=$expected" >> "$GITHUB_OUTPUT"
+      - id: restore
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        continue-on-error: true
+        with: &zed-cache
+          key: zed-v1-${{ steps.zed.outputs.expected }}
+          path: |
+            ${{ runner.temp }}/zed.export
+            ${{ runner.temp }}/zed.export.sha256
+      - name: Check the cached export or build Zed's pinned Darwin dependencies
+        id: prepare-zed
+        env:
+          EXPECTED: ${{ steps.zed.outputs.expected }}
+          CACHE_HIT: ${{ steps.restore.outcome == 'success' && steps.restore.outputs.cache-hit == 'true' }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/zed.export"
+          if [[ "$CACHE_HIT" == true && -s "$archive" && -s "$archive.sha256" ]] &&
+             digest=$(nix hash file "$archive") && [[ "$(<"$archive.sha256")" == "$EXPECTED $digest" ]]; then
+            echo "Reusing $EXPECTED"
+            exit 0
+          fi
+          rm -f "$archive" "$archive.sha256"
+          nix build --no-write-lock-file --out-link "$RUNNER_TEMP/zed-deps" "$DEPS"
+          [[ "$(readlink "$RUNNER_TEMP/zed-deps")" == "$EXPECTED" ]] || exit 1
+          nix-store --export "$EXPECTED" > "$archive"
+          digest=$(nix hash file "$archive")
+          echo "$EXPECTED $digest" > "$archive.sha256"
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zed-deps-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/zed.export
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      # GitHub scopes PR writes to refs/pull/<number>/merge. Scheduled lock
+      # updates can check out a different revision while running on main.
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        if: >-
+          steps.restore.outputs.cache-hit != 'true' &&
+          ((github.event_name == 'push' && github.ref == 'refs/heads/main' && inputs.revision == '') ||
+           (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+        continue-on-error: true
+        with: *zed-cache
+
+  zed-app:
+    needs: [matrix, zed-deps]
+    if: needs.matrix.outputs.vega != ''
+    runs-on: ${{ fromJSON(needs.matrix.outputs.vega).include[0].runner }}
+    environment: public-build
+    env:
+      GIT_LFS_SKIP_SMUDGE: "1"
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - name: Require this run's completed dependency build
+        env:
+          RESULT: ${{ needs.zed-deps.result }}
+          ARTIFACT: ${{ needs.zed-deps.outputs.artifact }}
+        run: &require-artifact '[[ "$RESULT" == success && "$ARTIFACT" =~ ^[0-9]+$ ]]'
+      - *checkout
+      - *lix
+      - *prepare
+      - name: Identify the pinned Zed application
+        id: app
+        run: |
+          set -euo pipefail
+          expected=$(nix eval --raw --no-write-lock-file .#packages.aarch64-darwin.zed-editor.outPath)
+          [[ "$expected" == /nix/store/?*-zed-editor-* ]] || exit 1
+          echo "expected=$expected" >> "$GITHUB_OUTPUT"
+      - name: Try signed Zed from Atlas
+        if: vars.ATTIC_PUBLIC_KEY != ''
+        timeout-minutes: 10
+        continue-on-error: true
+        env:
+          ATTIC_PUBLIC_KEY: ${{ vars.ATTIC_PUBLIC_KEY }}
+          ATTIC_TOKEN: ${{ secrets.ATTIC_READ_TOKEN }}
+          EXPECTED: ${{ steps.app.outputs.expected }}
+        run: |
+          [[ -n "$ATTIC_TOKEN" ]] || exit 0
+          bash .github/scripts/attic.sh pull "$EXPECTED"
+      - id: restore
+        if: vars.ATTIC_PUBLIC_KEY == ''
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        continue-on-error: true
+        with: &zed-app-cache
+          key: zed-app-v1-${{ steps.app.outputs.expected }}
+          path: &zed-files |
+            ${{ runner.temp }}/zed-app
+            ${{ runner.temp }}/zed-app.sha256
+      - name: Check for the exact Zed output before downloading Cargo dependencies
+        id: cached
+        env:
+          EXPECTED: ${{ steps.app.outputs.expected }}
+          CACHE_HIT: ${{ steps.restore.outcome == 'success' && steps.restore.outputs.cache-hit == 'true' }}
+        run: |
+          set -euo pipefail
+          if [[ "$CACHE_HIT" == true ]]; then
+            bash .github/scripts/app-cache.sh restore
+          fi
+          if nix-store --check-validity "$EXPECTED" 2>/dev/null; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - *free-space
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.cached.outputs.ready != 'true'
+        with:
+          artifact-ids: ${{ needs.zed-deps.outputs.artifact }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: ${{ runner.temp }}/zed-deps
+      - name: Verify the imported path against the pinned derivation
+        if: steps.cached.outputs.ready != 'true'
+        run: |
+          set -euo pipefail
+          deps=.#packages.aarch64-darwin.zed-editor.cargoArtifacts
+          # The export references its build inputs. Realise those locally
+          # without uploading the SDK or rebuilding the Rust dependencies.
+          nix print-dev-env --no-write-lock-file "$deps" > /dev/null
+          expected=$(nix eval --raw --no-write-lock-file "$deps.outPath")
+          imported=$(nix-store --import < "$RUNNER_TEMP/zed-deps/zed.export")
+          if [[ -z "$expected" || "$imported" != "$expected" ]]; then
+            echo "Zed dependency artifact does not match the pinned derivation" >&2
+            exit 1
+          fi
+          rm "$RUNNER_TEMP/zed-deps/zed.export"
+      - name: Build the pinned Zed application
+        if: steps.cached.outputs.ready != 'true'
+        env:
+          TARGET: packages.aarch64-darwin.zed-editor
+        run: bash .github/scripts/build-configuration.sh
+      - name: Export only the application for Vega
+        env:
+          EXPECTED: ${{ steps.app.outputs.expected }}
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/zed-app" "$RUNNER_TEMP/zed-app.sha256"
+          bash .github/scripts/app-cache.sh export
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zed-app-${{ github.run_attempt }}
+          path: *zed-files
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        if: >-
+          vars.ATTIC_PUBLIC_KEY == '' && steps.restore.outputs.cache-hit != 'true' &&
+          ((github.event_name == 'push' && github.ref == 'refs/heads/main' && inputs.revision == '') ||
+           (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+        continue-on-error: true
+        with: *zed-app-cache
+
+  vega:
+    needs: [matrix, zed-app]
+    # A missing dependency artifact must fail the required system build, even if
+    # GitHub cancelled the producer before it acquired a runner.
+    if: always() && needs.matrix.result == 'success' && needs.matrix.outputs.vega != ''
+    name: Build ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.matrix.outputs.vega) }}
+    runs-on: ${{ matrix.runner }}
+    environment: >-
+      ${{ vars.ATTIC_PUBLIC_KEY != '' && github.event_name == 'push' &&
+          github.ref == 'refs/heads/main' && github.ref_protected && inputs.revision == '' &&
+          matrix.target == 'darwinConfigurations."vega".system' && 'attic-publish' || 'public-build' }}
+    steps:
+      - name: Require this run's completed Zed build
+        env:
+          RESULT: ${{ needs.zed-app.result }}
+          ARTIFACT: ${{ needs.zed-app.outputs.artifact }}
+        run: *require-artifact
+      - *checkout
+      - *lix-with-inputs
+      - *free-space
+      - *test-shells
+      - *prepare
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.zed-app.outputs.artifact }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: ${{ runner.temp }}/handoff
+      - name: Require the exact Zed application from this run
+        env:
+          GIT_LFS_SKIP_SMUDGE: "1"
+        run: |
+          set -euo pipefail
+          expected=$(nix eval --raw --no-write-lock-file .#packages.aarch64-darwin.zed-editor.outPath)
+          EXPECTED="$expected" RUNNER_TEMP="$RUNNER_TEMP/handoff" bash .github/scripts/app-cache.sh import
+          rm -rf "$RUNNER_TEMP/handoff"
+      # Use GitHub's branch-scoped cache until signed Attic reads are enabled.
+      - name: Identify Vega's Aurora Viewer
+        id: aurora
+        if: vars.ATTIC_PUBLIC_KEY == ''
+        run: |
+          set -euo pipefail
+          expected=$(nix eval --raw --no-write-lock-file .#packages.aarch64-darwin.aurora-viewer.outPath)
+          [[ "$expected" == /nix/store/?*-aurora-viewer-* ]] || exit 1
+          echo "expected=$expected" >> "$GITHUB_OUTPUT"
+      - id: restore-aurora
+        if: steps.aurora.outputs.expected != ''
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        continue-on-error: true
+        with: &aurora-cache
+          key: aurora-v2-${{ steps.aurora.outputs.expected }}
+          path: |
+            ${{ runner.temp }}/aurora
+            ${{ runner.temp }}/aurora.sha256
+      - name: Import the exact Aurora output or fall back to source
+        if: steps.restore-aurora.outcome == 'success' && steps.restore-aurora.outputs.cache-hit == 'true'
+        env:
+          EXPECTED: ${{ steps.aurora.outputs.expected }}
+        run: bash .github/scripts/app-cache.sh restore
+      - name: Try signed Aurora from Atlas
+        if: vars.ATTIC_PUBLIC_KEY != ''
+        timeout-minutes: 10
+        continue-on-error: true
+        env:
+          ATTIC_PUBLIC_KEY: ${{ vars.ATTIC_PUBLIC_KEY }}
+          ATTIC_TOKEN: ${{ secrets.ATTIC_READ_TOKEN }}
+          GIT_LFS_SKIP_SMUDGE: "1"
+        run: |
+          set -euo pipefail
+          [[ -n "$ATTIC_TOKEN" ]] || exit 0
+          path=$(nix eval --raw --no-write-lock-file .#packages.aarch64-darwin.aurora-viewer.outPath)
+          bash .github/scripts/attic.sh pull "$path"
+      - *validate
+      - name: Export only Aurora after a successful Vega build
+        id: export-aurora
+        if: >-
+          success() && steps.aurora.outputs.expected != '' && steps.restore-aurora.outputs.cache-hit != 'true' &&
+          matrix.target == 'darwinConfigurations."vega".system' &&
+          ((github.event_name == 'push' && github.ref == 'refs/heads/main' && inputs.revision == '') ||
+           (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+        continue-on-error: true
+        env:
+          EXPECTED: ${{ steps.aurora.outputs.expected }}
+        run: bash .github/scripts/app-cache.sh export
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        if: steps.export-aurora.outcome == 'success'
+        continue-on-error: true
+        with: *aurora-cache
+      - name: Publish only validated Zed and Aurora applications to Atlas
+        if: >-
+          success() && vars.ATTIC_PUBLIC_KEY != '' && github.event_name == 'push' &&
+          github.ref == 'refs/heads/main' && github.ref_protected && inputs.revision == '' &&
+          matrix.target == 'darwinConfigurations."vega".system'
+        timeout-minutes: 10
+        continue-on-error: true
+        env:
+          ATTIC_TOKEN: ${{ secrets.ATTIC_PUSH_TOKEN }}
+          GIT_LFS_SKIP_SMUDGE: "1"
+        run: |
+          set -euo pipefail
+          client=$(nix build --no-link --print-out-paths --no-write-lock-file .#attic-client)
+          result=0
+          for package in zed-editor aurora-viewer; do
+            path=$(nix eval --raw --no-write-lock-file ".#packages.aarch64-darwin.$package.outPath")
+            PATH="$client/bin:$PATH" bash .github/scripts/attic.sh push "$path" || result=1
+          done
+          exit "$result"

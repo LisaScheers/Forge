@@ -7,9 +7,9 @@
     system = "aarch64-linux";
     modules = [
       inputs.nixos-apple-silicon.nixosModules.apple-silicon-installer
-      config.nixos.asterion-installer-common
-      config.nixos.asterion-live
-      config.nixos.asterion-gpu-boot
+      config.flake.modules.nixos.asterion-installer-common
+      config.flake.modules.nixos.asterion-live
+      config.flake.modules.nixos.asterion-gpu-boot
     ];
   };
 in {
@@ -17,7 +17,7 @@ in {
     target = "packages.aarch64-linux." + name;
     system = "aarch64-linux";
   }) ["asterion-installer" "asterion-tethered-installer"];
-  nixos.asterion-installer-common = {pkgs, ...}: {
+  flake.modules.nixos.asterion-installer-common = {pkgs, ...}: {
     nixpkgs.hostPlatform = "aarch64-linux";
     nixpkgs.buildPlatform = "aarch64-linux";
     # nixpkgs' 0.8.0 parser rejects newer Apple Wi-Fi firmware filenames.

@@ -117,12 +117,10 @@ def native_host():
                 except OSError:
                     pass
 
-    class Server(socketserver.ThreadingUnixStreamServer):
-        daemon_threads = True
-
     socket_path = socket_directory() / f"{os.getpid()}.sock"
     # Never unlink another process's endpoint, including one left by a reused PID.
-    with Server(str(socket_path), Handler) as server:
+    # Keep the default non-daemon handlers so close waits for disconnect replies.
+    with socketserver.ThreadingUnixStreamServer(str(socket_path), Handler) as server:
         os.chmod(socket_path, 0o600)
         server.timeout = 0.5
         threading.Thread(target=read_responses, daemon=True).start()

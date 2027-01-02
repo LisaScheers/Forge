@@ -1,0 +1,60 @@
+diff --git a/cmd/run.go b/cmd/run.go
+index 4defcfe..f6de3df 100644
+--- a/cmd/run.go
++++ b/cmd/run.go
+@@ -97,6 +97,7 @@ var runCmd = &cobra.Command{
+ 			mainCommitId = git.MainCommitId
+ 			lastDeployment = ld
+ 			metrics.SetDeploymentInfo(git.SelectedCommitId, ld.Status)
++			metrics.SetLastDeploymentFailed(ld.Status == storePkg.StatusToString(storePkg.Failed))
+ 		}
+ 		repository, err := repository.New(gitConfig, mainCommitId, metrics)
+ 		if err != nil {
+diff --git a/internal/prometheus/prometheus.go b/internal/prometheus/prometheus.go
+index e7554f9..4043250 100644
+--- a/internal/prometheus/prometheus.go
++++ b/internal/prometheus/prometheus.go
+@@ -149,7 +149,7 @@ func updateFetched(fetched *protobuf.Event_Fetched, metrics *Prometheus) {
+ 	metrics.lastFetchFailed.Reset()
+ 	for _, repo := range fetched.GetGitRepositoryStatus().GetRemotes() {
+ 		status := "failed"
+-		success := repo.GetFetched().GetValue()
++		success := repo.GetFetched().GetValue() && repo.GetFetchErrorMsg() == "" && repo.GetMain().GetErrorMsg() == ""
+ 		if success {
+ 			status = "succeeded"
+ 		}
+@@ -181,6 +181,10 @@ func (m Prometheus) SetDeploymentInfo(commitId, status string) {
+ 	m.deploymentInfo.With(prometheus.Labels{"commit_id": commitId, "status": status}).Set(1)
+ }
+ 
++func (m Prometheus) SetLastDeploymentFailed(failed bool) {
++	m.lastDeploymentFailed.Set(boolToFloat64(failed))
++}
++
+ func boolToFloat64(b bool) float64 {
+ 	if b {
+ 		return 1
+diff --git a/internal/repository/git.go b/internal/repository/git.go
+index 1878150..c498b60 100644
+--- a/internal/repository/git.go
++++ b/internal/repository/git.go
+@@ -165,6 +165,7 @@ func fetch(r repository, remote types.Remote) (err error) {
+ 	logrus.Debugf("Fetching remote '%s'", remote.Name)
+ 	fetchOptions := git.FetchOptions{
+ 		RemoteName: remote.Name,
++		Prune:      true,
+ 	}
+ 	// TODO: support several authentication methods
+ 	if remote.Auth.AccessToken != "" {
+diff --git a/internal/repository/repository.go b/internal/repository/repository.go
+index f7be8f8..374bdca 100644
+--- a/internal/repository/repository.go
++++ b/internal/repository/repository.go
+@@ -107,6 +107,7 @@ func (r *repository) Fetch(remoteNames []string) {
+ 		}
+ 		if err = fetch(*r, remote); err != nil {
+ 			repositoryStatusRemote.FetchErrorMsg = err.Error()
++			repositoryStatusRemote.Fetched = wrapperspb.Bool(false)
+ 			status = "failed"
+ 		} else {
+ 			repositoryStatusRemote.FetchErrorMsg = ""

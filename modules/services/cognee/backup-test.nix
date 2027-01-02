@@ -4,7 +4,7 @@
   withSystem,
   ...
 }: let
-  features = config.nixos;
+  features = config.flake.modules.nixos;
   backupAt = config.flake.nixosConfigurations.nook.config.services.cogneeBackup.startAt;
 in {
   perSystem = {pkgs, ...}: {

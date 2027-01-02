@@ -3,8 +3,8 @@
   inputs,
   ...
 }: {
-  home.lisa = {
-    imports = [config.home.catppuccin];
+  den.aspects.lisa.includes = [config.den.aspects.catppuccin];
+  den.aspects.lisa.homeManager = {
     catppuccin = {
       enable = true;
       flavor = "mocha";
@@ -12,5 +12,5 @@
       autoEnable = true;
     };
   };
-  home.catppuccin = inputs.catppuccin.homeModules.catppuccin;
+  den.aspects.catppuccin.homeManager = inputs.catppuccin.homeModules.catppuccin;
 }

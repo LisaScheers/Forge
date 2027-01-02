@@ -1,5 +1,5 @@
 {
-  nixos.nook = {pkgs, ...}: {
+  flake.modules.nixos.nook-local = {pkgs, ...}: {
     services.home-assistant = {
       customComponents = [pkgs.home-assistant-custom-components.auth_oidc];
       config.auth_oidc = {
@@ -21,7 +21,7 @@
     };
   };
 
-  nixos.atlas = {
+  flake.modules.nixos.atlas-local = {
     forge.authentik.blueprints.home-assistant = {
       description = "Apply Home Assistant Authentik OIDC provider and owner policy";
       file = ./authentik.yaml;

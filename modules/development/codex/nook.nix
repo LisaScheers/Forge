@@ -1,19 +1,5 @@
 {
-  nixos.nook = {
-    home-manager.users.codex = {
-      home = {
-        username = "codex";
-        homeDirectory = "/home/codex";
-        stateVersion = "26.11";
-      };
-      programs.codex = {
-        enable = true;
-        mutableSettings = true;
-        settings = {
-          model_provider = "openai";
-        };
-      };
-    };
+  flake.modules.nixos.nook-local = {
     systemd.services.codex = {
       # Renew /home/codex/.codex authentication before re-enabling remote control.
       enable = false;

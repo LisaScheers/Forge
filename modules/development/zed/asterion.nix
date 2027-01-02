@@ -1,6 +1,6 @@
 {
   # Asterion runs Zed's upstream Linux build, with Ghostty as its terminal.
-  home.lisa-asterion = {
+  flake.modules.homeManager.lisa-asterion-local = {
     lib,
     pkgs,
     ...

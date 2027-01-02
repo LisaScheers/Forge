@@ -5,7 +5,7 @@
 }: let
   remotes = config.sshRemotes;
 in {
-  home.lisa-vega = {config, ...}: let
+  flake.modules.homeManager.lisa-vega-local = {config, ...}: let
     homeDirectory = config.home.homeDirectory;
     onePasswordAgent = "\"${homeDirectory}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock\"";
   in {

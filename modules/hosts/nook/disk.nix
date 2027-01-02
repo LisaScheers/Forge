@@ -1,5 +1,5 @@
 {
-  nixos.nook = let
+  flake.modules.nixos.nook-local = let
     commonMountOptions = [
       "defaults"
       "nofail"

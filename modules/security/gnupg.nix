@@ -1,5 +1,5 @@
 {
-  home.lisa-vega = {pkgs, ...}: {
+  flake.modules.homeManager.lisa-vega-local = {pkgs, ...}: {
     programs.gpg = {
       enable = true;
       settings = {

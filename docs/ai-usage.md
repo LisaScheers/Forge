@@ -63,7 +63,7 @@ restarting the service preserves refreshed credentials.
 | Client routes, hosts entries and the shared client key | `modules/services/ai-proxy/clients.nix` |
 | Cognee's gateway settings and the unit that hands it the client key | `modules/services/cognee/server.nix` |
 | AI Archive web app (Nook) and its Authentik blueprint (Atlas) | `modules/services/ai-proxy/archive.nix`, `modules/services/ai-proxy/auth.nix`, `services/ai-archive/` |
-| Opt-in local gateway (`home.lisa-proxy`), not deployed | `modules/development/cli-proxy-api-plus/`, `packages/cli-proxy-api-plus/` |
+| Opt-in local gateway (`den.aspects.lisa-proxy`), not deployed | `modules/development/cli-proxy-api-plus/`, `packages/cli-proxy-api-plus/` |
 
 ## Captured data
 
@@ -129,6 +129,10 @@ Statsig metrics disabled. Each host names itself: Codex sends its configured
 `environment` as the `env` resource attribute, and both clients' OpenTelemetry
 SDKs add the machine's `host.name` on their own (seen in ClickHouse's resource
 attributes on 2026-11-23), so Nix does not set it.
+
+This TLS host also serves the [dashboard's machine reports](home-dashboard.md#deployments)
+on two exact `/forge/` paths with separate Tailscale allowlists. They use a
+dedicated Unix socket and do not write to ClickHouse.
 
 Codex events from before 07:43 CET on 2026-11-23 can hold command output; see
 [history](history/codex-tool-output.md).

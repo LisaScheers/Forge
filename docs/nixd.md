@@ -26,7 +26,7 @@ the shared settings or Forge option declarations.
 
 ## Nixpkgs lookup
 
-`modules/flake/nix.nix` points `nix.nixPath`, the `nix-path` setting, and the
+`modules/system/nix.nix` points `nix.nixPath`, the `nix-path` setting, and the
 `nixpkgs` flake registry entry at Forge's locked Nixpkgs input. The declarations
 cover NixOS, nix-darwin, and standalone Home Manager. Home Manager replaces the
 inherited search path to avoid retaining stale channel entries.

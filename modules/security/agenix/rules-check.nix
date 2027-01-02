@@ -43,7 +43,7 @@
 
   actual = problemsIn {
     rules = config.flake.agenixRules;
-    secretsByHost = lib.mapAttrs (_: host: map (secret: relative secret.file) (lib.attrValues host.config.age.secrets)) hosts;
+    secretsByHost = lib.mapAttrs (_: host: map (secret: relative secret.file) (lib.attrValues (host.config.age.secrets or {}))) hosts;
     files = map relative (lib.filter (lib.hasSuffix ".age") (map toString (lib.filesystem.listFilesRecursive ./secrets)));
     inherit (config.secrets) pubkeys;
   };

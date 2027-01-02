@@ -1,5 +1,5 @@
 {
-  home.lisa-vega.programs.vscode = {
+  flake.modules.homeManager.lisa-vega-local.programs.vscode = {
     enable = false;
     profiles.default = {
       mutableUserSettings = true;

@@ -40,7 +40,7 @@ in {
           '';
       };
   };
-  nixos.nook = {
+  flake.modules.nixos.nook-local = {
     config,
     pkgs,
     ...

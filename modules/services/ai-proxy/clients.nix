@@ -1,21 +1,13 @@
 {config, ...}: let
   nook = config.network.nook;
   endpoint = "https://cliproxy.local.bylisa.dev";
-  keyFile = ../../security/agenix/secrets/shared/ai-proxy-client-key.age;
   # Tailscale chooses a direct LAN path at home and keeps the same address remotely.
   addresses.${nook.tailscale} = ["cliproxy.local.bylisa.dev"];
-  clientSecret = {
-    file = keyFile;
-    owner = "lisa";
-    mode = "0400";
-  };
 in {
-  nixos.base.networking.hosts = addresses;
-  darwin.base.forge.hosts = addresses;
-  darwin.vega.age.secrets.ai-proxy-client-key = clientSecret;
-  nixos.atlas.age.secrets.ai-proxy-client-key = clientSecret;
+  den.aspects.base.nixos.networking.hosts = addresses;
+  den.aspects.base.darwin.forge.hosts = addresses;
 
-  home.lisa = {
+  den.aspects.lisa.homeManager = {
     config,
     lib,
     pkgs,

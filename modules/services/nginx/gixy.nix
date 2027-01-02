@@ -1,5 +1,5 @@
-let
-  gixySkips = {lib, ...}: {
+{
+  den.aspects.nginx.nixos = {lib, ...}: {
     # gixy 0.13.1 added checks that flag intentional patterns on Atlas and Nook:
     # - proxy_set_header_redefinition: locations with recommendedProxySettings = false
     #   deliberately replace the http-level proxy headers (Authentik forward-auth
@@ -12,7 +12,4 @@ let
       "stale_dns_cache"
     ];
   };
-in {
-  nixos.atlas = gixySkips;
-  nixos.nook = gixySkips;
 }

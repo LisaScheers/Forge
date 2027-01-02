@@ -1,5 +1,5 @@
 _: {
-  nixos.matrix-volume = {
+  den.aspects.matrix-volume.nixos = {
     config,
     lib,
     pkgs,
@@ -15,7 +15,7 @@ _: {
       test "$(${pkgs.util-linux}/bin/findmnt -nro FSTYPE -M ${lib.escapeShellArg cfg.mountPoint} | ${pkgs.coreutils}/bin/sort -u)" = ext4
       actual=$(${pkgs.util-linux}/bin/findmnt -nro SOURCE -M ${lib.escapeShellArg cfg.mountPoint} | ${pkgs.coreutils}/bin/sort -u)
       test "$(${pkgs.coreutils}/bin/readlink -f "$actual")" = "$(${pkgs.coreutils}/bin/readlink -f ${lib.escapeShellArg cfg.device})"
-      test "$(${pkgs.coreutils}/bin/cat ${lib.escapeShellArg "${cfg.mountPoint}/.matrix-volume"})" = atlas-matrix-volume-v1
+      test "$(${pkgs.coreutils}/bin/cat ${lib.escapeShellArg "${cfg.mountPoint}/.matrix-volume"})" = ${lib.escapeShellArg cfg.marker}
     '';
     requireMedia = pkgs.writeShellScript "require-matrix-volume-media" ''
       set -euo pipefail
@@ -39,7 +39,11 @@ _: {
     };
   in {
     options.forge.matrix.volume = {
-      enable = lib.mkEnableOption "Atlas's dedicated Matrix storage volume";
+      enable = lib.mkEnableOption "a dedicated Matrix storage volume";
+      marker = lib.mkOption {
+        type = lib.types.nonEmptyStr;
+        description = "Expected contents of the provisioned .matrix-volume file.";
+      };
       device = lib.mkOption {type = lib.types.str;};
       mountPoint = lib.mkOption {
         type = lib.types.str;

@@ -1,37 +1,63 @@
 # Atlas
 
-Atlas deploys with the same `just deploy` commands as Nook (see the
-[README](../README.md#deployment)) and also updates itself from `main` through
-`nix-auto-sync-update`.
+Atlas keeps `nix-auto-sync-update` as its sole automatic deployment service.
+The installed pre-migration generation still follows main. Follow the
+[cutover procedure](releases.md#first-rollout) before merging or enabling
+updates. The new timer follows the protected `forge-release` branch.
+
+Before the first rollout, check [Attic's DNS, bucket and recovery prerequisites](attic.md).
+The cache uses a dedicated PostgreSQL database included in the nightly dump.
 
 ## Deploying
 
-The Atlas recipe refuses dirty or off-main revisions, aborts when an auto-update
+The Atlas recipe requires a clean HEAD equal to both `origin/main` and
+`origin/forge-release`. It aborts when an auto-update
 or scheduled reboot is active, and pauses `nix-auto-sync-update.timer` while
 deploy-rs runs. It restarts the timer after a successful deployment or a
 preflight abort, unless the timer was already stopped before the deploy (a timer
 systemd marked failed is restarted). If deploy-rs itself fails, the recipe stops
-the timer again so it cannot retry the same bad `main` revision, and later
+the timer again so it cannot retry the same failed release, and later
 deploys keep it stopped too; once that stop succeeds the recipe prints the
 command that starts it again, and if the stop fails it says so and the timer may
 run. A stopped timer starts again when Atlas boots, so a hold that must survive
 a reboot needs the maintenance marker below.
 
 After a kernel change the updater arms a reboot up to 12 hours later, which
-blocks deploys until then. To deploy sooner, reboot Atlas or cancel the pending
+blocks manual deployment. Automatic updates leave the countdown intact.
+With separate authorization, finish the reboot or cancel the pending
 reboot with `ssh atlas sudo systemctl stop nix-auto-sync-update-reboot.timer`
 and deploy before the next updater run, which re-arms it if the activated
 kernel, initrd or modules still differ from the booted generation.
 
 deploy-rs connects to Atlas as `lisa`, which `modules/hosts/atlas/system.nix`
 makes a trusted Nix user. On a freshly installed Atlas, let its auto-updater
-apply `main` once, then confirm before the first deploy-rs run:
+apply the approved release once, then confirm before the first deploy-rs run:
 
 ```sh
 ssh atlas 'nix config show trusted-users'
 ```
 
 ## Auto-updater
+
+The manual recipe acquires the updater lock before creating
+`/run/forge-manual`. `systemd.tmpfiles` pre-creates `/var/lib/forge` (`0700`)
+before the first timer run. The timer checks `/run/forge-manual`,
+`/var/lib/forge/hold` and every configured `services.autoSyncUpdate.holdPaths`
+marker (including `/var/lib/postgresql/.forge-maintenance`) both as systemd unit
+conditions and under lock before building; `forge-activate` rechecks those same
+markers under `/run/forge-activation.lock` immediately before switching. An
+interrupted automatic switch or rollback leaves `/var/lib/forge/hold`. Check
+[recovery](releases.md#stop-recover-and-resume)
+before removing either. The updater verifies ancestry from both the checkout
+and `/etc/forge/revision`, prepares Tack for the exact SHA via
+`packages/tack-patched.nix`, roots the candidate, and uses the same profile
+transaction as Comin. A failure during activation restores the previous profile
+and attempts its switch again.
+Database contents and migrations require separate recovery.
+
+The fetch URL must match `https://github.com/LisaScheers/Forge.git` exactly,
+including for the optional initial clone. Verify it before cutover. A different
+origin fails before fetching.
 
 The updater's checkout is `/etc/nix-darwin` on Atlas too; the name predates
 NixOS hosts, and moving the live checkout is not worth a migration.
@@ -46,9 +72,9 @@ shell code: `AUTO_SYNC_SMTP_URL`, `AUTO_SYNC_SMTP_USERNAME`,
 stripped, and `export` and `$` expansion are not supported. systemd skips lines
 that are not assignments, and when the file exists but provides no SMTP URL, any
 run that needs to send mail fails visibly (and a failed rebuild keeps its own
-exit status). The updater only fast-forwards to `origin/main`: if the Atlas
+exit status). The updater only fast-forwards to `origin/forge-release`: if the Atlas
 checkout has local commits, every run fails and mails until the checkout is
-reset to `origin/main`. The journal has the same reason even if mail fails. Keep
+reset to `origin/forge-release`. The journal has the same reason even if mail fails. Keep
 the commits on a branch before resetting:
 
 ```sh
@@ -62,7 +88,9 @@ ssh atlas 'git() { sudo git -c safe.directory=/etc/nix-darwin -C /etc/nix-darwin
     echo "Uncommitted changes; handle them first." >&2
     exit 1
   else
-    git branch "atlas-local-$(date +%Y%m%d-%H%M%S)" && git reset --hard origin/main
+    test "$(git branch --show-current)" = forge-release &&
+      git fetch origin refs/heads/forge-release:refs/remotes/origin/forge-release &&
+      git branch "atlas-local-$(date +%Y%m%d-%H%M%S)" && git reset --hard origin/forge-release
   fi'
 ```
 
@@ -78,7 +106,10 @@ just deploy-maintenance
 ```
 
 Keep the marker and timer hold until migration and recovery checks pass; then
-remove the marker and restart `nix-auto-sync-update.timer` explicitly.
+remove the marker and restart `nix-auto-sync-update.timer` explicitly. Creating
+`/var/lib/postgresql/.forge-maintenance` while a build is already in flight
+still aborts activation under lock without creating a recovery hold
+(`/var/lib/forge/hold`), covered by `checks.x86_64-linux.auto-sync-update-rebuild`.
 
 Atlas's PostgreSQL major and data directory are pinned in
 `modules/services/postgresql/atlas.nix`. Its scheduled `pg_dumpall` backup covers

@@ -85,7 +85,7 @@
       text = ''exec ${pkgs.python3}/bin/python3 -I ${./agent-policy/policy_status.py} ${policyFile pkgs} "''${1:-$HOME}" ${ownedCodexServers pkgs codexSettings}'';
     };
 in {
-  home.lisa = {
+  den.aspects.lisa.homeManager = {
     config,
     lib,
     pkgs,
@@ -161,14 +161,9 @@ in {
     };
   };
 
-  home.workstation.programs.zed-editor.userSettings.agent = {
+  den.aspects.workstation.homeManager.programs.zed-editor.userSettings.agent = {
     tool_permissions.default = "allow";
     sandbox_permissions.allow_unsandboxed = true;
-  };
-
-  home.lisa-vega.programs.antigravity-cli.settings = {
-    allowNonWorkspaceAccess = true;
-    permissions.ask = [];
   };
 
   perSystem = {

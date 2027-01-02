@@ -1,5 +1,5 @@
 {config, ...}: {
-  nixos.atlas = {
+  flake.modules.nixos.atlas-local = {
     # Preserve the application host across both nginx hops so the embedded
     # outpost can select the matching forward-auth provider.
     services.nginx.virtualHosts."auth.bylisa.dev".locations."^~ /outpost.goauthentik.io/" = {

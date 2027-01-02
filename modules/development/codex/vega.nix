@@ -1,5 +1,5 @@
 {
-  home.lisa-vega = let
+  flake.modules.homeManager.lisa-vega-local = let
     trustedProjects = [
       "/private/etc/nix-darwin"
       "/Users/lisa/alias-bins"

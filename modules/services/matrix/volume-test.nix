@@ -7,9 +7,10 @@
     pkgs.testers.runNixOSTest {
       name = "matrix-volume";
       nodes.machine = {pkgs, ...}: {
-        imports = [config.nixos.matrix-volume];
+        imports = [config.flake.modules.nixos.matrix-volume];
         forge.matrix.volume = {
           enable = true;
+          marker = "fixture-matrix-volume-v1";
           device = "/dev/disk/by-label/matrix-test";
         };
         services.matrix-synapse = {
@@ -36,7 +37,8 @@
         virtualisation.fileSystems."/srv/matrix" = {
           device = "/dev/disk/by-label/matrix-test";
           fsType = "ext4";
-          options = ["nofail" "x-systemd.device-timeout=5s"];
+          # Match Atlas. On busy CI runners even udev coldplug can exceed 5s.
+          options = ["nofail" "x-systemd.device-timeout=30s"];
         };
         virtualisation.memorySize = 2048;
         system.stateVersion = "26.05";
@@ -53,7 +55,7 @@
         with subtest("initialized volume hosts real media"):
             machine.succeed("mkfs.ext4 -q -L matrix-test /dev/vdb; udevadm settle")
             machine.succeed("systemctl reset-failed; systemctl start srv-matrix.mount")
-            machine.succeed("printf '%s\\n' atlas-matrix-volume-v1 >/srv/matrix/.matrix-volume; chmod 0444 /srv/matrix/.matrix-volume")
+            machine.succeed("printf '%s\\n' fixture-matrix-volume-v1 >/srv/matrix/.matrix-volume; chmod 0444 /srv/matrix/.matrix-volume")
             try:
                 machine.succeed("systemctl start matrix-synapse")
             except Exception:
