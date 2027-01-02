@@ -417,29 +417,33 @@ validation for an exact main SHA and requires a separate owner approval after CI
 advance the protected ref. Asterion requires a private calibration archive on
 its reviewed ARM job. See [release prerequisites](docs/releases.md#trust-boundary-and-initial-setup).
 
-Vega builds Zed Nightly from source. To fit
-[GitHub's six-hour job limit](https://docs.github.com/en/actions/reference/limits),
-`zed-deps` builds the pinned Cargo dependencies on a separate runner.
-It caches only the public Nix export and its SHA-256 checksum, keyed by the
-exact dependency output path. A miss, failed restore or checksum mismatch
-falls back to the normal build. A corrupt entry is immutable, so delete that
-key under **Actions → Caches** if the fallback repeats.
+To stay within [GitHub's six-hour job limit](https://docs.github.com/en/actions/reference/limits),
+Vega uses three successive macOS runners. Each stage has its own time budget.
+
+1. `zed-deps` prepares Zed Nightly's pinned Cargo dependencies.
+2. `zed-app` restores the exact application or builds it from source with
+   those dependencies. It saves the finished editor before Vega starts.
+3. The required Vega job imports Zed and builds the full system, including
+   Aurora Viewer and the deploy-rs checks.
+
+Each handoff uses the current run's artifact ID, checks the download digest
+and verifies the imported Nix output path. A missing or mismatched required
+artifact fails validation. Retry the failed job while its upstream artifacts
+are available. After three days, rerun the full workflow.
+
+The GitHub caches hold public Nix exports keyed by exact output path.
+A miss, failed restore or checksum mismatch falls back to the normal build.
+Delete a corrupt immutable entry under **Actions → Caches** if the fallback repeats.
 
 Pushes to `main` populate the cache used by release validation. Same-repository
 PRs can also save entries in [GitHub's isolated PR scope](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache).
 Scheduled lock updates and promotion only read the cache. The checksum detects
 corruption. Cache isolation controls which writers are trusted.
 
-Even on a hit, the Vega job downloads the current run's artifact by ID,
-verifies its digest and Nix store path, then builds the full system. The
-artifact expires after three days. If it expires, start a fresh run. Local
-builds use the same derivations directly.
-
-The Vega job also restores Aurora Viewer by its exact Nix output path.
-The system job saves the application after a successful build, under the
-same GitHub cache rules as Zed's dependencies. A cold run still compiles it.
+Vega saves Aurora Viewer after a successful system build. Local builds
+use the same derivations directly.
 After [Attic setup](docs/attic.md), signed downloads from Atlas replace
-Aurora's GitHub cache and also cover the Zed application. Only a protected
+the GitHub caches for both applications. Only a protected
 main push can publish applications from CI to Attic.
 
 ## Further documentation

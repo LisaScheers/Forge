@@ -104,10 +104,11 @@ token can download everything in it.
    | attic-publish only | ATTIC_PUSH_TOKEN | `--sub github-writer --validity 30d --pull forge --push forge` |
 
 3. Set the repository variable `ATTIC_PUBLIC_KEY` to the verified public
-   key last. This opts in the Vega system job. A missing read token, a miss or an
+   key last. This opts in the Zed application and Vega system jobs. A missing read token, a miss or an
    unavailable cache leaves the ordinary build in place. Lix checks signatures
    with a per-command key and temporary netrc. No runner-wide trust is installed.
-   This also disables the temporary GitHub Actions cache for Aurora.
+   This also disables the GitHub Actions caches for both applications.
+   The Zed job passes its verified output to Vega as a same-run artifact.
 4. Only a protected main push after the Vega system target succeeds may run
    the optional upload. The writer uses `--no-closure`. PRs, lock updates,
    manual runs and release validation cannot publish. Verify a later run
@@ -116,7 +117,7 @@ token can download everything in it.
 
 ## Recovery
 
-Remove `ATTIC_PUBLIC_KEY` to disable both CI steps for new runs. Cancel any
+Remove `ATTIC_PUBLIC_KEY` to disable Attic access for new runs. Cancel any
 in-flight publisher before maintenance. Remove the environment secrets when
 retiring access. Rotating the server JWT key invalidates outstanding tokens.
 If the writer is compromised, stop trusting the cache, investigate uploads
